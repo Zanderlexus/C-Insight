@@ -1,0 +1,1270 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="C-Insight: discover clubs, map your night, keep your crew close.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="64x64" href="favicon-64.png">
+<title>C-Insight</title>
+<meta name="apple-mobile-web-app-title" content="C-Insight">
+<meta name="application-name" content="C-Insight">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#050307">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&family=Space+Grotesk:wght@500;700&family=JetBrains+Mono:wght@500&display=swap">
+<style>
+:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+img{max-width:100%}
+[hidden]{display:none!important}
+/* Layout: fixed neon sidebar on desktop, bottom tab bar on phones; one content column of cards per page. Single dark look by design (neon club brand). */
+:root{
+  color-scheme:dark;
+  --bg:#050307;
+  --panel:#0e0a10;
+  --panel-2:#151017;
+  --line:#2a2029;
+  --line-strong:#3d2c3a;
+  --fg:#f6f1f4;
+  --muted:#a49aa2;
+  --pink:#ff1493;
+  --pink-soft:#ff149322;
+  --pink-line:#ff149355;
+  --cyan:#35e6ff;
+  --cyan-soft:#35e6ff1c;
+  --gold:#ffc45c;
+  --ok:#5fe0a0;
+  --on-pink:#14030b;
+  --f-display:'Space Grotesk',ui-sans-serif,system-ui,sans-serif;
+  --f-body:'DM Sans',ui-sans-serif,system-ui,-apple-system,'Segoe UI',sans-serif;
+  --f-mono:'JetBrains Mono',ui-monospace,SFMono-Regular,Menlo,monospace;
+  --r:16px;
+  --side:248px;
+}
+*{box-sizing:border-box}
+html,body{background:var(--bg)}
+body{margin:0;color:var(--fg);font:15px/1.55 var(--f-body);-webkit-font-smoothing:antialiased}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+a{color:inherit}
+:focus-visible{outline:2px solid var(--cyan);outline-offset:3px;border-radius:6px}
+h1,h2,h3{font-family:var(--f-display);text-wrap:balance;margin:0}
+h1{font-size:clamp(34px,4.6vw,58px);line-height:1.04;letter-spacing:-.04em}
+h2{font-size:23px;letter-spacing:-.02em;line-height:1.2}
+h3{font-size:18px;letter-spacing:-.01em}
+p{margin:0}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.eyebrow{font:700 11px var(--f-body);letter-spacing:.16em;text-transform:uppercase;color:var(--pink)}
+.eyebrow.cyan{color:var(--cyan)}
+.sub{color:var(--muted);font-size:14px}
+.note{color:var(--muted);font-size:12.5px;line-height:1.5}
+.mono{font-family:var(--f-mono);letter-spacing:.04em}
+.num{font-variant-numeric:tabular-nums}
+
+/* ---------- shell ---------- */
+aside{position:fixed;inset:0 auto 0 0;width:var(--side);padding:32px 22px calc(28px + env(safe-area-inset-bottom,0px)) max(22px,env(safe-area-inset-left,0px));border-right:1px solid var(--line);display:flex;flex-direction:column;gap:28px;background:linear-gradient(180deg,#12060e 0%,var(--bg) 40%)}
+.brand{display:flex;align-items:center;gap:12px;text-decoration:none}
+.brand img{width:44px;height:44px;border-radius:12px;box-shadow:0 0 24px #ff149355}
+.brand b{font:700 24px var(--f-display);letter-spacing:-.04em}
+.brand b span{color:var(--pink)}
+.tagline{font-size:10px;letter-spacing:.2em;color:var(--muted);margin-top:-14px;padding-left:56px}
+.nav{display:grid;gap:4px}
+.nav button{display:flex;align-items:center;gap:14px;padding:12px 14px;border:0;border-radius:12px;background:none;color:var(--muted);text-align:left;font-weight:500;transition:background .15s,color .15s}
+.nav button:hover{color:var(--fg);background:#ffffff08}
+.nav button[aria-current="page"]{color:var(--fg);background:var(--pink-soft);box-shadow:inset 0 0 0 1px var(--pink-line)}
+.nav button[aria-current="page"] svg{color:var(--pink)}
+.nav svg{width:20px;height:20px;flex:none}
+.aside-foot{margin-top:auto;font:700 21px/1.2 var(--f-display);letter-spacing:-.02em}
+.aside-foot em{font-style:normal;color:var(--pink)}
+.aside-foot small{display:block;margin-top:10px;font:12px var(--f-body);color:var(--muted);letter-spacing:0}
+
+main{margin-left:var(--side);padding-block:0 64px;padding-left:max(40px,env(safe-area-inset-left,0px));padding-right:max(40px,env(safe-area-inset-right,0px));max-width:calc(var(--side) + 1240px)}
+header.top{display:flex;align-items:center;gap:12px;padding-block:24px 8px}
+header.top .brand{display:none}
+.demo-tag{font-size:11px;letter-spacing:.12em;color:var(--muted);border:1px solid var(--line);border-radius:99px;padding:7px 12px}
+.top-spacer{flex:1}
+.credit-pill{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--pink-line);background:var(--pink-soft);color:var(--fg);border-radius:99px;padding:8px 14px;font-weight:700}
+.credit-pill i{width:8px;height:8px;border-radius:50%;background:var(--pink);box-shadow:0 0 10px var(--pink)}
+.avatar-btn{width:40px;height:40px;border-radius:50%;border:1px solid var(--cyan);background:var(--cyan-soft);color:var(--cyan);font:700 15px var(--f-display);display:grid;place-items:center}
+#view{display:grid;gap:28px;padding-top:16px}
+footer{margin-top:56px;padding-top:20px;border-top:1px solid var(--line);color:var(--muted);font-size:12px;max-width:72ch}
+.tabbar{display:none}
+
+/* ---------- primitives ---------- */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:10px 18px;border-radius:12px;border:1px solid var(--pink);background:var(--pink);color:var(--on-pink);font-weight:700;text-decoration:none;transition:transform .12s,box-shadow .15s}
+.btn:hover{box-shadow:0 0 22px #ff149366}
+.btn:active{transform:translateY(1px)}
+.btn.ghost{background:transparent;color:var(--fg);border-color:var(--line-strong)}
+.btn.ghost:hover{border-color:var(--pink-line);box-shadow:none;background:#ffffff06}
+.btn.cyan{background:var(--cyan);border-color:var(--cyan);color:#021317}
+.btn.full{width:100%}
+.btn[disabled]{opacity:.45;cursor:not-allowed;box-shadow:none}
+.link{background:none;border:0;padding:4px 0;color:var(--cyan);font-weight:500;text-decoration:underline;text-underline-offset:3px}
+.pill{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:99px;padding:5px 11px;font-size:12px;color:#d5ccd3;background:#ffffff05;white-space:nowrap}
+.pill.pink{border-color:var(--pink-line);color:var(--pink)}
+.pill.cyan{border-color:#35e6ff55;color:var(--cyan)}
+.pill.ok{border-color:#5fe0a055;color:var(--ok)}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:24px;min-width:0}
+.row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.stack{display:grid;gap:14px}
+.two{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:22px;align-items:start}
+.page-head{display:grid;gap:12px;max-width:62ch}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:1px solid var(--line-strong);background:none;color:#cfc5cc;border-radius:99px;padding:8px 16px;min-height:38px}
+.chip[aria-pressed="true"]{background:var(--fg);color:var(--bg);border-color:var(--fg);font-weight:700}
+.field{display:grid;gap:6px;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+input[type=text],input[type=search],input:not([type]),select,textarea{width:100%;background:var(--panel-2);border:1px solid var(--line-strong);border-radius:10px;padding:11px 13px;color:var(--fg);text-transform:none;letter-spacing:0;font-size:15px}
+textarea{resize:vertical}
+.empty{border:1px dashed var(--line-strong);border-radius:var(--r);padding:32px;display:grid;gap:10px;justify-items:start}
+.section-head{display:flex;align-items:end;justify-content:space-between;gap:12px;flex-wrap:wrap}
+
+/* switch */
+.setting{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:14px 0;border-top:1px solid var(--line)}
+.setting small{display:block;color:var(--muted);font-size:12.5px}
+.switch{flex:none;width:50px;height:28px;border-radius:99px;border:1px solid var(--line-strong);background:var(--panel-2);position:relative;padding:0}
+.switch::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:var(--muted);transition:transform .18s,background .18s}
+.switch[aria-checked="true"]{background:var(--pink-soft);border-color:var(--pink)}
+.switch[aria-checked="true"]::after{transform:translateX(22px);background:var(--pink)}
+
+/* ---------- discover ---------- */
+.hero{position:relative;overflow:hidden;border-radius:24px;border:1px solid #ff149333;background:radial-gradient(120% 140% at 100% 0%,#3a0a26 0%,transparent 55%),radial-gradient(90% 120% at 0% 100%,#06303a 0%,transparent 60%),var(--panel);display:grid;grid-template-columns:minmax(0,1.4fr) auto;gap:24px;align-items:center;padding:36px}
+.hero h2{font-size:clamp(28px,3.2vw,42px);line-height:1.05;letter-spacing:-.035em}
+.hero .stack{gap:16px;max-width:46ch}
+.hero-logo{width:180px;height:180px;border-radius:32px;filter:drop-shadow(0 0 30px #ff149355)}
+.hero-stats{display:flex;gap:26px;flex-wrap:wrap;margin-top:4px}
+.hero-stats div{display:grid}
+.hero-stats b{font:700 26px var(--f-display);letter-spacing:-.03em}
+.hero-stats span{font-size:12px;color:var(--muted)}
+.disc-tools{display:flex;gap:12px;flex-wrap:wrap;align-items:end}
+.disc-tools .field{flex:1 1 220px}
+.disc-tools .field.sort{flex:0 1 200px}
+.club-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:18px}
+.club-card{display:flex;flex-direction:column;background:var(--panel);border:1px solid var(--line);border-radius:var(--r);overflow:hidden;transition:border-color .15s,transform .15s}
+.club-card:hover{border-color:var(--pink-line)}
+.cover{position:relative;height:150px;padding:16px;display:flex;flex-direction:column;justify-content:space-between;background:var(--cover,linear-gradient(130deg,#2a0f22,#0b0710));overflow:hidden}
+.cover::before{content:"";position:absolute;inset:-40% -10% auto auto;width:70%;height:180%;background:conic-gradient(from 200deg,transparent,var(--beam,#ff1493) 8%,transparent 16%,transparent 40%,var(--beam,#ff1493) 46%,transparent 54%);opacity:.32;filter:blur(6px);transform:rotate(12deg)}
+.cover>*{position:relative}
+.cover .club-name{font:700 30px var(--f-display);letter-spacing:-.04em;line-height:1;text-shadow:0 0 18px #0009}
+.cover .fav{position:absolute;top:12px;right:12px;width:40px;height:40px;border-radius:50%;border:1px solid #ffffff33;background:#0007;color:#fff;font-size:18px;display:grid;place-items:center;backdrop-filter:blur(4px)}
+.cover .fav[aria-pressed="true"]{color:var(--pink);border-color:var(--pink)}
+.tone-pink{--cover:linear-gradient(130deg,#3a0a26,#0c0710 70%);--beam:#ff1493}
+.tone-cyan{--cover:linear-gradient(130deg,#062d36,#070b10 70%);--beam:#35e6ff}
+.tone-violet{--cover:linear-gradient(130deg,#24104a,#08070f 70%);--beam:#a06bff}
+.tone-gold{--cover:linear-gradient(130deg,#3a2408,#0c0906 70%);--beam:#ffc45c}
+.card-body{padding:18px;display:grid;gap:14px;flex:1;align-content:start}
+.card-body .desc{font-size:13.5px;color:#d1c7ce;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.card-body .btn{margin-top:auto}
+.meta{display:flex;flex-wrap:wrap;gap:6px}
+.source-tag{font-size:11px;color:var(--muted)}
+
+/* fullness meter */
+.meter{display:grid;gap:8px}
+.meter-top{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.meter-top strong{font-family:var(--f-display)}
+.bars{display:grid;grid-template-columns:repeat(8,1fr);gap:4px;align-items:end;height:44px}
+.bars i{display:block;border-radius:4px 4px 2px 2px;background:#ffffff1a}
+.bars i.now{background:var(--pink);box-shadow:0 0 12px #ff149388}
+.meter.large .bars{height:110px;gap:8px}
+.bars-axis{display:flex;justify-content:space-between;font-size:11px;color:var(--muted)}
+
+/* ---------- club page ---------- */
+.back{display:inline-flex;align-items:center;gap:6px;background:none;border:0;color:var(--muted);padding:6px 0}
+.back:hover{color:var(--fg)}
+.club-hero{border-radius:24px;height:auto;min-height:220px;padding:28px;gap:20px}
+.club-hero .club-name{font-size:clamp(40px,6vw,72px)}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:12px;overflow:hidden;margin:0}
+.facts div{background:var(--panel);padding:14px 16px;display:grid;gap:4px;min-width:0}
+.facts dt{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.facts dd{margin:0;font-size:14px;overflow-wrap:anywhere}
+.sources{font-size:12px;color:var(--muted);display:flex;flex-wrap:wrap;gap:6px 12px}
+.sources a{color:var(--cyan)}
+.mood-row{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.mood-row button{display:grid;gap:4px;justify-items:center;padding:14px 8px;border-radius:12px;border:1px solid var(--line-strong);background:var(--panel-2);color:var(--muted);font-size:13px}
+.mood-row button b{font-size:22px;color:var(--fg)}
+.mood-row button[aria-pressed="true"]{border-color:var(--cyan);background:var(--cyan-soft);color:var(--cyan)}
+.ticket-line{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px 0;border-block:1px solid var(--line)}
+.ticket-line strong{font:700 24px var(--f-display)}
+
+/* ---------- tickets ---------- */
+.ticket{display:grid;grid-template-columns:minmax(0,1fr) auto;background:var(--panel);border:1px solid var(--line);border-radius:20px;overflow:hidden;position:relative}
+.ticket-main{padding:22px;display:grid;gap:10px;min-width:0}
+.ticket-stub{padding:22px;display:grid;gap:10px;justify-items:center;align-content:center;border-left:2px dashed var(--line-strong);background:var(--panel-2)}
+.ticket::before,.ticket::after{content:"";position:absolute;width:22px;height:22px;border-radius:50%;background:var(--bg);right:calc(var(--stub,170px) - 11px)}
+.ticket::before{top:-11px}.ticket::after{bottom:-11px}
+.qr{width:126px;height:126px;background:#fff;border-radius:8px;padding:6px}
+.qr svg{width:100%;height:100%;display:block}
+.ticket.checked .ticket-stub{background:#0c1f17}
+.steps{display:grid;gap:0;counter-reset:s}
+.steps li{list-style:none;display:grid;grid-template-columns:40px 1fr;gap:12px;padding:14px 0;border-top:1px solid var(--line);counter-increment:s}
+.steps li::before{content:counter(s);font:700 22px var(--f-display);color:var(--pink)}
+.steps{padding:0;margin:0}
+
+/* ---------- map ---------- */
+.map-tools{display:flex;gap:10px;flex-wrap:wrap;align-items:end}
+.map-tools .field{flex:0 1 200px}
+.map-layout{display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:20px;align-items:start}
+.map-frame{position:relative;border-radius:20px;overflow:hidden;border:1px solid var(--line);background:#07050a;height:min(68vh,620px);min-height:380px;touch-action:none;user-select:none;-webkit-user-select:none}
+.map-frame svg{display:block;width:100%;height:100%;cursor:grab}
+.map-frame svg.dragging{cursor:grabbing}
+.map-zoom{position:absolute;right:calc(12px + env(safe-area-inset-right,0px));bottom:12px;display:grid;gap:6px}
+.map-zoom button{width:42px;height:42px;border-radius:10px;border:1px solid var(--line-strong);background:#0e0a10e6;color:var(--fg);font-size:20px}
+.map-legend{position:absolute;left:12px;top:12px;display:flex;gap:12px;flex-wrap:wrap;padding:8px 12px;border-radius:10px;background:#0e0a10e6;border:1px solid var(--line);font-size:12px;color:var(--muted)}
+.map-legend i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px;vertical-align:middle}
+.map-scale{position:absolute;left:12px;bottom:12px;font-size:11px;color:var(--muted);display:grid;gap:3px}
+.map-scale span{display:block;height:6px;border:1px solid var(--muted);border-top:0}
+.place-list{display:grid;gap:6px;max-height:430px;overflow:auto;margin-top:12px}
+.place{display:grid;grid-template-columns:38px minmax(0,1fr);gap:12px;align-items:center;text-align:left;padding:10px;border-radius:12px;border:1px solid transparent;background:none}
+.place:hover{background:#ffffff06}
+.place[aria-pressed="true"]{border-color:var(--pink-line);background:var(--pink-soft)}
+.place small{display:block;color:var(--muted);font-size:12px}
+.dot{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;font-weight:700}
+.dot.club{background:var(--pink-soft);border:1px solid var(--pink);color:var(--pink)}
+.dot.friend{background:var(--cyan-soft);border:1px solid var(--cyan);color:var(--cyan)}
+.dot svg{width:18px;height:18px}
+.map-detail{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:16px}
+.map-detail .actions{display:flex;flex-wrap:wrap;gap:10px}
+.pin{cursor:pointer}
+.pin text{font:600 12px var(--f-body);paint-order:stroke;stroke:#07050a;stroke-width:4px;fill:#f6f1f4}
+.pin.sel circle.core{stroke-width:3}
+.geo-label{font:500 11px var(--f-body);fill:#8d8290}
+.city-label{font:700 13px var(--f-display);fill:#cbbfc8;letter-spacing:.06em}
+
+/* ---------- drinks ---------- */
+.streak{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:22px;align-items:center}
+.flame{width:64px;height:76px;color:#4a3a46}
+.flame.lit{color:#ff6a2b;filter:drop-shadow(0 0 14px #ff6a2b88)}
+.flame svg{width:100%;height:100%}
+.week{display:grid;grid-template-columns:repeat(7,34px);gap:6px}
+.week span{display:grid;gap:4px;justify-items:center;font-size:11px;color:var(--muted)}
+.week i{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;font-style:normal;border:1px solid var(--line-strong);font-size:12px}
+.week .done i{background:#ff6a2b22;border-color:#ff6a2b;color:#ffb48f}
+.week .today i{box-shadow:0 0 0 2px var(--cyan)}
+.drink-tools{display:flex;gap:12px;flex-wrap:wrap;align-items:end}
+.drink-tools .field{flex:0 1 240px}
+.drink-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:16px}
+.drink{display:grid;gap:10px;align-content:start}
+.drink-art{height:110px;border-radius:12px;background:radial-gradient(circle at 30% 30%,#ff149330,transparent 60%),var(--panel-2);display:flex;justify-content:space-between;align-items:flex-start;padding:12px;position:relative;overflow:hidden}
+.drink-art .glyph{position:absolute;right:14px;bottom:-6px;font-size:72px;line-height:1;color:#ff149366}
+.drink-art .rank{font:700 28px var(--f-display);letter-spacing:-.03em}
+.drink-art .price{font:700 15px var(--f-display);background:#000a;border-radius:8px;padding:4px 8px}
+.stars{color:var(--gold);letter-spacing:1px}
+.score{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.score strong{font:700 20px var(--f-display)}
+.own{font-size:13px;color:var(--cyan);background:var(--cyan-soft);border-radius:10px;padding:8px 10px;overflow-wrap:anywhere}
+
+/* ---------- chats ---------- */
+.chat-layout{display:grid;grid-template-columns:300px minmax(0,1fr);gap:18px;align-items:stretch;min-height:520px}
+.conv-list{padding:10px;display:grid;align-content:start;gap:4px}
+.conv{display:grid;grid-template-columns:42px minmax(0,1fr);gap:12px;align-items:center;padding:10px;border-radius:12px;border:0;background:none;text-align:left}
+.conv:hover{background:#ffffff06}
+.conv[aria-pressed="true"]{background:var(--pink-soft)}
+.conv .av{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;font-weight:700;background:var(--panel-2);border:1px solid var(--line-strong)}
+.conv .av.group{color:var(--cyan);border-color:#35e6ff55}
+.conv small{display:block;color:var(--muted);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.room{display:flex;flex-direction:column;gap:14px;min-height:520px}
+.messages{flex:1;display:flex;flex-direction:column;gap:10px;overflow:auto;max-height:440px;padding:4px 2px}
+.bubble{max-width:78%;padding:10px 14px;border-radius:16px 16px 16px 4px;background:var(--panel-2);border:1px solid var(--line);overflow-wrap:anywhere}
+.bubble small{display:block;font-size:11px;color:var(--muted);margin-top:4px}
+.bubble.own{align-self:flex-end;background:var(--pink);color:var(--on-pink);border-color:var(--pink);border-radius:16px 16px 4px 16px}
+.bubble.own small{color:#5b0f34}
+.composer{display:flex;gap:10px}
+.composer input{flex:1}
+
+/* ---------- rewards ---------- */
+.credit-banner{display:flex;justify-content:space-between;align-items:center;gap:20px;flex-wrap:wrap;background:radial-gradient(100% 160% at 0% 0%,#3a0a26,transparent 60%),var(--panel);border-color:#ff149344}
+.big-num{font:700 clamp(40px,5vw,56px) var(--f-display);letter-spacing:-.04em;line-height:1}
+.big-num span{font-size:16px;color:var(--muted);letter-spacing:0;margin-left:6px}
+.ladder{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin-top:8px}
+.rung{display:grid;gap:2px;padding:14px 10px;border-radius:12px;border:1px solid var(--line);background:var(--panel-2);text-align:center}
+.rung b{font:700 24px var(--f-display)}
+.rung small{font-size:11px;color:var(--muted)}
+.rung.on{border-color:var(--pink);background:var(--pink-soft)}
+.rung.on small{color:var(--pink)}
+.progress{height:8px;background:var(--panel-2);border-radius:99px;overflow:hidden;border:1px solid var(--line)}
+.progress i{display:block;height:100%;background:linear-gradient(90deg,var(--pink),var(--cyan));border-radius:99px}
+.tiers{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px}
+.tier{display:grid;gap:8px;align-content:start}
+.tier.final{border-color:var(--gold);background:radial-gradient(100% 120% at 100% 0%,#3a2408,transparent 60%),var(--panel)}
+.tier.final .eyebrow{color:var(--gold)}
+.wallet{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px}
+.voucher{display:grid;gap:10px;align-content:start}
+.voucher.spin{border-color:var(--cyan);background:radial-gradient(100% 120% at 100% 0%,#06303a,transparent 60%),var(--panel)}
+.voucher.used{opacity:.6}
+.code{font:500 15px var(--f-mono);letter-spacing:.08em;padding:10px 12px;border:1px dashed var(--line-strong);border-radius:10px;text-align:center}
+.picker{display:flex;flex-wrap:wrap;gap:10px;align-items:end}
+.picker .field{flex:1 1 240px}
+
+/* wheel */
+.wheel-wrap{position:relative;width:var(--wh,280px);height:var(--wh,280px);margin:8px auto 4px}
+.wheel{position:absolute;inset:0;border-radius:50%;border:4px solid var(--pink);box-shadow:0 0 40px #ff149366,inset 0 0 30px #0008;background:conic-gradient(var(--pink) 0 60deg,#2b0b1e 60deg 120deg,var(--cyan) 120deg 180deg,#0a2329 180deg 240deg,#a06bff 240deg 300deg,#1c1130 300deg 360deg)}
+.wheel span{position:absolute;left:50%;top:50%;width:110px;margin-left:-55px;margin-top:-9px;text-align:center;font:700 11px/18px var(--f-body);letter-spacing:.04em;color:#fff;text-shadow:0 1px 3px #000;transform:rotate(var(--a)) translateY(calc(var(--wh,280px) * -.33))}
+.wheel-hub{position:absolute;left:50%;top:50%;width:62px;height:62px;margin:-31px;border-radius:50%;background:var(--bg) center/80% no-repeat;border:3px solid var(--pink);box-shadow:0 0 18px #ff149388}
+.wheel-pointer{position:absolute;left:50%;top:-14px;margin-left:-13px;width:26px;height:30px;background:var(--fg);clip-path:polygon(50% 100%,0 0,100% 0);z-index:2;filter:drop-shadow(0 2px 4px #000)}
+
+/* packs */
+.packs{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px}
+.pack{display:grid;gap:10px;align-content:start}
+.pack-art{height:120px;border-radius:12px;display:grid;place-items:center;font-size:44px;background:radial-gradient(circle,var(--glow) 0%,transparent 65%),var(--panel-2);color:#fff}
+.pack-starter{--glow:#5fe0a055}.pack-silver{--glow:#35e6ff55}.pack-gold{--glow:#ff149366}.pack-backstage{--glow:#ffc45c66}
+.pack-cost{font:700 28px var(--f-display);letter-spacing:-.03em}
+.pack-cost span{font-size:13px;color:var(--muted);margin-left:4px;letter-spacing:0}
+.odds{list-style:none;padding:0;margin:0;display:grid}
+.odds li{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-top:1px solid var(--line);font-size:14px}
+.ledger-row{display:flex;justify-content:space-between;gap:12px;padding:12px 0;border-top:1px solid var(--line)}
+.ledger-row small{display:block;color:var(--muted);font-size:12px}
+.plus{color:var(--ok);font-weight:700}.minus{color:var(--pink);font-weight:700}
+.reveal{width:150px;height:150px;margin:10px auto;border-radius:24px;display:grid;place-items:center;font-size:60px;background:radial-gradient(circle,var(--glow,#ff149366),transparent 70%),var(--panel-2);animation:flip 1.9s cubic-bezier(.3,.7,.2,1) both}
+@keyframes flip{0%{transform:scale(.6) rotateY(0)}60%{transform:scale(1.05) rotateY(540deg)}100%{transform:scale(1) rotateY(720deg)}}
+
+/* profile */
+.profile-card{display:grid;gap:14px}
+.handle{font:500 15px var(--f-mono);color:var(--cyan)}
+.crew{display:flex;flex-wrap:wrap;gap:8px}
+.crew span{display:inline-flex;align-items:center;gap:6px;padding:6px 6px 6px 12px;border-radius:99px;border:1px solid #35e6ff44;background:var(--cyan-soft);font-size:14px}
+.crew button{width:26px;height:26px;border-radius:50%;border:0;background:#0006;color:var(--fg);line-height:1}
+
+/* dialog + toast */
+dialog{width:min(480px,calc(100vw - 32px));max-height:calc(100dvh - 32px);overflow:auto;background:var(--panel);color:var(--fg);border:1px solid var(--line-strong);border-radius:20px;padding:26px;box-shadow:0 30px 80px #000c}
+dialog::backdrop{background:#020103cc;backdrop-filter:blur(4px)}
+dialog .stack{gap:14px}
+.dlg-actions{display:flex;gap:10px;flex-wrap:wrap;justify-content:flex-end}
+.dlg-actions .btn{flex:1 1 140px}
+.star-row{display:flex;gap:8px}
+.star-row button{flex:1;min-height:52px;border-radius:12px;border:1px solid var(--line-strong);background:var(--panel-2);font-size:22px;color:#5c4f58}
+.star-row button.on{color:var(--gold);border-color:#ffc45c88;background:#ffc45c14}
+.callout{padding:14px;border-radius:12px;background:var(--cyan-soft);border:1px solid #35e6ff44;display:grid;gap:4px}
+.callout.pink{background:var(--pink-soft);border-color:var(--pink-line)}
+#toast{position:fixed;left:50%;bottom:calc(28px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:50;background:var(--fg);color:var(--bg);padding:12px 18px;border-radius:12px;font-weight:700;box-shadow:0 10px 30px #000a;max-width:calc(100vw - 32px)}
+
+/* ---------- responsive ---------- */
+@media (max-width:1100px){
+  .two,.map-layout{grid-template-columns:minmax(0,1fr)}
+  .chat-layout{grid-template-columns:240px minmax(0,1fr)}
+}
+@media (max-width:860px){
+  aside{display:none}
+  main{margin-left:0;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))}
+  header.top{padding-block:16px 4px}
+  header.top .brand{display:flex}
+  header.top .brand img{width:36px;height:36px}
+  header.top .brand b{font-size:20px}
+  .demo-tag{display:none}
+  .tabbar{display:grid;grid-template-columns:repeat(6,1fr);position:fixed;left:0;right:0;bottom:0;z-index:20;background:#0a070cf2;backdrop-filter:blur(10px);border-top:1px solid var(--line);padding:6px max(6px,env(safe-area-inset-right,0px)) calc(6px + env(safe-area-inset-bottom,0px)) max(6px,env(safe-area-inset-left,0px))}
+  .tabbar button{display:grid;justify-items:center;gap:3px;padding:7px 2px;border:0;background:none;color:var(--muted);font-size:10.5px;border-radius:10px;min-width:0}
+  .tabbar svg{width:22px;height:22px}
+  .tabbar button[aria-current="page"]{color:var(--pink)}
+  .hero{grid-template-columns:minmax(0,1fr);padding:24px}
+  .hero-logo{display:none}
+  .chat-layout{grid-template-columns:minmax(0,1fr);min-height:0}
+  .conv-list{display:flex;overflow-x:auto;gap:8px}
+  .conv{grid-template-columns:36px auto;flex:none;max-width:220px}
+  .conv .av{width:36px;height:36px}
+  .room{min-height:420px}
+  .streak{grid-template-columns:auto minmax(0,1fr)}
+  .streak .week{grid-column:1/-1}
+  .ladder{grid-template-columns:repeat(5,minmax(0,1fr));gap:5px}
+  .rung{padding:10px 4px}
+  .rung b{font-size:19px}
+  .panel{padding:18px}
+  #toast{bottom:calc(92px + env(safe-area-inset-bottom,0px))}
+}
+@media (max-width:520px){
+  .ticket{grid-template-columns:minmax(0,1fr)}
+  .ticket-stub{border-left:0;border-top:2px dashed var(--line-strong)}
+  .ticket::before,.ticket::after{display:none}
+  .week{grid-template-columns:repeat(7,minmax(0,1fr))}
+  .week i{width:100%}
+  .wheel-wrap{--wh:240px}
+  .map-frame{height:440px}
+  .club-grid{grid-template-columns:minmax(0,1fr)}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+
+<aside>
+  <a class="brand" href="#discover"><img src="logo.webp" alt="" width="44" height="44"><b>C-<span>Insight</span></b></a>
+  <p class="tagline">NIGHTLIFE, CONNECTED</p>
+  <nav class="nav" id="sidenav" aria-label="Main navigation"></nav>
+  <div class="aside-foot">Your night.<br>Your <em>C-Insight.</em><small>Interactive concept app · 2026</small></div>
+</aside>
+<main>
+  <header class="top">
+    <a class="brand" href="#discover"><img src="logo.webp" alt="" width="36" height="36"><b>C-<span>Insight</span></b></a>
+    <span class="demo-tag">CONCEPT APP · DEMO DATA</span>
+    <span class="top-spacer"></span>
+    <button class="credit-pill num" id="credit-pill" data-act="go" data-arg="credits" aria-label="Open credits"><i></i><span id="credit-num">0</span></button>
+    <button class="avatar-btn" id="avatar" data-act="go" data-arg="profile" aria-label="Open profile">A</button>
+  </header>
+  <div id="view"></div>
+  <footer>Club information for Brücks, Ritter Butzke and Kowalski comes from their official websites (researched 12 October 2026). BLAUWERK and NACHTGARTEN are fictional. Events, ratings, fullness, friends and rewards are demo data. C-Insight has no partnership or live connection with any club.</footer>
+</main>
+<nav class="tabbar" id="tabbar" aria-label="App navigation"></nav>
+<dialog id="modal" aria-labelledby="dlg-title"></dialog>
+<div id="toast" role="status" aria-live="polite" hidden></div>
+
+<script>
+"use strict";
+/* =========================================================
+   C-Insight · concept app
+   ========================================================= */
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+const uid = () => (crypto.randomUUID ? crypto.randomUUID() : Date.now().toString(36) + Math.random().toString(36).slice(2));
+const LOGO = "logo.webp";
+const reduceMotion = () => window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+const plural = (n, one, many = one + "s") => `${n} ${n === 1 ? one : many}`;
+const eur = n => new Intl.NumberFormat("en-IE", { style: "currency", currency: "EUR" }).format(n);
+
+/* ---------- icons ---------- */
+const I = {
+  discover: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 2l2.6 7.4L22 12l-7.4 2.6L12 22l-2.6-7.4L2 12l7.4-2.6z"/></svg>',
+  map: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 22s7-6.2 7-12a7 7 0 10-14 0c0 5.8 7 12 7 12z"/><circle cx="12" cy="10" r="2.6"/></svg>',
+  tickets: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M3 7a2 2 0 012-2h14a2 2 0 012 2v2.5a2.5 2.5 0 000 5V17a2 2 0 01-2 2H5a2 2 0 01-2-2v-2.5a2.5 2.5 0 000-5z"/><path d="M14 5v14" stroke-dasharray="2 2.4"/></svg>',
+  drinks: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M4 4h16l-8 9z"/><path d="M12 13v7M8 20h8"/></svg>',
+  chats: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M4 5h16v11H9l-5 4z"/></svg>',
+  rewards: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 3v18M3 12h18M5.6 5.6l12.8 12.8M18.4 5.6L5.6 18.4" stroke-width="1.2"/><circle cx="12" cy="12" r="2.5" fill="currentColor"/></svg>',
+  profile: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>',
+  club: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 16v-5m5 8V5m5 12V8m5 7v-4"/></svg>',
+  flame: '<svg viewBox="0 0 32 40" aria-hidden="true"><path d="M18 1C20 11 8 13 11 22c-4-1-5-5-5-5C-3 30 4 39 16 39s19-13 11-23c0 6-3 8-3 8C29 13 18 1 18 1Z" fill="currentColor"/><path d="M17 23c0 6-7 6-6 11 2 6 12 3 10-3-2 1-3-5-4-8Z" fill="#ffd1a3" opacity=".85"/></svg>'
+};
+
+/* ---------- data: clubs ---------- */
+const CLUBS = [
+  { id: 0, name: "Brücks", city: "Osnabrück", genre: "Mixed Music · Electronic", tone: "pink", mood: 94, rating: 4.7, reviews: 128,
+    event: "After Hours", dow: 5, time: "22:00", price: 14, entryAge: 20, level: "Busy", bars: [1,2,2,3,4,4,3,3], coord: [52.2684896, 8.0598211], drinkDelta: 0,
+    info: { description: "Warehouse and street-inspired setting with two areas: mixed music in the main area and electronic music in Kubik. DJ sets blend different genres with influences from hip-hop culture.",
+      address: "Frankenstraße 25a, 49082 Osnabrück", hours: "Hours vary by event; check the official event calendar for start times.",
+      entry: "Entry age depends on the event (e.g. DYNAMITE: ages 20 and over). Please check the entry requirements for each event.",
+      music: "Main area: mixed music · Kubik: electronic music", highlights: ["Two areas", "Warehouse atmosphere", "Table and lounge bookings"],
+      contact: "office@bruecks.club", website: "https://www.bruecks.club/", eventsUrl: "https://www.bruecks.club/events",
+      sources: [{ label: "Concept & music", url: "https://www.bruecks.club/about" }, { label: "Address & contact", url: "https://www.bruecks.club/kontakt" },
+        { label: "Event & admission", url: "https://www.bruecks.club/events/dynamite-main-2000er-2010er-kubik-techno-outdoor-house-16-10-2026" }] } },
+  { id: 1, name: "BLAUWERK", city: "Osnabrück", genre: "Techno", tone: "cyan", mood: 88, rating: 4.8, reviews: 96,
+    event: "Electric Motion", dow: 6, time: "23:00", price: 16, level: "Filling up", bars: [1,1,2,2,3,3,2,2], coord: [52.2745, 8.0505], drinkDelta: 0.5 },
+  { id: 2, name: "NACHTGARTEN", city: "Mainz", genre: "Hip-Hop", tone: "gold", mood: 79, rating: 4.5, reviews: 84,
+    event: "Good Times", dow: 6, time: "22:00", price: 10, level: "Quiet", bars: [1,1,1,2,1,1,1,1], coord: [50.0022, 8.2693], drinkDelta: 0 },
+  { id: 3, name: "Ritter Butzke", city: "Berlin", genre: "Electronic", tone: "violet", mood: 91, rating: 4.6, reviews: 112,
+    event: "Berlin After Dark", dow: 6, time: "23:00", price: 18, entryAge: 18, level: "Packed", bars: [1,2,2,3,4,4,4,4], coord: [52.5030121, 13.4081361], drinkDelta: 1,
+    info: { description: "A club in Berlin-Kreuzberg with an electronic music programme. When events run at the same time, one ticket gives access to all open dance floors.",
+      address: "Ritterstraße 24–27, 10969 Berlin", hours: "Check the official event calendar for each event’s start time and opening hours.",
+      entry: "Ages 18 and over with valid photo ID; parental authorisation does not permit entry for minors.",
+      music: "Electronic music; line-ups and styles vary by event.", highlights: ["Multiple dance floors depending on the event", "Step-reduced access", "Toilets with accessibility features"],
+      contact: "info@ritterbutzke.de", website: "https://club.ritterbutzke.com/", eventsUrl: "https://club.ritterbutzke.com/events",
+      sources: [{ label: "Club & programme", url: "https://club.ritterbutzke.com/" }, { label: "Admission, address & access", url: "https://club.ritterbutzke.com/kontakt" }] } },
+  { id: 4, name: "Kowalski", city: "Stuttgart", genre: "House · Techno", tone: "pink", mood: 87, rating: 4.7, reviews: 103,
+    event: "Stuttgart Sessions", dow: 5, time: "23:00", price: 15, entryAge: 18, level: "Busy", bars: [1,1,2,2,3,3,3,3], coord: [48.7848116, 9.1784692], drinkDelta: 0.5,
+    info: { description: "An electronic music club near Stuttgart Central Station. International acts and local residents bring house and techno, with a terrace for the warmer months.",
+      address: "Kriegsbergstraße 28, 70174 Stuttgart", hours: "Friday and Saturday from 23:00. Terrace and garden opening depends on the season, weather and event.",
+      entry: "Ages 18 and over according to the club website; additional conditions vary by event.",
+      music: "Afro House · Deep House · Melodic · Minimal · Tech House · Techno", highlights: ["Terrace", "Near Central Station", "Funktion-One sound"],
+      contact: "info@kowalskistuttgart.de", website: "https://kowalskistuttgart.de/", eventsUrl: "https://kowalskistuttgart.de/",
+      sources: [{ label: "Club, music & admission", url: "https://kowalskistuttgart.de/kowa-about/" }, { label: "Address, hours & contact", url: "https://kowalskistuttgart.de/infos-contact/" }] } }
+];
+const LEVEL_RANK = { Quiet: 1, "Filling up": 2, Busy: 3, Packed: 4 };
+function nextDate(dow) { const d = new Date(); d.setHours(12, 0, 0, 0); d.setDate(d.getDate() + ((dow - d.getDay() + 7) % 7)); return d; }
+CLUBS.forEach(c => { c.dateObj = nextDate(c.dow); c.date = c.dateObj.toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long" }) + " · " + c.time; });
+const clubById = id => CLUBS.find(c => c.id === +id);
+
+/* ---------- data: drinks ---------- */
+const DRINKS = [
+  { id: "water", name: "Still water", category: "Alcohol-free", size: "330 ml", price: 3.5, icon: "◌", description: "Chilled still mineral water.", score: 4.5, count: 24 },
+  { id: "cola", name: "Cola", category: "Alcohol-free", size: "330 ml", price: 4, icon: "◒", description: "Classic cola, served over ice.", score: 4.2, count: 38 },
+  { id: "lime", name: "Lime & mint fizz", category: "Mocktails", size: "300 ml", price: 7, icon: "✧", description: "Lime, fresh mint and sparkling water. 0% alcohol.", score: 4.8, count: 52 },
+  { id: "berry", name: "Berry sunset", category: "Mocktails", size: "300 ml", price: 7.5, icon: "✿", description: "Mixed berries, lemon and soda. 0% alcohol.", score: 4.7, count: 41 },
+  { id: "beer", name: "Draft pilsner", category: "Beer", size: "330 ml", price: 5, icon: "◫", description: "Crisp draft pilsner.", score: 4.3, count: 62 },
+  { id: "zero", name: "Alcohol-free beer", category: "Alcohol-free", size: "330 ml", price: 5, icon: "◫", description: "A refreshing alcohol-free option.", score: 4.4, count: 28 },
+  { id: "gin", name: "Gin & tonic", category: "Cocktails", size: "250 ml", price: 10, icon: "♧", description: "Gin, tonic and a citrus garnish.", score: 4.6, count: 57 },
+  { id: "mojito", name: "Mojito", category: "Cocktails", size: "300 ml", price: 11, icon: "✦", description: "White rum, lime, mint and soda.", score: 4.7, count: 73 }
+];
+const DRINK_CATS = ["All", "Alcohol-free", "Mocktails", "Beer", "Cocktails"];
+
+/* ---------- data: rewards ---------- */
+const MILESTONES = [1, 5, 10, 15, 20];
+const disc = n => ({ type: "discount", amount: n, label: n + "% off entry", short: n + "% OFF" });
+const SOFT = { type: "softdrink", label: "One soft drink", short: "SOFT DRINK" };
+const SHOT = { type: "shot", label: "One shot · 18+", short: "SHOT 18+" };
+const COCKTAIL = { type: "cocktail", label: "One cocktail or mocktail", short: "COCKTAIL" };
+const ENTRY = { type: "entry", label: "Free entry", short: "FREE ENTRY" };
+const BUNDLE = { type: "bundle", label: "Free entry + a cocktail", short: "ENTRY + DRINK" };
+const TIERS = {
+  0: { name: "A little hello", pool: [disc(1), disc(2), disc(3), disc(2), disc(3), disc(5)] },
+  1: { name: "First impressions", pool: [disc(5), disc(6), disc(7), disc(8), disc(9), disc(10)] },
+  5: { name: "Regular on the floor", pool: [disc(10), disc(12), disc(15), disc(18), disc(20), SOFT] },
+  10: { name: "Nightlife insider", pool: [disc(20), disc(25), disc(30), SOFT, SHOT, disc(35)] },
+  15: { name: "After-hours favourite", pool: [disc(35), disc(40), disc(50), COCKTAIL, ENTRY, disc(60)] },
+  20: { name: "The Afterparty Club", pool: [COCKTAIL, ENTRY, { ...ENTRY, label: "Free entry + cloakroom", short: "ENTRY + COAT" }, BUNDLE, { type: "cocktail", label: "Two cocktails or mocktails", short: "2 COCKTAILS" }, BUNDLE] }
+};
+const PACKS = [
+  { id: "starter", name: "Warm-up", cost: 100, tag: "Small perks", glyph: "✧", description: "A little boost for your next night.", pool: TIERS[1].pool },
+  { id: "silver", name: "Night Shift", cost: 300, tag: "Better perks", glyph: "◇", description: "Bigger discounts, with a drink in the mix.", pool: TIERS[5].pool },
+  { id: "gold", name: "Headliner", cost: 600, tag: "Premium perks", glyph: "✦", description: "Cocktails, free entry and serious discounts.", pool: TIERS[15].pool },
+  { id: "backstage", name: "Backstage", cost: 1000, tag: "The big night", glyph: "♜", description: "Entry, cocktails and night-out bundles.", pool: TIERS[20].pool }
+];
+const CREDIT_PER_REVIEW = 100;
+const VOUCHER_DAYS = 90;
+
+/* ---------- state ---------- */
+const STORE_KEY = "pulse-app-v1";      // kept so earlier demo progress carries over
+const freshChats = () => [
+  { id: "mia", name: "Mia", group: false, members: [], messages: [{ text: "So good meeting you on the dance floor! Same place next Friday?", own: false, at: Date.now() - 864e5 }] },
+  { id: "crew", name: "The Night Crew", group: true, members: ["Mia", "Ben", "Leo"], messages: [{ text: "Meet at the entrance at 11?", own: false, at: Date.now() - 3600e3 }] }
+];
+const defaults = () => ({
+  schema: 2, name: "Alex", handle: "alex.cinsight", private: true, location: false, demoMapFriends: true,
+  favorites: [], friends: ["Mia", "Ben", "Leo"], tickets: [], visited: [], mood: {},
+  reviewLog: [], reviewActivityDays: [], drinkReviews: {}, rewards: [], creditLedger: [], chats: freshChats(), mapStyle: "dark"
+});
+let state = load();
+function load() {
+  let raw = {};
+  try { raw = JSON.parse(localStorage.getItem(STORE_KEY) || "{}") || {}; } catch { raw = {}; }
+  const s = { ...defaults(), ...raw };
+  // migrations from the first build
+  const oldMoods = { ruhig: "calm", gut: "good", energiegeladen: "energetic" };
+  s.mood = Object.fromEntries(Object.entries(s.mood || {}).map(([k, v]) => [k, oldMoods[v] || v]));
+  if (!Array.isArray(s.reviewLog) || !raw.reviewLog) {
+    s.reviewLog = Array.isArray(raw.reviewLog) ? raw.reviewLog : Object.entries(raw.ratings || {}).map(([club, rating]) => ({ key: club + ":legacy", club: +club, night: "legacy", rating, text: (raw.reviewTexts || {})[club] || "" }));
+  }
+  if (!Array.isArray(s.chats)) s.chats = freshChats();
+  s.chats.forEach(c => { c.members = c.members || []; c.messages = c.messages || []; });
+  ["paired", "pulse", "color", "hue", "wheelRadius", "ratings", "reviewTexts", "group"].forEach(k => delete s[k]);
+  s.schema = 2;
+  return s;
+}
+function save() { try { localStorage.setItem(STORE_KEY, JSON.stringify(state)); } catch {} }
+
+/* ---------- view state (not persisted) ---------- */
+const ui = {
+  filter: "All", search: "", sort: "picks",
+  drinksClub: 0, drinksCat: "All", drinksSort: "rank",
+  chat: state.chats[0]?.id || "", mapCity: "Osnabrück", mapLayer: "all", mapSel: null,
+  review: { club: 0, night: null, stars: 0, text: "" }, spinning: false
+};
+
+/* ---------- rewards logic ---------- */
+const DEMO_NIGHTS = (() => { const out = [], d = new Date(); while (out.length < 4) { d.setDate(d.getDate() - 1); if (d.getDay() === 5 || d.getDay() === 6) out.push(d.toLocaleDateString("en-CA")); } return out; })();
+ui.review.night = DEMO_NIGHTS[0];
+const reviewCount = () => state.reviewLog.length;
+const nextMilestone = () => MILESTONES.find(m => m > reviewCount());
+const tierName = m => TIERS[m]?.name || "Your reward wheel";
+const poolFor = r => (r.source === "credit-pack" ? PACKS.find(p => p.id === r.packId)?.pool : TIERS[r.milestone]?.pool) || TIERS[1].pool;
+function unlockMilestones(club) {
+  const out = [];
+  for (const m of [0, ...MILESTONES]) if (m <= reviewCount() && !state.rewards.some(r => r.milestone === m && r.source !== "credit-pack")) {
+    const r = { id: uid(), milestone: m, club: m === 0 ? null : club, type: "spin", used: false, issued: Date.now(), code: "CI-" + uid().slice(0, 8).toUpperCase() };
+    state.rewards.push(r); out.push(r);
+  }
+  return out;
+}
+function creditBalance() { return state.unlimitedDemoCredits ? Infinity : state.creditLedger.reduce((s, t) => s + t.delta, 0); }
+const creditLabel = () => (state.unlimitedDemoCredits ? "∞" : creditBalance().toLocaleString("en-GB"));
+function creditReviews() {
+  let earned = 0;
+  for (const r of state.reviewLog) {
+    const id = "review:" + r.key;
+    if (!state.creditLedger.some(t => t.id === id)) { state.creditLedger.push({ id, kind: "earn", delta: CREDIT_PER_REVIEW, label: "Club-night review", club: r.club, night: r.night, at: Date.now() }); earned += CREDIT_PER_REVIEW; }
+  }
+  return earned;
+}
+function fairIndex(n) { const v = new Uint32Array(1), lim = Math.floor(0x100000000 / n) * n; do crypto.getRandomValues(v); while (v[0] >= lim); return v[0] % n; }
+function prizeTitle(r) { return r.type === "spin" ? "One spin. One surprise." : esc(r.label || "Demo voucher"); }
+function prizeTerms(r) {
+  switch (r.type) {
+    case "cocktail": return (r.label?.startsWith("Two") ? "Two cocktails or mocktails." : "One cocktail or mocktail.") + " Alcohol is 18+. Club selection applies.";
+    case "entry": return "Standard entry for one person" + (r.label?.includes("cloakroom") ? " plus cloakroom" : "") + ". Capacity and event conditions apply.";
+    case "bundle": return "Standard entry for one person plus one cocktail or mocktail. Alcohol is 18+.";
+    case "discount": return "Entry only. Single use; cannot be combined.";
+    case "shot": return "One shot for guests aged 18+, or a soft drink instead.";
+    case "softdrink": return "One soft drink, subject to club choice and availability.";
+    default: return "Club terms apply.";
+  }
+}
+const rewardWhere = r => (r.club == null ? "Any participating event" : esc(clubById(r.club)?.name || "Club") + " · next event");
+const expired = r => Date.now() - r.issued > VOUCHER_DAYS * 864e5;
+
+/* ---------- streak ---------- */
+const berlinDay = (d = new Date()) => new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Berlin", year: "numeric", month: "2-digit", day: "2-digit" }).format(d);
+const shiftDay = (day, n) => { const d = new Date(day + "T12:00:00Z"); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); };
+function streak() {
+  const set = new Set(state.reviewActivityDays), today = berlinDay();
+  let cur = 0, c = set.has(today) ? today : shiftDay(today, -1);
+  while (set.has(c)) { cur++; c = shiftDay(c, -1); }
+  let best = 0, run = 0, last = "";
+  [...set].sort().forEach(d => { run = last && shiftDay(last, 1) === d ? run + 1 : 1; best = Math.max(best, run); last = d; });
+  return { cur, best, done: set.has(today), set, today };
+}
+function markReviewDay() { const t = berlinDay(); if (!state.reviewActivityDays.includes(t)) state.reviewActivityDays.push(t); }
+
+/* boot-time bookkeeping */
+unlockMilestones(null); creditReviews(); save();
+
+/* ---------- ui helpers ---------- */
+const modal = $("#modal");
+function toast(msg) { const t = $("#toast"); t.textContent = msg; t.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(() => (t.hidden = true), 3200); }
+function openDialog(html) { modal.innerHTML = html; if (!modal.open) modal.showModal(); const f = $("[autofocus]", modal); if (f) f.focus(); }
+function closeDialog() { if (modal.open) modal.close(); }
+modal.addEventListener("click", e => { if (e.target === modal) closeDialog(); });
+function head(eyebrow, h, sub) { return `<div class="page-head"><p class="eyebrow">${eyebrow}</p><h1>${h}</h1>${sub ? `<p class="sub" style="font-size:16px">${sub}</p>` : ""}</div>`; }
+function toggle(key, label, note) { return `<div class="setting"><div><strong>${label}</strong><small>${note}</small></div><button class="switch" role="switch" aria-checked="${!!state[key]}" aria-label="${label}" data-act="toggle" data-arg="${key}"></button></div>`; }
+function stars(n) { return "★".repeat(Math.round(n)) + "☆".repeat(5 - Math.round(n)); }
+const norm = v => String(v).toLocaleLowerCase("de").replace(/ä/g, "ae").replace(/ö/g, "oe").replace(/ü/g, "ue").replace(/ß/g, "ss").normalize("NFD").replace(/[̀-ͯ]/g, "");
+
+/* ---------- navigation ---------- */
+const TABS = [["discover", "Discover"], ["map", "Map"], ["tickets", "Tickets"], ["drinks", "Drinks"], ["chats", "Chats"], ["rewards", "Rewards"], ["profile", "Profile"]];
+function route() {
+  const h = decodeURIComponent(location.hash.slice(1));
+  let m;
+  if ((m = /^club-(\d+)$/.exec(h)) && clubById(m[1])) return { page: "club", club: clubById(m[1]) };
+  if ((m = /^connect-(.+)$/.exec(h))) return { page: "connect", handle: m[1].replace(/-dot-/g, ".").replace(/-us-/g, "_").replace(/[^a-zA-Z0-9._-]/g, "").slice(0, 30) };
+  const pages = ["discover", "map", "tickets", "drinks", "chats", "rewards", "credits", "profile"];
+  return { page: pages.includes(h) ? h : "discover" };
+}
+function go(hash) { if (location.hash.slice(1) === hash) render(); else location.hash = hash; window.scrollTo({ top: 0 }); }
+function drawNav(page) {
+  const active = page === "club" ? "discover" : page === "credits" ? "rewards" : page === "connect" ? "chats" : page;
+  const btn = ([id, label]) => `<button data-act="go" data-arg="${id}" ${active === id ? 'aria-current="page"' : ""}>${I[id]}<span>${label}</span></button>`;
+  $("#sidenav").innerHTML = TABS.map(btn).join("");
+  $("#tabbar").innerHTML = TABS.filter(t => t[0] !== "profile").map(btn).join("");
+}
+function render() {
+  Map2.destroy();
+  const r = route();
+  drawNav(r.page);
+  const views = { discover, map: mapPage, tickets, drinks, chats, rewards, credits, profile, club: () => clubPage(r.club), connect: () => connectPage(r.handle) };
+  $("#view").innerHTML = views[r.page]();
+  $("#credit-num").textContent = creditLabel() + " credits";
+  $("#avatar").textContent = (state.name.trim()[0] || "A").toUpperCase();
+  document.title = "C-Insight";
+  if (r.page === "map") Map2.init();
+  if (r.page === "chats") $(".messages")?.scrollTo(0, 1e6);
+}
+window.addEventListener("hashchange", render);
+
+/* =========================================================
+   Pages
+   ========================================================= */
+function meter(c, large = false) {
+  return `<div class="meter ${large ? "large" : ""}"><div class="meter-top"><strong>${c.level}</strong><span class="sub" style="font-size:12px">Fullness trend · demo</span></div>
+  <div class="bars" role="img" aria-label="Demo fullness trend, now ${c.level.toLowerCase()}. No guest counts.">${c.bars.map((v, i) => `<i class="${i === c.bars.length - 1 ? "now" : ""}" style="height:${v * 25}%"></i>`).join("")}</div>
+  <div class="bars-axis"><span>Earlier tonight</span><span>Now</span></div></div>`;
+}
+function clubCard(c) {
+  const fav = state.favorites.includes(c.id);
+  return `<article class="club-card">
+    <div class="cover tone-${c.tone}"><span class="pill" style="align-self:flex-start;background:#0007">${esc(c.genre)}</span><span class="club-name">${esc(c.name)}</span>
+      <button class="fav" data-act="fav" data-arg="${c.id}" aria-pressed="${fav}" aria-label="${fav ? "Remove " + esc(c.name) + " from favourites" : "Save " + esc(c.name) + " as favourite"}">${fav ? "♥" : "♡"}</button></div>
+    <div class="card-body">
+      <div class="row"><span class="sub">${esc(c.city)}</span><span class="pill num">★ ${c.rating.toFixed(1)} · demo</span></div>
+      ${c.info ? `<p class="desc">${esc(c.info.description)}</p><span class="source-tag">Info from the official club website</span>` : `<p class="desc">${esc(c.event)} · ${esc(c.genre)}. A fictional club used to show the app.</p><span class="source-tag">Fictional demo club</span>`}
+      ${meter(c)}
+      <button class="btn ghost full" data-act="go" data-arg="club-${c.id}">Explore ${esc(c.name)}</button>
+    </div></article>`;
+}
+function clubList() {
+  const q = norm(ui.search);
+  let list = CLUBS.filter(c => (ui.filter === "All" || c.city === ui.filter || (ui.filter === "Favourites" && state.favorites.includes(c.id))) && norm(`${c.name} ${c.city} ${c.genre} ${c.event}`).includes(q));
+  if (ui.sort === "rating") list.sort((a, b) => b.rating - a.rating);
+  if (ui.sort === "busy") list.sort((a, b) => LEVEL_RANK[b.level] - LEVEL_RANK[a.level]);
+  if (ui.sort === "date") list.sort((a, b) => a.dateObj - b.dateObj || a.time.localeCompare(b.time));
+  if (ui.sort === "picks") list.sort((a, b) => (state.favorites.includes(b.id) - state.favorites.includes(a.id)) || b.mood - a.mood);
+  return list.length ? list.map(clubCard).join("") : `<div class="empty"><h3>No clubs match.</h3><p class="sub">${ui.filter === "Favourites" ? "Tap the heart on a club to save it here." : "Try another name, city or genre."}</p><button class="btn ghost" data-act="clear-search">Show all clubs</button></div>`;
+}
+function discover() {
+  const cities = ["All", ...new Set(CLUBS.map(c => c.city)), "Favourites"];
+  const s = streak();
+  return `${head("Your night starts here", `Hey ${esc(state.name)}.<br>Where to tonight?`, "Find a dance floor. Meet your people. Stay in touch after the lights come on.")}
+  <section class="hero">
+    <div class="stack">
+      <p class="eyebrow cyan">Good nights · new connections</p>
+      <h2>The night ends.<br>The connection doesn’t.</h2>
+      <div class="hero-stats num"><div><b>${CLUBS.length}</b><span>clubs in ${new Set(CLUBS.map(c => c.city)).size} cities</span></div><div><b>${state.tickets.length}</b><span>${state.tickets.length === 1 ? "ticket" : "tickets"} saved</span></div><div><b>${s.cur}</b><span>day review streak</span></div></div>
+      <div class="row" style="justify-content:flex-start"><button class="btn" data-act="scroll" data-arg="clubgrid">Explore clubs</button><button class="btn ghost" data-act="go" data-arg="map">Open the night map</button></div>
+    </div>
+    <img class="hero-logo" src="${LOGO}" alt="C-Insight neon logo" width="180" height="180">
+  </section>
+  <section class="stack" style="gap:18px">
+    <div class="section-head"><h2>Your next dance floor</h2><span class="pill">Demo preview</span></div>
+    <div class="disc-tools">
+      <label class="field">Search<input type="search" id="search" placeholder="Club, city, genre or event" value="${esc(ui.search)}" autocomplete="off"></label>
+      <label class="field sort">Sort<select id="sort">${[["picks", "Your picks"], ["date", "Next event"], ["rating", "Top rated"], ["busy", "Busiest now"]].map(([v, l]) => `<option value="${v}" ${ui.sort === v ? "selected" : ""}>${l}</option>`).join("")}</select></label>
+    </div>
+    <div class="chips" role="group" aria-label="Filter by city">${cities.map(f => `<button class="chip" data-act="filter" data-arg="${f}" aria-pressed="${f === ui.filter}">${f === "Favourites" ? `♥ Favourites (${state.favorites.length})` : f}</button>`).join("")}</div>
+    <div class="club-grid" id="clubgrid">${clubList()}</div>
+  </section>`;
+}
+function clubPage(c) {
+  const i = c.info, myMood = state.mood[c.id], has = state.tickets.some(t => t.club === c.id);
+  const myReviews = state.reviewLog.filter(r => r.club === c.id);
+  const facts = i ? [["Address", i.address], ["Music & floors", i.music], ["Opening hours", i.hours], ["Admission", i.entry], ["Contact", i.contact]] : [];
+  return `<button class="back" data-act="go" data-arg="discover">← All clubs</button>
+  <section class="cover club-hero tone-${c.tone}"><div class="row" style="align-items:flex-start"><span class="pill" style="background:#0007">${esc(c.city)} · ${esc(c.genre)}</span>
+    <button class="btn ghost" style="background:#0007" data-act="fav" data-arg="${c.id}" aria-pressed="${state.favorites.includes(c.id)}">${state.favorites.includes(c.id) ? "♥ Saved" : "♡ Save"}</button></div>
+    <div class="stack" style="gap:8px"><span class="club-name">${esc(c.name)}</span><span class="num" style="color:#e9dfe6">★ ${c.rating.toFixed(1)} · ${c.reviews} demo reviews${myReviews.length ? ` · ${plural(myReviews.length, "review")} by you` : ""}</span></div></section>
+  ${i ? `<section class="panel stack" aria-label="About ${esc(c.name)}">
+      <div class="row"><div><p class="eyebrow">Get to know the club</p><h2>About ${esc(c.name)}</h2></div><span class="pill cyan">Official club information</span></div>
+      <p style="max-width:70ch">${esc(i.description)}</p>
+      <div class="chips">${i.highlights.map(h => `<span class="pill">${esc(h)}</span>`).join("")}</div>
+      <dl class="facts">${facts.map(([k, v]) => `<div><dt>${k}</dt><dd>${esc(v)}</dd></div>`).join("")}</dl>
+      <div class="row" style="justify-content:flex-start"><a class="btn" href="${i.website}" target="_blank" rel="noopener noreferrer">Club website ↗</a><a class="btn ghost" href="${i.eventsUrl}" target="_blank" rel="noopener noreferrer">Real events & tickets ↗</a><button class="btn ghost" data-act="map-club" data-arg="${c.id}">Show on night map</button></div>
+      <p class="sources"><span>Sources:</span>${i.sources.map(s => `<a href="${s.url}" target="_blank" rel="noopener noreferrer">${esc(s.label)}</a>`).join("")}<span>Researched 12 October 2026. Check hours and entry rules with the club before you go.</span></p>
+    </section>`
+    : `<section class="panel stack"><p class="eyebrow">Demo club</p><p class="sub">${esc(c.name)} is fictional. There is no real address, opening hours or club information.</p><div><button class="btn ghost" data-act="map-club" data-arg="${c.id}">Show example pin on map</button></div></section>`}
+  <div class="two">
+    <div class="stack" style="gap:22px">
+      <section class="panel stack"><div class="row"><h2>The feel of the night</h2><span class="pill pink">Demo</span></div>${meter(c, true)}<p class="note">Illustrative trend from quiet to packed. C-Insight never shows individual guest counts.</p></section>
+      <section class="panel stack"><h3>How’s your night feeling?</h3>
+        <div class="mood-row" role="group" aria-label="Your mood">${[["calm", "☁", "Calm"], ["good", "☺", "Good"], ["energetic", "ϟ", "Energetic"]].map(([m, g, l]) => `<button data-act="mood" data-arg="${m}" data-club="${c.id}" aria-pressed="${myMood === m}"><b aria-hidden="true">${g}</b>${l}</button>`).join("")}</div>
+        <button class="btn full" data-act="review" data-arg="${c.id}">${myReviews.length ? "Review another night here" : "Review a night · earn 100 credits"}</button>
+        <button class="btn ghost full" data-act="club-drinks" data-arg="${c.id}">Drink menu & ratings</button>
+      </section>
+    </div>
+    <section class="panel stack"><p class="eyebrow">Demo event</p><h2>${esc(c.event)}</h2><p class="sub">${esc(c.date)}<br>${esc(c.genre)} · Ages ${c.entryAge || 18}+</p>
+      <div class="ticket-line"><div><h3 style="margin:0">Regular ticket</h3><p class="sub">Entry for one person</p></div><strong class="num">${eur(c.price)}</strong></div>
+      <button class="btn full" data-act="${has ? "go" : "buy"}" data-arg="${has ? "tickets" : c.id}">${has ? "View your demo ticket" : "Get demo ticket"}</button>
+      <p class="note">No payment and no valid admission. Event name, date and price are fictional examples.</p>
+    </section>
+  </div>`;
+}
+function qrSvg(text) {
+  // decorative code pattern seeded from the ticket code (not a scannable QR)
+  let h = 2166136261; for (const ch of text) { h ^= ch.charCodeAt(0); h = Math.imul(h, 16777619) >>> 0; }
+  const rnd = () => ((h = Math.imul(h ^ (h >>> 15), 2246822507) >>> 0), (h ^= h >>> 13), (h >>> 0) / 4294967296);
+  const N = 21, cells = [];
+  const finder = (x, y) => `<rect x="${x}" y="${y}" width="7" height="7" fill="#000"/><rect x="${x + 1}" y="${y + 1}" width="5" height="5" fill="#fff"/><rect x="${x + 2}" y="${y + 2}" width="3" height="3" fill="#000"/>`;
+  const inFinder = (x, y) => (x < 8 && y < 8) || (x > 12 && y < 8) || (x < 8 && y > 12);
+  for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) if (!inFinder(x, y) && rnd() < 0.5) cells.push(`<rect x="${x}" y="${y}" width="1" height="1"/>`);
+  return `<svg viewBox="0 0 ${N} ${N}" shape-rendering="crispEdges" aria-hidden="true"><rect width="${N}" height="${N}" fill="#fff"/>${finder(0, 0)}${finder(14, 0)}${finder(0, 14)}<g fill="#000">${cells.join("")}</g></svg>`;
+}
+function tickets() {
+  const list = [...state.tickets].sort((a, b) => clubById(a.club).dateObj - clubById(b.club).dateObj);
+  return `${head("Your ticket in", "Your tickets.", "Your night out, ready at the door.")}
+  <div class="two"><div class="stack" style="gap:18px">${list.length ? list.map(t => {
+    const c = clubById(t.club);
+    return `<article class="ticket ${t.checked ? "checked" : ""}"><div class="ticket-main">
+      <div class="row"><span class="eyebrow">Demo ticket</span><span class="pill ${t.checked ? "ok" : "cyan"}">${t.checked ? "● Checked in" : "Ready for the night"}</span></div>
+      <h2>${esc(c.event)}</h2><p class="sub">${esc(c.name)} · ${esc(c.city)}<br>${esc(c.date)}</p>
+      <div class="row" style="justify-content:flex-start"><button class="btn ${t.checked ? "ghost" : ""}" data-act="check" data-arg="${t.id}">${t.checked ? "Demo check-out" : "Demo check-in"}</button><button class="link" data-act="remove-ticket" data-arg="${t.id}">Remove</button></div>
+    </div><div class="ticket-stub"><div class="qr">${qrSvg(t.code)}</div><span class="mono" style="font-size:12px">${esc(t.code)}</span><span class="note">Demo pattern, not scannable</span></div></article>`;
+  }).join("") : `<div class="empty"><h2>Your next night out awaits.</h2><p class="sub">Pick an event and save your first demo ticket.</p><button class="btn" data-act="go" data-arg="discover">Explore clubs</button></div>`}</div>
+  <section class="panel"><p class="eyebrow">How it works</p><h2 style="margin:8px 0 6px">One tap and you’re in.</h2>
+    <ol class="steps"><li><span>Choose an event and save your ticket.</span></li><li><span>Show the ticket at the door to check in.</span></li><li><span>Review the night to earn credits and unlock spins.</span></li></ol>
+    <p class="note">Check-in is simulated. Real ticketing needs a payment and entry system.</p></section></div>`;
+}
+function streakPanel() {
+  const s = streak();
+  return `<section class="panel streak"><div class="flame ${s.cur ? "lit" : ""}">${I.flame}</div>
+    <div class="stack" style="gap:6px"><p class="eyebrow">Your review streak</p><h2 class="num">${plural(s.cur, "day")} <span class="sub" style="font-size:16px">on fire</span></h2>
+    <p class="sub">${s.done ? "Today counts. Come back tomorrow to keep the flame." : "Rate a club night or a drink today to " + (s.cur ? "keep your flame." : "light your flame.")}</p><p class="note">Best run: ${plural(s.best, "day")} · one step per day, Berlin time · no purchase or drinking required.</p></div>
+    <div class="week" aria-label="Last seven days">${Array.from({ length: 7 }, (_, i) => { const d = shiftDay(s.today, i - 6), on = s.set.has(d);
+      return `<span class="${on ? "done" : ""} ${d === s.today ? "today" : ""}" title="${d}: ${on ? "reviewed" : "no review"}">${new Date(d + "T12:00:00Z").toLocaleDateString("en-GB", { weekday: "narrow" })}<i>${on ? "✓" : +d.slice(-2)}</i></span>`; }).join("")}</div></section>`;
+}
+function drinkStats(d) {
+  const own = state.drinkReviews[ui.drinksClub + ":" + d.id];
+  return { own, avg: own ? (d.score * d.count + own.stars) / (d.count + 1) : d.score, count: d.count + (own ? 1 : 0) };
+}
+function drinks() {
+  const club = clubById(ui.drinksClub);
+  const list = DRINKS.filter(d => ui.drinksCat === "All" || d.category === ui.drinksCat)
+    .sort((a, b) => ui.drinksSort === "price" ? a.price - b.price : ui.drinksSort === "name" ? a.name.localeCompare(b.name) : drinkStats(b).avg - drinkStats(a).avg);
+  const rated = DRINKS.filter(d => state.drinkReviews[ui.drinksClub + ":" + d.id]).length;
+  return `${head("At the bar", "The menu.<br>The favourites.", "Compare sample prices and ratings, then add your own.")}
+  <div class="drink-tools">
+    <label class="field">Club<select id="drinks-club">${CLUBS.map(c => `<option value="${c.id}" ${c.id === ui.drinksClub ? "selected" : ""}>${esc(c.name)} · ${esc(c.city)}</option>`).join("")}</select></label>
+    <label class="field">Sort<select id="drinks-sort">${[["rank", "Top rated"], ["price", "Price: low to high"], ["name", "Name"]].map(([v, l]) => `<option value="${v}" ${ui.drinksSort === v ? "selected" : ""}>${l}</option>`).join("")}</select></label>
+    <span class="pill">${rated}/${DRINKS.length} rated by you at ${esc(club.name)}</span>
+  </div>
+  <div class="chips" role="group" aria-label="Drink category">${DRINK_CATS.map(c => `<button class="chip" data-act="drink-cat" data-arg="${c}" aria-pressed="${c === ui.drinksCat}">${c}</button>`).join("")}</div>
+  <div class="drink-grid">${list.map((d, i) => { const r = drinkStats(d);
+    return `<article class="panel drink"><div class="drink-art"><span class="rank">${ui.drinksSort === "rank" ? "#" + (i + 1) : ""}</span><span class="price num">${eur(d.price + club.drinkDelta)}</span><span class="glyph" aria-hidden="true">${d.icon}</span></div>
+      <div class="row"><span class="eyebrow">${esc(d.category)}</span><span class="sub" style="font-size:12px">${d.size}</span></div>
+      <h3>${esc(d.name)}</h3><p class="sub">${esc(d.description)}</p>
+      <div class="score"><strong class="num">★ ${r.avg.toFixed(1)}</strong><span class="sub num" style="font-size:12px">${r.count} demo ratings</span></div>
+      ${r.own ? `<p class="own">You: <span class="stars">${stars(r.own.stars)}</span>${r.own.text ? "<br>" + esc(r.own.text) : ""}</p>` : ""}
+      <button class="btn ghost full" data-act="rate-drink" data-arg="${d.id}">${r.own ? "Edit your rating" : "Rate this drink"}</button></article>`; }).join("")}</div>
+  ${streakPanel()}
+  <p class="note">Sample menus, prices and community ratings. No live menu, orders or payment. Your ratings stay on this device.</p>`;
+}
+function chats() {
+  const c = state.chats.find(x => x.id === ui.chat);
+  const time = at => at ? new Date(at).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" }) : "";
+  return `${head("Keep the connection", "Your conversations.", "For the people you arrived with, and the ones you just met.")}
+  <div class="row" style="justify-content:flex-start"><button class="btn" data-act="new-chat">New chat</button><button class="btn ghost" data-act="new-group">New group</button><button class="btn ghost" data-act="share">Share my profile</button></div>
+  <div class="chat-layout">
+    <section class="panel conv-list" aria-label="Conversations">${state.chats.map(t => `<button class="conv" data-act="chat" data-arg="${t.id}" aria-pressed="${t.id === ui.chat}"><span class="av ${t.group ? "group" : ""}">${t.group ? "♧" : esc(t.name[0].toUpperCase())}</span><span style="min-width:0"><strong>${esc(t.name)}</strong><small>${esc(t.messages.at(-1)?.text || (t.group ? "Group · " + (t.members.length + 1) + " members" : "Say hello"))}</small></span></button>`).join("") || '<p class="sub" style="padding:10px">No conversations yet.</p>'}</section>
+    <section class="panel room">${c ? `<div class="row"><div><h2>${esc(c.name)}</h2><p class="sub">${c.group ? "You, " + c.members.map(esc).join(", ") : "Direct message · local demo"}</p></div>
+      <div class="row">${c.group ? '<button class="link" data-act="add-member">Add member</button>' : ""}<button class="link" data-act="delete-chat" data-arg="${c.id}">Delete</button></div></div>
+      <div class="messages" aria-live="polite">${c.messages.map(m => `<div class="bubble ${m.own ? "own" : ""}">${esc(m.text)}<small>${m.own ? "You" : "Sample message"}${m.at ? " · " + time(m.at) : ""}</small></div>`).join("") || '<p class="sub">Your next friendship starts with hello.</p>'}</div>
+      <form class="composer" id="composer"><label class="sr-only" for="msg">Message</label><input id="msg" name="msg" maxlength="2000" autocomplete="off" placeholder="Write a message…" required><button class="btn">Send</button></form>`
+      : `<div class="empty"><h2>Your people are out there.</h2><p class="sub">Start a direct chat or create a group.</p></div>`}</section>
+  </div>
+  <p class="note">Local demo. Messages stay on this device and are never delivered to anyone.</p>`;
+}
+function rewards() {
+  const n = reviewCount(), next = nextMilestone(), prev = [0, ...MILESTONES].filter(m => m <= n).at(-1);
+  const pct = next ? Math.round(((n - prev) / (next - prev)) * 100) : 100;
+  const spins = state.rewards.filter(r => r.type === "spin");
+  const wallet = [...state.rewards].sort((a, b) => (b.type === "spin") - (a.type === "spin") || (a.used - b.used) || b.issued - a.issued);
+  return `${head("Every night counts", "More reviews.<br>Bigger nights.", "A welcome spin, five milestones and a finale at 20 reviews.")}
+  <section class="panel credit-banner"><div class="stack" style="gap:6px"><p class="eyebrow">Your credits</p><div class="big-num num">${creditLabel()}<span>credits</span></div><p class="sub">${CREDIT_PER_REVIEW} per new club-night review. Spend them on mystery packs.</p></div><button class="btn" data-act="go" data-arg="credits">Open mystery packs</button></section>
+  <section class="panel stack">
+    <div class="row"><div><p class="eyebrow">Your review journey</p><h2 class="num">${plural(n, "review")} completed</h2></div><span class="pill ${next ? "" : "pink"}">${next ? `${next - n} to “${tierName(next)}”` : "Finale unlocked"}</span></div>
+    <div class="progress" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${pct}" aria-label="Progress to next milestone"><i style="width:${pct}%"></i></div>
+    <div class="ladder">${MILESTONES.map(m => `<div class="rung ${n >= m ? "on" : ""}"><b class="num">${m}</b><small>${n >= m ? "Unlocked" : "reviews"}</small></div>`).join("")}</div>
+    <div class="picker"><label class="field">Which club did you visit?<select id="review-club">${CLUBS.map(c => `<option value="${c.id}">${esc(c.name)} · ${esc(c.city)}</option>`).join("")}</select></label><button class="btn" data-act="review-picked">Review a club night</button></div>
+    <p class="note">Each club night counts once. Editing a review doesn’t raise your total.</p>
+  </section>
+  ${streakPanel()}
+  <div class="section-head"><h2>Your wallet</h2><span class="pill ${spins.length ? "cyan" : ""}">${plural(spins.length, "spin")} ready</span></div>
+  <div class="wallet">${wallet.map(r => {
+    const isSpin = r.type === "spin", gone = !isSpin && !r.used && expired(r);
+    const src = r.source === "credit-pack" ? "Mystery pack · " + esc(r.packName) : r.milestone === 0 ? "Welcome spin" : r.milestone + "-review milestone";
+    return `<article class="panel voucher ${isSpin ? "spin" : ""} ${r.used || gone ? "used" : ""}"><p class="eyebrow ${isSpin ? "cyan" : ""}">${src}</p><h3>${isSpin ? tierName(r.milestone) : prizeTitle(r)}</h3><p class="sub">${rewardWhere(r)}</p>
+      ${isSpin ? `<button class="btn cyan full" data-act="wheel" data-arg="${r.id}">Spin my wheel</button>`
+        : `<p class="code">${esc(r.code)}</p><p class="note">${prizeTerms(r)} Valid ${VOUCHER_DAYS} days from ${new Date(r.issued).toLocaleDateString("en-GB", { day: "numeric", month: "short" })}.</p><button class="btn ghost full" data-act="redeem" data-arg="${r.id}" ${r.used || gone ? "disabled" : ""}>${r.used ? "Redeemed" : gone ? "Expired" : "Try demo redemption"}</button>`}</article>`;
+  }).join("") || '<div class="empty"><p class="sub">Rewards you unlock appear here.</p></div>'}</div>
+  <div class="section-head"><h2>The prize ladder</h2><span class="sub">Each wheel has six equal segments.</span></div>
+  <div class="tiers">${[0, ...MILESTONES].map(m => `<article class="panel tier ${m === 20 ? "final" : ""}"><p class="eyebrow">${m === 0 ? "Welcome" : plural(m, "review")}</p><h3>${tierName(m)}</h3><p class="sub">${[...new Set(TIERS[m].pool.map(p => p.label))].join(" · ")}</p></article>`).join("")}</div>
+  <p class="note">Free spins, no payment or stakes. All rewards are demos, not real club offers. Alcoholic prizes are 18+ with an alcohol-free alternative.</p>
+  <div><button class="btn ghost" data-act="install">Add C-Insight to your home screen</button></div>`;
+}
+function credits() {
+  const bal = creditBalance();
+  return `<button class="back" data-act="go" data-arg="rewards">← Rewards</button>
+  ${head("Earn it. Save it. Reveal it.", "Your credits.<br>Your next surprise.", "Trade earned credits for a mystery pack. Bigger packs draw from better prize pools.")}
+  <section class="panel credit-banner"><div class="stack" style="gap:6px"><p class="eyebrow">Available</p><div class="big-num num">${creditLabel()}<span>credits</span></div><p class="sub">Credits can’t be bought or cashed out and have no money value.</p></div><button class="btn ghost" data-act="go" data-arg="rewards">Earn more with a review</button></section>
+  ${state.unlimitedDemoCredits ? `<div class="callout pink"><strong>Unlimited demo credits are on.</strong><button class="link" data-act="end-unlimited">Return to earned credits</button></div>` : ""}
+  <div class="packs">${PACKS.map(p => { const short = Math.max(0, p.cost - bal);
+    return `<article class="panel pack"><div class="pack-art pack-${p.id}" aria-hidden="true">${p.glyph}</div><p class="eyebrow">${p.tag}</p><h2>${p.name}</h2><p class="sub">${p.description}</p>
+      <div class="pack-cost num">${p.cost}<span>credits</span></div>
+      <p class="note">${short ? `${short} more · ${plural(Math.ceil(short / CREDIT_PER_REVIEW), "new review")}` : "Ready to open"}</p>
+      <button class="btn ${short ? "ghost" : ""} full" data-act="pack" data-arg="${p.id}">${short ? "See prizes" : "See prizes & open"}</button></article>`; }).join("")}</div>
+  <section class="panel"><div class="row"><h2>Credit activity</h2><span class="pill">On this device</span></div>
+    ${state.creditLedger.length ? [...state.creditLedger].reverse().map(t => `<div class="ledger-row"><div><strong>${esc(t.label)}</strong><small>${t.kind === "earn" ? esc(clubById(t.club)?.name || "Club") + " · " + (t.night === "legacy" ? "earlier review" : esc(t.night)) : "Reward saved to wallet"}</small></div><span class="num ${t.delta >= 0 ? "plus" : "minus"}">${t.delta >= 0 ? "+" : ""}${t.delta}</span></div>`).join("")
+      : '<p class="sub" style="margin-top:12px">Your first review earns 100 credits.</p>'}</section>`;
+}
+function profile() {
+  const visited = state.visited.map(id => clubById(id)?.name).filter(Boolean);
+  return `${head("Your profile", `Hey ${esc(state.name)}.`, "A familiar face after a great night.")}
+  <div class="two">
+    <section class="panel profile-card">
+      <div class="row"><h2>${esc(state.name)}</h2><button class="link" data-act="edit" data-arg="name">Edit name</button></div>
+      <div class="row"><span class="handle">@${esc(state.handle)}</span><button class="link" data-act="edit" data-arg="handle">Edit username</button></div>
+      <button class="btn full" data-act="share">Share my profile</button>
+      <div class="stack" style="gap:10px;margin-top:6px"><div class="row"><h3 style="margin:0">Your crew</h3><button class="link" data-act="add-friend">Add friend</button></div>
+        <div class="crew">${state.friends.map((f, i) => `<span>${esc(f)}<button data-act="del-friend" data-arg="${i}" aria-label="Remove ${esc(f)}">×</button></span>`).join("") || '<span style="padding-right:12px">No friends added yet</span>'}</div>
+        <p class="note">Your crew appears as demo pins on the night map.</p></div>
+      ${toggle("private", "Private mode", "Hide your profile from people you haven’t met. Saved for a future account.")}
+      ${toggle("demoMapFriends", "Show crew on the map", "Places example pins for your friends. No GPS is used.")}
+      <button class="btn ghost full" data-act="reset">Reset demo</button>
+    </section>
+    <section class="panel stack">
+      <p class="eyebrow">Your nights</p>
+      <div class="hero-stats num"><div><b>${state.visited.length}</b><span>clubs checked in</span></div><div><b>${reviewCount()}</b><span>reviews</span></div><div><b>${Object.keys(state.drinkReviews).length}</b><span>drinks rated</span></div><div><b>${state.rewards.filter(r => r.type !== "spin").length}</b><span>rewards won</span></div></div>
+      ${visited.length ? `<p class="sub">Checked in at ${visited.map(esc).join(", ")}.</p>` : `<p class="sub">Check in with a demo ticket to start your club history.</p>`}
+      <p class="note">Payments, live club data, cross-device messaging and partner rewards are not connected in this demo. Everything is stored on this device.</p>
+      <button class="btn ghost" data-act="go" data-arg="rewards">My rewards</button>
+    </section>
+  </div>`;
+}
+function connectPage(handle) {
+  return `${head("You met on the dance floor", "@" + esc(handle || "unknown"), "Keep the conversation going.")}
+  <section class="panel stack"><h2>Connect on C-Insight</h2><p class="sub">Start a local demo chat with this username.</p><div><button class="btn" data-act="connect" data-arg="${esc(handle)}" ${handle ? "" : "disabled"}>Start conversation</button></div><p class="note">This profile isn’t verified, and nobody is contacted or notified.</p></section>`;
+}
+
+/* =========================================================
+   Night map · self-drawn SVG, no tile servers needed
+   ========================================================= */
+const MAP_CITIES = { "Osnabrück": [52.2735, 8.052], Berlin: [52.505, 13.405], Stuttgart: [48.7848, 9.1785], Mainz: [50.001, 8.271] };
+const GERMANY = [[55.05,8.4],[54.9,8.68],[54.8,9.43],[54.8,9.93],[54.6,10.05],[54.45,10.2],[54.35,10.15],[54.45,11.1],[54.0,10.85],[53.95,11.3],[53.9,11.45],[54.18,12.1],[54.45,12.5],[54.65,13.4],[54.5,13.7],[54.1,13.9],[53.95,14.25],[53.5,14.2],[53.0,14.35],[52.5,14.6],[52.1,14.7],[51.8,14.75],[51.5,14.95],[51.15,14.95],[50.9,14.8],[50.85,14.3],[50.75,13.9],[50.4,12.9],[50.25,12.5],[50.3,12.1],[50.1,12.1],[49.7,12.5],[49.55,12.6],[49.0,13.8],[48.75,13.85],[48.57,13.45],[48.3,13.0],[47.85,12.97],[47.55,12.95],[47.6,12.3],[47.57,11.4],[47.42,10.98],[47.55,10.4],[47.55,10.2],[47.55,9.7],[47.65,9.2],[47.6,8.8],[47.57,7.6],[48.0,7.55],[48.58,7.8],[48.9,8.2],[49.05,8.2],[49.2,7.05],[49.45,6.4],[49.55,6.35],[50.1,6.1],[50.4,6.0],[50.8,6.05],[51.0,5.95],[51.4,6.2],[51.85,6.0],[52.15,7.05],[52.6,7.05],[53.2,7.2],[53.35,7.2],[53.55,8.1],[53.87,8.7],[54.0,8.85],[54.3,8.85],[54.5,8.9],[54.9,8.6]];
+const RIVERS = [[[47.57,7.6],[48.6,7.8],[49.0,8.2],[49.5,8.45],[50.0,8.3],[50.4,7.6],[50.94,6.96],[51.45,6.7],[51.85,6.1]],[[50.9,14.2],[51.05,13.74],[51.8,12.2],[52.1,11.65],[53.0,11.9],[53.5,10.0],[53.87,8.7]],[[47.95,8.5],[48.4,9.99],[48.75,11.4],[49.0,12.1],[48.57,13.45]],[[50.0,8.3],[50.1,8.68],[49.8,9.9],[49.9,10.9]],[[53.0,14.35],[52.5,14.6],[51.8,14.75]]];
+const REF_CITIES = [["Hamburg",53.55,9.99],["Munich",48.14,11.58],["Cologne",50.94,6.96],["Frankfurt",50.11,8.68],["Dresden",51.05,13.74],["Leipzig",51.34,12.37],["Hannover",52.37,9.73],["Düsseldorf",51.23,6.78],["Nuremberg",49.45,11.08],["Bremen",53.08,8.8],["Dortmund",51.51,7.47]];
+
+const Map2 = (() => {
+  const K = 100, COS = Math.cos(51 * Math.PI / 180);
+  const P = ([lat, lon]) => [(lon - 5.5) * COS * K, (55.4 - lat) * K];
+  const UNIT_KM = 111.32 / K;                       // 1 map unit in km (vertical)
+  let ro = null, svg, frame, vb = null, anim = 0, pins = [], pointers = new Map(), drag = null;
+
+  function entries() {
+    const list = CLUBS.map(c => ({ key: "club-" + c.id, kind: "club", name: c.name, city: c.city, pt: c.coord, club: c }));
+    if (state.demoMapFriends) state.friends.forEach((name, i) => list.push({ key: "friend-" + i, kind: "friend", name, city: "Osnabrück", pt: [52.2788 + Math.floor(i / 4) * 0.0014, 8.0420 + (i % 4) * 0.0022] }));
+    return list.filter(e => (ui.mapCity === "All cities" || e.city === ui.mapCity) && (ui.mapLayer === "all" || e.kind === ui.mapLayer));
+  }
+  function streets() {
+    // deterministic stylised street grid around each club city
+    let seed = 7; const r = () => ((seed = (seed * 1664525 + 1013904223) >>> 0) / 4294967296);
+    let out = "";
+    Object.values(MAP_CITIES).forEach(([la, lo]) => {
+      const [cx, cy] = P([la, lo]);
+      for (let i = 0; i < 46; i++) {
+        const ang = (i % 2 ? 0 : Math.PI / 2) + (r() - .5) * .5, len = 0.6 + r() * 2.2;
+        const ox = cx + (r() - .5) * 4.6, oy = cy + (r() - .5) * 4.6;
+        out += `M${(ox - Math.cos(ang) * len / 2).toFixed(3)} ${(oy - Math.sin(ang) * len / 2).toFixed(3)}L${(ox + Math.cos(ang) * len / 2).toFixed(3)} ${(oy + Math.sin(ang) * len / 2).toFixed(3)}`;
+      }
+      for (let k = 0; k < 3; k++) { const a = r() * Math.PI, l = 5; out += `M${(cx - Math.cos(a) * l).toFixed(3)} ${(cy - Math.sin(a) * l).toFixed(3)}Q${(cx + (r() - .5) * 2).toFixed(3)} ${(cy + (r() - .5) * 2).toFixed(3)} ${(cx + Math.cos(a) * l).toFixed(3)} ${(cy + Math.sin(a) * l).toFixed(3)}`; }
+    });
+    return out;
+  }
+  const poly = pts => pts.map((p, i) => (i ? "L" : "M") + P(p).map(v => v.toFixed(2)).join(" ")).join("");
+  function base() {
+    const ger = poly(GERMANY) + "Z";
+    return `<defs><pattern id="dots" width="8" height="8" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r=".35" fill="#ffffff14"/></pattern></defs>
+      <rect x="-200" y="-200" width="1100" height="1300" fill="#07050a"/>
+      <path d="${ger}" fill="#120d15" stroke="#ff149366" stroke-width="1.2" vector-effect="non-scaling-stroke"/>
+      <path class="dots" d="${ger}" fill="url(#dots)"/>
+      ${RIVERS.map(r => `<path d="${poly(r)}" fill="none" stroke="#2f8fb3" stroke-opacity=".55" stroke-width="1.6" vector-effect="non-scaling-stroke"/>`).join("")}
+      <path class="streets" d="${streets()}" fill="none" stroke="#ffffff" stroke-opacity=".11" stroke-width="1.4" stroke-linecap="round" vector-effect="non-scaling-stroke"/>
+      <g class="refs">${REF_CITIES.map(([n, la, lo]) => { const [x, y] = P([la, lo]); return `<g data-x="${x}" data-y="${y}" class="ref"><circle r="2.6" fill="#8d8290"/><text class="geo-label" x="6" y="4">${n}</text></g>`; }).join("")}
+        ${Object.keys(MAP_CITIES).map(n => { const [x, y] = P(MAP_CITIES[n]); return `<g data-x="${x}" data-y="${y}" class="ref clubcity"><text class="city-label" x="24" y="5">${n.toUpperCase()} · ${CLUBS.filter(c => c.city === n).length}</text></g>`; }).join("")}</g>
+      <g class="heat"></g><g class="pins"></g>`;
+  }
+  function drawPins() {
+    const list = entries();
+    $(".heat", svg).innerHTML = list.filter(e => e.kind === "club").map(e => { const [x, y] = P(e.pt), r = 0.12 + LEVEL_RANK[e.club.level] * 0.09; return `<circle cx="${x}" cy="${y}" r="${r}" fill="#ff1493" fill-opacity=".10"/><circle cx="${x}" cy="${y}" r="${r * .62}" fill="#ff1493" fill-opacity=".14"/><circle cx="${x}" cy="${y}" r="${r}" fill="none" stroke="#ff1493" stroke-opacity=".35" stroke-width="1" vector-effect="non-scaling-stroke" stroke-dasharray="3 4"/>`; }).join("");
+    $(".pins", svg).innerHTML = list.map(e => { const [x, y] = P(e.pt), isClub = e.kind === "club";
+      return `<g class="pin ${ui.mapSel === e.key ? "sel" : ""}" data-key="${e.key}" data-x="${x}" data-y="${y}" tabindex="0" role="button" aria-label="${esc(e.name)}${isClub ? "" : ", demo friend"}">
+        ${isClub ? `<circle r="20" fill="#ff149322"/><circle class="core" r="13" fill="#1a0712" stroke="#ff1493" stroke-width="2"/><path d="M-6 4v-4m4 6.5V-6m4 9.5V-2.5m4 5.5v-3" stroke="#ff1493" stroke-width="2" stroke-linecap="round" fill="none"/>`
+          : `<circle class="core" r="12" fill="#052126" stroke="#35e6ff" stroke-width="2"/><text text-anchor="middle" y="4.5" style="fill:#35e6ff;stroke:none;font-weight:700">${esc(e.name[0].toUpperCase())}</text>`}
+        <text text-anchor="middle" y="${isClub ? 34 : 30}">${esc(e.name)}</text></g>`; }).join("");
+    pins = list; scaleMarks();
+  }
+  function aspect() { const r = frame.getBoundingClientRect(); return { w: r.width || 600, h: r.height || 400 }; }
+  function setVB(v) { vb = v; svg.setAttribute("viewBox", `${v.x} ${v.y} ${v.w} ${v.h}`); scaleMarks(); }
+  function scaleMarks() {
+    if (!vb || !svg) return;
+    const s = vb.w / aspect().w;
+    $$("[data-x]", svg).forEach(g => g.setAttribute("transform", `translate(${g.dataset.x} ${g.dataset.y}) scale(${s})`));
+    const wide = vb.w > 60;
+    $(".streets", svg)?.setAttribute("stroke-opacity", wide ? "0" : ".11");
+    $(".dots", svg).style.display = wide ? "" : "none";
+    $$(".ref:not(.clubcity)", svg).forEach(g => g.style.display = vb.w > 140 ? "" : "none");
+    $$(".clubcity", svg).forEach(g => g.style.display = wide ? "" : "none");
+    $$(".pin", svg).forEach(g => { const fr = g.dataset.key.startsWith("friend"); g.style.display = wide && fr && ui.mapLayer !== "friend" ? "none" : ""; const t = g.querySelector("text:last-of-type"); if (t) t.style.display = wide ? "none" : ""; });
+    const km = vb.w * UNIT_KM;
+    const px = 80, kmPer = km * px / aspect().w, nice = [0.1, 0.2, 0.5, 1, 2, 5, 10, 20, 50, 100, 200].find(v => v >= kmPer) || 200;
+    const sc = $(".map-scale"); if (sc) sc.innerHTML = `${nice < 1 ? nice * 1000 + " m" : nice + " km"}<span style="width:${(nice / kmPer) * px}px"></span>`;
+  }
+  function fitTo(points, animate = true) {
+    const { w: aw, h: ah } = aspect(), ratio = aw / ah;
+    let xs, ys;
+    if (points.length) { const pr = points.map(P); xs = pr.map(p => p[0]); ys = pr.map(p => p[1]); }
+    else { const c = P(MAP_CITIES[ui.mapCity] || [51.2, 10.4]); xs = [c[0]]; ys = [c[1]]; }
+    let minx = Math.min(...xs), maxx = Math.max(...xs), miny = Math.min(...ys), maxy = Math.max(...ys);
+    let w = Math.max(maxx - minx, 1.6) * 1.5, h = Math.max(maxy - miny, 1.6) * 1.5;
+    if (ui.mapCity === "All cities" && ui.mapLayer !== "friend") { minx = 15; maxx = 605; miny = 25; maxy = 815; w = (maxx - minx) * 1.04; h = (maxy - miny) * 1.04; }
+    if (w / h < ratio) w = h * ratio; else h = w / ratio;
+    const cx = (minx + maxx) / 2, cy = (miny + maxy) / 2;
+    animateTo({ x: cx - w / 2, y: cy - h / 2, w, h }, animate);
+  }
+  function animateTo(t, animate = true) {
+    cancelAnimationFrame(anim);
+    if (!vb || !animate || reduceMotion()) return setVB(t);
+    const f = { ...vb }, t0 = performance.now(), D = 650;
+    const lg = (a, b, k) => Math.exp(Math.log(a) + (Math.log(b) - Math.log(a)) * k);
+    const step = now => { const k = Math.min(1, (now - t0) / D), e = 1 - Math.pow(1 - k, 3);
+      const w = lg(f.w, t.w, e), h = w * t.h / t.w;
+      const cx = (f.x + f.w / 2) + ((t.x + t.w / 2) - (f.x + f.w / 2)) * e, cy = (f.y + f.h / 2) + ((t.y + t.h / 2) - (f.y + f.h / 2)) * e;
+      setVB({ x: cx - w / 2, y: cy - h / 2, w, h }); if (k < 1) anim = requestAnimationFrame(step); };
+    anim = requestAnimationFrame(step);
+  }
+  function zoomAt(factor, cx, cy) {
+    const w = Math.min(900, Math.max(0.8, vb.w * factor)), h = w * vb.h / vb.w;
+    const r = frame.getBoundingClientRect(), mx = cx == null ? .5 : (cx - r.left) / r.width, my = cy == null ? .5 : (cy - r.top) / r.height;
+    setVB({ x: vb.x + (vb.w - w) * mx, y: vb.y + (vb.h - h) * my, w, h });
+  }
+  function bind() {
+    svg.addEventListener("wheel", e => { e.preventDefault(); cancelAnimationFrame(anim); zoomAt(Math.exp(e.deltaY * 0.0016), e.clientX, e.clientY); }, { passive: false });
+    svg.addEventListener("pointerdown", e => { cancelAnimationFrame(anim); svg.setPointerCapture(e.pointerId); pointers.set(e.pointerId, { x: e.clientX, y: e.clientY }); drag = { moved: 0, start: e.target.closest(".pin")?.dataset.key }; svg.classList.add("dragging"); });
+    svg.addEventListener("pointermove", e => {
+      if (!pointers.has(e.pointerId)) return;
+      const prev = pointers.get(e.pointerId), r = frame.getBoundingClientRect();
+      if (pointers.size === 1) { const dx = e.clientX - prev.x, dy = e.clientY - prev.y; drag.moved += Math.abs(dx) + Math.abs(dy); setVB({ ...vb, x: vb.x - dx * vb.w / r.width, y: vb.y - dy * vb.h / r.height }); }
+      else if (pointers.size === 2) { const [a, b] = [...pointers.values()], d0 = Math.hypot(a.x - b.x, a.y - b.y);
+        pointers.set(e.pointerId, { x: e.clientX, y: e.clientY }); const [c, d] = [...pointers.values()], d1 = Math.hypot(c.x - d.x, c.y - d.y);
+        if (d0 && d1) zoomAt(d0 / d1, (c.x + d.x) / 2, (c.y + d.y) / 2); drag.moved = 99; return; }
+      pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    });
+    const end = e => { pointers.delete(e.pointerId); if (!pointers.size) { svg.classList.remove("dragging"); if (drag && drag.moved < 6 && drag.start) select(drag.start); drag = null; } };
+    svg.addEventListener("pointerup", end); svg.addEventListener("pointercancel", end);
+    svg.addEventListener("dblclick", e => zoomAt(0.5, e.clientX, e.clientY));
+    svg.addEventListener("keydown", e => { const k = e.target.closest?.(".pin")?.dataset.key; if (k && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); select(k); } });
+    ro?.disconnect(); ro = new ResizeObserver(() => { if (vb) { const { w, h } = aspect(); const nh = vb.w * h / w; setVB({ ...vb, y: vb.y + (vb.h - nh) / 2, h: nh }); } }).observe(frame);
+  }
+  function select(key, zoom = true) {
+    ui.mapSel = key;
+    const e = entries().find(x => x.key === key); if (!e) return;
+    $$(".pin", svg).forEach(p => p.classList.toggle("sel", p.dataset.key === key));
+    $$(".place").forEach(p => p.setAttribute("aria-pressed", p.dataset.arg === key));
+    if (zoom) { const [x, y] = P(e.pt), w = Math.min(vb.w, 3.2), h = w * vb.h / vb.w; animateTo({ x: x - w / 2, y: y - h / 2, w, h }); }
+    const c = e.club, q = encodeURIComponent(c?.info ? c.name + " " + c.info.address : e.pt.join(","));
+    $("#map-detail").innerHTML = `<div class="stack" style="gap:4px;min-width:0"><p class="eyebrow ${e.kind === "friend" ? "cyan" : ""}">${e.kind === "friend" ? "Your crew · demo location" : c.info ? "Club location" : "Fictional demo club"}</p><h2>${esc(e.name)}</h2>
+      <p class="sub">${e.kind === "friend" ? "Example meeting spot in Osnabrück. No real location is shared." : c.info ? esc(c.info.address) + " · now " + c.level.toLowerCase() : "Example pin in " + esc(e.city) + ". Now " + c.level.toLowerCase() + "."}</p></div>
+      <div class="actions">${e.kind === "club" ? `<button class="btn" data-act="go" data-arg="club-${c.id}">Explore club</button><a class="btn ghost" target="_blank" rel="noopener noreferrer" href="https://www.google.com/maps/search/?api=1&query=${q}">Directions in Google Maps ↗</a>` : `<button class="btn cyan" data-act="connect" data-arg="${esc(e.name)}">Message ${esc(e.name)}</button>`}</div>`;
+  }
+  function refresh(animate = true) {
+    if (!svg) return;
+    $("#map-side").outerHTML = sidebar();
+    drawPins();
+    fitTo(entries().map(e => e.pt), animate);
+    $("#map-detail").innerHTML = '<p class="sub">Tap a pin or pick a place from the list.</p>';
+    ui.mapSel = null;
+  }
+  function init() {
+    frame = $(".map-frame"); svg = $("#night-map"); if (!svg) return;
+    svg.innerHTML = base(); bind(); drawPins();
+    fitTo(entries().map(e => e.pt), false);
+    if (ui.mapSel) select(ui.mapSel);
+  }
+  function destroy() { cancelAnimationFrame(anim); ro?.disconnect(); ro = null; svg = null; frame = null; vb = null; pointers.clear(); }
+  function sidebar() {
+    const list = entries();
+    return `<section class="panel" id="map-side" aria-label="Places"><p class="eyebrow">On your radar</p><div class="row"><h2>${esc(ui.mapCity)}</h2><span class="pill num">${plural(list.length, "pin")}</span></div>
+      <div class="place-list">${list.map(e => `<button class="place" data-act="map-focus" data-arg="${e.key}" aria-pressed="${ui.mapSel === e.key}"><span class="dot ${e.kind}">${e.kind === "friend" ? esc(e.name[0].toUpperCase()) : I.club}</span><span style="min-width:0"><strong>${esc(e.name)}</strong><small>${esc(e.city)} · ${e.kind === "friend" ? "Demo friend" : esc(e.club.genre) + " · " + e.club.level}</small></span></button>`).join("")
+        || `<div class="empty"><p class="sub">${ui.mapLayer === "friend" && !state.demoMapFriends ? "Turn on “Show crew on the map” below." : "Nothing here. Try another city or filter."}</p></div>`}</div>
+      ${toggle("demoMapFriends", "Show crew on the map", "Example pins in Osnabrück. No GPS tracking.")}</section>`;
+  }
+  return { init, destroy, refresh, select, sidebar, zoomIn: () => vb && zoomAt(0.6), zoomOut: () => vb && zoomAt(1.6), recenter: () => vb && fitTo(entries().map(e => e.pt)) };
+})();
+function mapPage() {
+  return `${head("Night map", "Your night, mapped.", "Find your next dance floor. Keep your crew in sight.")}
+  <div class="map-tools">
+    <label class="field">City<select id="map-city">${["All cities", ...Object.keys(MAP_CITIES)].map(c => `<option ${c === ui.mapCity ? "selected" : ""}>${c}</option>`).join("")}</select></label>
+    <div class="chips" role="group" aria-label="Show on map">${[["all", "Everything"], ["club", "Clubs"], ["friend", "Crew"]].map(([v, l]) => `<button class="chip" data-act="map-layer" data-arg="${v}" aria-pressed="${ui.mapLayer === v}">${l}</button>`).join("")}</div>
+    <button class="btn ghost" data-act="map-crew">Find my crew</button>
+  </div>
+  <div class="map-layout">
+    <div class="stack" style="gap:14px">
+      <div class="map-frame"><svg id="night-map" role="application" aria-label="Night map. Drag to move, scroll or pinch to zoom." xmlns="http://www.w3.org/2000/svg"></svg>
+        <div class="map-legend"><span><i style="background:var(--pink)"></i>Clubs</span><span><i style="background:var(--cyan)"></i>Crew · demo</span><span><i style="background:transparent;border:1px dashed var(--pink)"></i>Ring = how full</span></div>
+        <div class="map-scale num"></div>
+        <div class="map-zoom"><button data-act="map-zoom" data-arg="in" aria-label="Zoom in">+</button><button data-act="map-zoom" data-arg="out" aria-label="Zoom out">−</button><button data-act="map-zoom" data-arg="fit" aria-label="Recenter">⌖</button></div>
+      </div>
+      <section class="panel map-detail" id="map-detail" aria-live="polite"><p class="sub">Tap a pin or pick a place from the list.</p></section>
+    </div>
+    ${Map2.sidebar()}
+  </div>
+  <p class="note">Map drawn in the app: borders, rivers and street texture are schematic. Club pins use approximate coordinates; use Directions for the exact address. Crew pins are examples.</p>`;
+}
+
+/* =========================================================
+   Dialogs
+   ========================================================= */
+function reviewDialog() {
+  const r = ui.review, c = clubById(r.club), key = c.id + ":" + r.night;
+  const existing = state.reviewLog.find(x => x.key === key);
+  const after = reviewCount() + (existing ? 0 : 1), ms = MILESTONES.find(m => m === after);
+  openDialog(`<form class="stack" id="review-form"><p class="eyebrow">Review a club night</p><h2 id="dlg-title">${esc(c.name)}</h2>
+    <label class="field">Which night?<select id="review-night">${DEMO_NIGHTS.map(n => `<option value="${n}" ${n === r.night ? "selected" : ""}>${new Date(n + "T12:00:00").toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short" })}${state.reviewLog.some(x => x.key === c.id + ":" + n) ? " · reviewed" : ""}</option>`).join("")}</select></label>
+    <div class="star-row" role="radiogroup" aria-label="Star rating">${[1, 2, 3, 4, 5].map(n => `<button type="button" role="radio" class="${n <= r.stars ? "on" : ""}" aria-checked="${n === r.stars}" aria-label="${n} star${n > 1 ? "s" : ""}" data-act="star" data-arg="${n}">★</button>`).join("")}</div>
+    <label class="field">Your experience (optional)<textarea id="review-text" maxlength="1000" rows="3" placeholder="The music, the crowd, the door…">${esc(r.text)}</textarea></label>
+    <div class="callout ${ms ? "pink" : ""}"><strong>${existing ? "You already reviewed this night." : ms ? "This review unlocks “" + tierName(ms) + "”." : nextMilestone() ? `${nextMilestone() - after} more after this until your next spin.` : "You’ve reached the finale."}</strong>
+      <span class="sub">${existing ? "Edits update your review. Credits and total stay the same." : "+" + CREDIT_PER_REVIEW + " credits for this new review."}</span></div>
+    <div class="dlg-actions"><button type="button" class="btn ghost" data-act="close">Cancel</button><button class="btn" ${r.stars ? "" : "disabled"} id="review-submit">${existing ? "Update review" : ms ? "Submit & unlock spin" : "Submit review"}</button></div></form>`);
+}
+function startReview(clubId) {
+  const id = +clubId, night = ui.review.night || DEMO_NIGHTS[0];
+  const ex = state.reviewLog.find(x => x.key === id + ":" + night);
+  ui.review = { club: id, night, stars: ex?.rating || 0, text: ex?.text || "" };
+  reviewDialog();
+}
+function submitReview() {
+  const r = ui.review; if (!r.stars) return toast("Pick a star rating first.");
+  const key = r.club + ":" + r.night, ex = state.reviewLog.find(x => x.key === key);
+  if (ex) { ex.rating = r.stars; ex.text = r.text.trim(); }
+  else state.reviewLog.push({ key, club: r.club, night: r.night, rating: r.stars, text: r.text.trim(), at: Date.now() });
+  markReviewDay();
+  const earned = creditReviews(), unlocked = unlockMilestones(r.club);
+  save(); render();
+  if (unlocked.length) { wheelDialog(unlocked.at(-1).id, earned ? `+${earned} credits earned` : ""); return; }
+  openDialog(`<div class="stack"><p class="eyebrow">${ex ? "Review updated" : "Review saved"}</p><h2 id="dlg-title">${ex ? "Thanks for the update." : "Another night, another step."}</h2>
+    <p class="callout pink"><strong>${earned ? "+" + earned + " credits" : "No new credits · already counted"}</strong></p>
+    <p class="sub">${plural(reviewCount(), "review")} completed. ${nextMilestone() ? nextMilestone() - reviewCount() + " more to your next spin." : "You reached the 20-review finale."}</p>
+    <div class="dlg-actions"><button class="btn ghost" data-act="go-close" data-arg="credits">Mystery packs</button><button class="btn" data-act="go-close" data-arg="rewards">See my progress</button></div></div>`);
+}
+function wheelDialog(id, banner = "") {
+  const r = state.rewards.find(x => x.id === id); if (!r) return;
+  if (r.type !== "spin") return resultDialog(r, banner);
+  const pool = poolFor(r);
+  openDialog(`<div class="stack" id="wheel-dlg" data-reward="${r.id}">${banner ? `<p class="callout pink"><strong>${esc(banner)}</strong></p>` : ""}
+    <p class="eyebrow cyan">Your free spin is ready</p><h2 id="dlg-title">${tierName(r.milestone)}</h2><p class="sub">${rewardWhere(r)}</p>
+    <div class="wheel-wrap"><span class="wheel-pointer" aria-hidden="true"></span><div class="wheel" id="wheel" aria-hidden="true">${pool.map((p, i) => `<span style="--a:${i * 60 + 30}deg">${esc(p.short)}</span>`).join("")}<span class="wheel-hub" style="background-image:url(${LOGO})"></span></div></div>
+    <p class="sub" id="spin-status" role="status" style="text-align:center">One free spin. Every segment wins.</p>
+    <button class="btn full" data-act="spin" data-arg="${r.id}">Spin the wheel</button>
+    <p class="note">Each segment has a 1-in-6 chance. No payment, no stakes. Demo rewards only.</p>
+    <button class="link" data-act="close" style="justify-self:center">Save my spin for later</button></div>`);
+}
+function spin(id) {
+  const r = state.rewards.find(x => x.id === id); if (!r || r.type !== "spin" || ui.spinning) return;
+  ui.spinning = true;
+  const pool = poolFor(r), idx = fairIndex(pool.length), p = pool[idx];
+  Object.assign(r, { type: p.type, amount: p.amount || null, label: p.label, wheelIndex: idx, spunAt: Date.now() });
+  save();
+  const btn = $('[data-act="spin"]'); if (btn) { btn.disabled = true; btn.textContent = "Spinning…"; }
+  $("#spin-status") && ($("#spin-status").textContent = "Spinning… your reward is on its way.");
+  const D = reduceMotion() ? 60 : 4200, jitter = (Math.random() - .5) * 36;
+  const w = $("#wheel"); if (w) { w.style.transition = `transform ${D}ms cubic-bezier(.12,.7,.1,1)`; w.style.transform = `rotate(${360 * 6 + (360 - (idx * 60 + 30)) + jitter}deg)`; }
+  setTimeout(() => { ui.spinning = false; render(); if (modal.open && $("#wheel-dlg")?.dataset.reward === id) resultDialog(r); else toast("Your reward is saved in Rewards."); }, D + 150);
+}
+function resultDialog(r, banner = "") {
+  openDialog(`<div class="stack" style="text-align:center;justify-items:center">${banner ? `<p class="callout pink"><strong>${esc(banner)}</strong></p>` : ""}<p class="eyebrow">${r.used ? "Your reward" : "You won"}</p>
+    <div class="reveal" aria-hidden="true">✦</div><h2 id="dlg-title">${prizeTitle(r)}</h2><p class="sub">${rewardWhere(r)}</p><p class="code" style="width:100%">${esc(r.code)}</p>
+    <p class="note">${prizeTerms(r)} Demo voucher only, not redeemable at the club.</p>
+    <div class="dlg-actions" style="width:100%"><button class="btn ghost" data-act="close">Done</button><button class="btn" data-act="go-close" data-arg="rewards">Open my wallet</button></div></div>`);
+}
+function packDialog(id) {
+  const p = PACKS.find(x => x.id === id); if (!p) return;
+  const bal = creditBalance(), short = Math.max(0, p.cost - bal), counts = {};
+  p.pool.forEach(x => (counts[x.label] = (counts[x.label] || 0) + 1));
+  openDialog(`<div class="stack"><p class="eyebrow">${p.tag} · mystery pack</p><h2 id="dlg-title">${p.name}</h2>
+    <div class="pack-art pack-${p.id}" aria-hidden="true">${p.glyph}</div>
+    <p class="num">${p.cost} credits · you have ${creditLabel()}</p>
+    <ul class="odds">${Object.entries(counts).map(([l, n]) => `<li><span>${esc(l)}</span><span class="num">${n} in 6</span></li>`).join("")}</ul>
+    <p class="note">One random demo voucher. No real offer or money value. Alcoholic prizes are 18+ with an alcohol-free alternative.</p>
+    <div class="dlg-actions"><button class="btn ghost" data-act="close">Keep my credits</button><button class="btn" data-act="buy-pack" data-arg="${p.id}" ${short ? "disabled" : ""}>${short ? short + " more credits needed" : "Spend " + p.cost + " & reveal"}</button></div></div>`);
+}
+function buyPack(id) {
+  const p = PACKS.find(x => x.id === id); if (!p || ui.spinning) return;
+  if (creditBalance() < p.cost) return toast("Not enough credits yet. Each new review earns 100.");
+  ui.spinning = true;
+  const prize = p.pool[fairIndex(p.pool.length)];
+  const r = { id: uid(), club: null, source: "credit-pack", packName: p.name, packId: p.id, cost: p.cost, type: prize.type, label: prize.label, amount: prize.amount || null, used: false, issued: Date.now(), code: "CI-" + uid().slice(0, 8).toUpperCase() };
+  state.creditLedger.push({ id: uid(), kind: "spend", delta: state.unlimitedDemoCredits ? 0 : -p.cost, label: p.name + " pack", at: Date.now(), rewardId: r.id });
+  state.rewards.push(r); save();
+  openDialog(`<div class="stack" style="text-align:center" id="pack-open" data-reward="${r.id}"><p class="eyebrow">${esc(p.name)} · opening</p><h2 id="dlg-title">Your night is unfolding…</h2>
+    <div class="reveal pack-${p.id}" aria-hidden="true">${p.glyph}</div><p class="sub" role="status">${p.cost} credits spent. Your prize is already saved.</p></div>`);
+  setTimeout(() => { ui.spinning = false; render(); if (modal.open && $("#pack-open")?.dataset.reward === r.id) resultDialog(r, p.name + " pack opened"); }, reduceMotion() ? 60 : 1900);
+}
+function textDialog(kind, label, value, max = 32) {
+  openDialog(`<form class="stack" id="text-form" data-kind="${kind}"><h2 id="dlg-title">${label}</h2><label class="field">${label}<input id="text-entry" name="entry" required maxlength="${max}" value="${esc(value)}" autofocus autocomplete="off"></label>
+    ${kind === "handle" ? '<p class="note">3–30 letters, numbers, dots, dashes or underscores.</p>' : ""}
+    <div class="dlg-actions"><button type="button" class="btn ghost" data-act="close">Cancel</button><button class="btn">Save</button></div></form>`);
+}
+function confirmDialog(title, body, act, arg, label) {
+  openDialog(`<div class="stack"><h2 id="dlg-title">${title}</h2><p class="sub">${body}</p><div class="dlg-actions"><button class="btn ghost" data-act="close">Cancel</button><button class="btn" data-act="${act}" data-arg="${arg ?? ""}">${label}</button></div></div>`);
+}
+function shareDialog() {
+  const u = new URL(location.href); u.hash = "connect-" + state.handle.replace(/\./g, "-dot-").replace(/_/g, "-us-");
+  openDialog(`<div class="stack"><p class="eyebrow">Keep in touch</p><h2 id="dlg-title">Share your C-Insight</h2><p class="handle">@${esc(state.handle)}</p>
+    <label class="field">Your profile link<input id="profile-link" readonly value="${esc(u.href)}"></label>
+    <p class="note">Opens a demo connect screen. Finding real accounts needs a server.</p>
+    <div class="dlg-actions"><button class="btn ghost" data-act="close">Done</button><button class="btn" data-act="copy-link">Copy link</button></div></div>`);
+}
+
+/* =========================================================
+   Actions (one delegated handler)
+   ========================================================= */
+const A = {
+  go: a => go(a), "go-close": a => { closeDialog(); go(a); }, close: () => closeDialog(),
+  scroll: a => document.getElementById(a)?.scrollIntoView({ behavior: reduceMotion() ? "auto" : "smooth" }),
+  filter: a => { ui.filter = a; render(); },
+  "clear-search": () => { ui.search = ""; ui.filter = "All"; render(); },
+  fav: a => { const id = +a; state.favorites = state.favorites.includes(id) ? state.favorites.filter(x => x !== id) : [...state.favorites, id]; save(); render(); toast(state.favorites.includes(id) ? "Saved to favourites." : "Removed from favourites."); },
+  toggle: a => { state[a] = !state[a]; save(); if (a === "demoMapFriends" && route().page === "map") Map2.refresh(); else render(); toast("Setting saved."); },
+  mood: (a, el) => { state.mood[el.dataset.club] = a; save(); render(); toast("Thanks. Your vibe check is saved."); },
+  buy: a => { const c = clubById(a);
+    openDialog(`<div class="stack"><p class="eyebrow">Demo checkout</p><h2 id="dlg-title">${esc(c.event)}</h2><p class="sub">${esc(c.name)} · ${esc(c.date)}</p><div class="ticket-line"><span>1 × Regular ticket</span><strong class="num">${eur(c.price)}</strong></div><p class="note">You’re trying the ticket flow. Nothing is charged and the ticket isn’t valid for entry.</p><div class="dlg-actions"><button class="btn ghost" data-act="close">Cancel</button><button class="btn" data-act="confirm-buy" data-arg="${c.id}">Confirm demo ticket</button></div></div>`); },
+  "confirm-buy": a => { const id = +a; if (!state.tickets.some(t => t.club === id)) state.tickets.push({ id: Date.now(), club: id, code: "CI-" + Math.random().toString(36).slice(2, 8).toUpperCase(), checked: false }); save(); closeDialog(); go("tickets"); toast("Your demo ticket is ready."); },
+  check: a => { const t = state.tickets.find(x => x.id === +a); if (!t) return; t.checked = !t.checked; if (t.checked && !state.visited.includes(t.club)) state.visited.push(t.club); save(); render(); toast(t.checked ? "Checked in. Have a great night!" : "Checked out."); },
+  "remove-ticket": a => confirmDialog("Remove this ticket?", "You can get it again from the club page.", "confirm-remove", a, "Remove ticket"),
+  "confirm-remove": a => { state.tickets = state.tickets.filter(t => t.id !== +a); save(); closeDialog(); render(); toast("Ticket removed."); },
+  review: a => startReview(a),
+  "review-picked": () => startReview($("#review-club").value),
+  star: a => { ui.review.stars = +a; ui.review.text = $("#review-text")?.value ?? ui.review.text; reviewDialog(); },
+  "club-drinks": a => { ui.drinksClub = +a; ui.drinksCat = "All"; go("drinks"); },
+  "map-club": a => { const c = clubById(a); ui.mapCity = c.city; ui.mapLayer = "all"; ui.mapSel = "club-" + c.id; go("map"); },
+  "drink-cat": a => { ui.drinksCat = a; render(); },
+  "rate-drink": a => { const d = DRINKS.find(x => x.id === a), own = state.drinkReviews[ui.drinksClub + ":" + a];
+    openDialog(`<form class="stack" id="drink-form" data-drink="${a}"><p class="eyebrow">${esc(clubById(ui.drinksClub).name)} · drink review</p><h2 id="dlg-title">${esc(d.name)}</h2>
+      <fieldset style="border:0;padding:0;margin:0"><legend class="field" style="margin-bottom:6px">Your rating</legend><div class="star-row">${[1, 2, 3, 4, 5].map(n => `<label style="flex:1"><input class="sr-only" type="radio" name="stars" value="${n}" required ${own?.stars === n ? "checked" : ""}><span class="btn ghost full" style="font-size:16px">${n} ★</span></label>`).join("")}</div></fieldset>
+      <label class="field">Your thoughts (optional)<textarea name="thoughts" maxlength="500" rows="3" placeholder="Taste, presentation, value…">${esc(own?.text || "")}</textarea></label>
+      <p class="note">Counts toward your daily streak. Drink ratings don’t earn credits.</p>
+      <div class="dlg-actions"><button type="button" class="btn ghost" data-act="close">Cancel</button><button class="btn">Save rating</button></div></form>`);
+    syncDrinkStars(); },
+  chat: a => { ui.chat = a; render(); $("#msg")?.focus(); },
+  "new-chat": () => openDialog(`<form class="stack" id="conv-form" data-group="false"><h2 id="dlg-title">Start a conversation</h2><label class="field">Username or name<input id="conv-name" name="name" maxlength="40" required autofocus autocomplete="off"></label><p class="note">Local demo. Nobody is invited or notified.</p><div class="dlg-actions"><button type="button" class="btn ghost" data-act="close">Cancel</button><button class="btn">Start chat</button></div></form>`),
+  "new-group": () => openDialog(`<form class="stack" id="conv-form" data-group="true"><h2 id="dlg-title">Create a group</h2><label class="field">Group name<input id="conv-name" name="name" maxlength="40" required autofocus autocomplete="off"></label><label class="field">Members, separated by commas<input id="conv-members" name="members" maxlength="200" required value="${esc(state.friends.join(", "))}"></label><div class="dlg-actions"><button type="button" class="btn ghost" data-act="close">Cancel</button><button class="btn">Create group</button></div></form>`),
+  "add-member": () => textDialog("member", "Add a member", "", 40),
+  "delete-chat": a => confirmDialog("Delete this conversation?", "Its messages are removed from this device.", "confirm-delete-chat", a, "Delete"),
+  "confirm-delete-chat": a => { state.chats = state.chats.filter(c => c.id !== a); ui.chat = state.chats[0]?.id || ""; save(); closeDialog(); render(); },
+  connect: a => { if (!a) return; let c = state.chats.find(x => !x.group && x.name === a); if (!c) { c = { id: uid(), name: a, group: false, members: [], messages: [] }; state.chats.push(c); save(); } ui.chat = c.id; go("chats"); },
+  share: () => shareDialog(),
+  "copy-link": async () => { const i = $("#profile-link"); try { await navigator.clipboard.writeText(i.value); toast("Link copied."); } catch { i.select(); toast("Select the link and copy it."); } },
+  wheel: a => wheelDialog(a), spin: a => spin(a),
+  redeem: a => confirmDialog("Try demo redemption?", "This marks the voucher as used on this device. The club doesn’t issue anything.", "confirm-redeem", a, "Redeem voucher"),
+  "confirm-redeem": a => { const r = state.rewards.find(x => x.id === a); if (r && !r.used && !expired(r)) { r.used = true; save(); toast("Voucher redeemed."); } closeDialog(); render(); },
+  pack: a => packDialog(a), "buy-pack": a => buyPack(a),
+  "end-unlimited": () => { state.unlimitedDemoCredits = false; save(); render(); },
+  install: () => openDialog(`<div class="stack"><h2 id="dlg-title">Take C-Insight with you</h2><p>On iPhone or iPad: open the page in Safari, tap Share, then Add to Home Screen.</p><p>On Android or desktop: open the browser menu and choose Install app or Add to Home Screen.</p><p class="note">Your progress is stored in this browser. An installed copy may keep separate data on some devices.</p><button class="btn full" data-act="close">Got it</button></div>`),
+  edit: a => textDialog(a, a === "name" ? "Your name" : "Your username", state[a] || "", a === "handle" ? 30 : 32),
+  "add-friend": () => state.friends.length >= 12 ? toast("Your crew can have up to 12 demo friends.") : textDialog("friend", "Add a friend", "", 32),
+  "del-friend": a => { state.friends.splice(+a, 1); save(); render(); },
+  reset: () => confirmDialog("Reset the demo?", "Removes all tickets, reviews, chats, credits and rewards saved on this device.", "confirm-reset", "", "Reset everything"),
+  "confirm-reset": () => { state = defaults(); unlockMilestones(null); save(); ui.chat = state.chats[0].id; closeDialog(); go("discover"); toast("Demo reset."); },
+  "map-layer": a => { ui.mapLayer = a; if (a === "friend") { state.demoMapFriends = true; ui.mapCity = "Osnabrück"; save(); $("#map-city").value = ui.mapCity; } $$('[data-act="map-layer"]').forEach(b => b.setAttribute("aria-pressed", b.dataset.arg === a)); Map2.refresh(); },
+  "map-crew": () => A["map-layer"]("friend"),
+  "map-focus": a => Map2.select(a),
+  "map-zoom": a => a === "in" ? Map2.zoomIn() : a === "out" ? Map2.zoomOut() : Map2.recenter()
+};
+document.addEventListener("click", e => {
+  const el = e.target.closest("[data-act]"); if (!el || el.disabled) return;
+  if (el.closest("svg#night-map")) return; // pins handled by the map itself
+  const fn = A[el.dataset.act]; if (fn) { e.preventDefault(); fn(el.dataset.arg, el, e); }
+});
+function syncDrinkStars() { $$("#drink-form .star-row label").forEach(l => { const on = $("input", l).checked; $("span", l).style.cssText = "font-size:16px;" + (on ? "color:var(--gold);border-color:#ffc45c88;background:#ffc45c14" : ""); }); }
+document.addEventListener("change", e => {
+  const t = e.target;
+  if (t.id === "sort") { ui.sort = t.value; $("#clubgrid").innerHTML = clubList(); }
+  if (t.id === "drinks-club") { ui.drinksClub = +t.value; render(); }
+  if (t.id === "drinks-sort") { ui.drinksSort = t.value; render(); }
+  if (t.id === "map-city") { ui.mapCity = t.value; Map2.refresh(); }
+  if (t.id === "review-night") { const ex = state.reviewLog.find(x => x.key === ui.review.club + ":" + t.value); ui.review.night = t.value; ui.review.stars = ex?.rating || 0; ui.review.text = ex?.text || ""; reviewDialog(); }
+  if (t.name === "stars") syncDrinkStars();
+});
+let searchT;
+document.addEventListener("input", e => {
+  if (e.target.id === "search") { ui.search = e.target.value; clearTimeout(searchT); searchT = setTimeout(() => { const g = $("#clubgrid"); if (g) g.innerHTML = clubList(); }, 120); }
+  if (e.target.id === "review-text") ui.review.text = e.target.value;
+});
+document.addEventListener("submit", e => {
+  const f = e.target; e.preventDefault();
+  if (f.id === "review-form") submitReview();
+  if (f.id === "composer") {
+    const text = f.msg.value.trim(), c = state.chats.find(x => x.id === ui.chat); if (!text || !c) return;
+    c.messages.push({ text, own: true, at: Date.now() }); save(); render(); $("#msg")?.focus();
+  }
+  if (f.id === "conv-form") {
+    const name = f.elements.namedItem("name").value.trim(), group = f.dataset.group === "true";
+    const members = group ? f.elements.namedItem("members").value.split(",").map(x => x.trim()).filter(Boolean) : [];
+    if (!name) return; if (group && !members.length) return toast("Add at least one member.");
+    const c = { id: uid(), name, group, members, messages: [] }; state.chats.unshift(c); ui.chat = c.id; save(); closeDialog(); go("chats");
+  }
+  if (f.id === "drink-form") {
+    const stars = +new FormData(f).get("stars"); if (!(stars >= 1 && stars <= 5)) return toast("Pick a star rating first.");
+    state.drinkReviews[ui.drinksClub + ":" + f.dataset.drink] = { stars, text: String(f.thoughts.value || "").trim().slice(0, 500), at: Date.now() };
+    markReviewDay(); save(); closeDialog(); render(); toast("Drink rating saved. Your streak is up to date.");
+  }
+  if (f.id === "text-form") {
+    const v = f.entry.value.trim(), kind = f.dataset.kind; if (!v) return;
+    if (kind === "handle" && !/^[a-zA-Z0-9._-]{3,30}$/.test(v)) return toast("Use 3–30 letters, numbers, dots, dashes or underscores.");
+    if (kind === "friend") { if (state.friends.some(x => x.toLowerCase() === v.toLowerCase())) return toast(v + " is already in your crew."); state.friends.push(v); }
+    else if (kind === "member") { const c = state.chats.find(x => x.id === ui.chat); if (c?.group && !c.members.includes(v)) c.members.push(v); }
+    else state[kind] = v;
+    save(); closeDialog(); render(); toast("Saved.");
+  }
+});
+
+render();
+</script>
+
+<script>
+if ("serviceWorker" in navigator) window.addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));
+</script>
+</body>
+</html>
