@@ -159,6 +159,8 @@ textarea{resize:vertical}
 @keyframes beam{from{transform:rotate(-18deg)}to{transform:rotate(22deg)}}
 .hero h2{font-size:clamp(28px,3.2vw,42px);line-height:1.05;letter-spacing:-.035em}
 .hero .stack{gap:16px;max-width:46ch}
+.hero-line{min-height:2.1em;transition:opacity .35s,transform .35s}
+.hero-line.out{opacity:0;transform:translateY(6px)}
 .hero-logo{width:180px;height:180px;border-radius:32px;filter:drop-shadow(0 0 30px #ff149355);animation:pulse 3.2s ease-in-out infinite}
 @keyframes pulse{50%{filter:drop-shadow(0 0 46px #ff1493aa)}}
 .eq{position:absolute;left:0;right:0;bottom:0;height:40px;display:flex;align-items:flex-end;gap:3px;padding:0 36px;opacity:.55;z-index:-1}
@@ -461,6 +463,7 @@ dialog .stack{gap:14px}
   .tabbar button[aria-current="page"] .ic{filter:drop-shadow(0 0 6px #ff1493aa)}
   .hero{grid-template-columns:minmax(0,1fr);padding:24px 24px 52px}
   .hero-logo{display:none}
+  .hero-line{min-height:3.2em}
   .chat-layout{grid-template-columns:minmax(0,1fr);min-height:0}
   .conv-list{display:flex;overflow-x:auto;gap:8px}
   .conv{grid-template-columns:36px auto;flex:none;max-width:240px;padding:6px 12px 6px 6px;border:1px solid var(--line)}
@@ -667,10 +670,10 @@ dialog .stack{gap:14px}
 
 <aside>
   <a class="brand" href="#discover"><img src="logo.webp" alt="" width="44" height="44"><b>C-<span>Insight</span></b></a>
-  <p class="tagline">NIGHTLIFE, CONNECTED</p>
+  <p class="tagline">UNLOCK THE NIGHT</p>
   <nav class="nav" id="sidenav" aria-label="Main navigation"></nav>
   <button class="aside-safe" data-act="safe"><svg class="ic"><use href="#i-shield"/></svg>Safe night</button>
-  <div class="aside-foot">Your night.<br>Your <em>C-Insight.</em><small>Interactive concept app · 2026</small></div>
+  <div class="aside-foot">See the night<br>through <em>C-Insight.</em><small>Interactive concept app · 2026</small></div>
 </aside>
 <main>
   <header class="top">
@@ -987,26 +990,41 @@ function clubList() {
   if (list.length && ui.filter === "All" && !q) return list.map(clubCard).join("") + suggestCard();
   return list.length ? list.map(clubCard).join("") : `<div class="empty"><h3>No clubs match.</h3><p class="sub">${ui.filter === "Favourites" ? "Tap the heart on a club to save it here." : "Try another name, city or genre."}</p><button class="btn ghost" data-act="clear-search">Show all clubs</button></div>`;
 }
+const HERO_LINES = ["The night ends.<br>The connection doesn’t.", "Doors at ten.<br>Memories till sunrise.", "Find the floor.<br>Keep the people.", "Last song plays.<br>Your crew stays.", "Strangers at midnight.<br>Friends by sunrise."];
+let heroIdx = Math.floor(Math.random() * HERO_LINES.length);
+function greeting() {
+  const h = new Date().getHours(), n = esc(state.name);
+  if (h >= 5 && h < 12) return ["The morning after", `Morning, ${n}.<br>Recovered yet?`, "Water, coffee, then let’s plan the next one."];
+  if (h >= 12 && h < 18) return ["Tonight is unwritten", `Hey ${n}.<br>What’s the plan?`, "Pick a floor now. Thank yourself later."];
+  if (h >= 18 && h < 22) return ["Pre-game hours", `Evening, ${n}.<br>Where’s the bass tonight?`, "Your crew is getting ready. Are you?"];
+  return ["Lights down, volume up", `It’s on, ${n}.<br>Where are you dancing?`, "Floors are filling up. Don’t miss the drop."];
+}
+setInterval(() => {
+  const el = document.getElementById("hero-line"); if (!el || reduceMotion()) return;
+  el.classList.add("out");
+  setTimeout(() => { heroIdx = (heroIdx + 1) % HERO_LINES.length; el.innerHTML = HERO_LINES[heroIdx]; el.classList.remove("out"); }, 350);
+}, 6500);
 function suggestCard() {
   const n = (state.suggestions || []).length;
-  return `<article class="club-card suggest"><div class="suggest-art">${art("g-house")}</div><div class="card-body"><p class="eyebrow cyan">Your city’s missing?</p><h3>Suggest a club</h3><p class="sub">Tell us which dance floor C-Insight should add next.${n ? ` You suggested ${plural(n, "club")} so far.` : ""}</p><button class="btn cyan full" data-act="suggest">${ic("i-plus")}Suggest a club</button></div></article>`;
+  return `<article class="club-card suggest"><div class="suggest-art">${art("g-house")}</div><div class="card-body"><p class="eyebrow cyan">Your spot’s not here?</p><h3>Suggest a club</h3><p class="sub">Every great night started somewhere. Tell us where yours did.${n ? ` You suggested ${plural(n, "club")} so far.` : ""}</p><button class="btn cyan full" data-act="suggest">${ic("i-plus")}Suggest a club</button></div></article>`;
 }
 function nextUp() {
   const mine = state.tickets.map(t => clubById(t.club)).filter(Boolean).sort((a, b) => a.start - b.start)[0];
   const c = mine || [...CLUBS].sort((a, b) => (state.favorites.includes(b.id) - state.favorites.includes(a.id)) || a.start - b.start)[0];
   return `<section class="next-up" aria-label="Next up">
     <div class="when"><span>${c.start.toLocaleDateString("en-GB", { weekday: "short" }).toUpperCase()}</span><b>${c.start.getDate()}</b></div>
-    <div style="min-width:0"><p class="eyebrow ${mine ? "" : "cyan"}">${mine ? "Your next night" : "Coming up"}</p><strong>${esc(c.event)} · ${esc(c.name)}</strong><div class="countdown num" data-countdown="${+c.start}">${untilText(c.start)}</div></div>
+    <div style="min-width:0"><p class="eyebrow ${mine ? "" : "cyan"}">${mine ? "You’re on the list" : "Next drop"}</p><strong>${esc(c.event)} · ${esc(c.name)}</strong><div class="countdown num" data-countdown="${+c.start}">${untilText(c.start)}</div></div>
     <button class="btn ${mine ? "ghost" : ""}" data-act="go" data-arg="${mine ? "tickets" : "club-" + c.id}">${mine ? ic("i-tickets") + "Show ticket" : "See event"}</button></section>`;
 }
 function discover() {
   const cities = ["All", ...new Set(CLUBS.map(c => c.city)), "Favourites"];
   const s = streak();
-  return `${head("Your night starts here", `Hey ${esc(state.name)}.<br>Where to tonight?`, "Find a dance floor. Meet your people. Stay in touch after the lights come on.")}
+  const g = greeting();
+  return `${head(g[0], g[1], g[2])}
   <section class="hero">
     <div class="stack">
-      <p class="eyebrow cyan">Good nights · new connections</p>
-      <h2>The night ends.<br>The connection doesn’t.</h2>
+      <p class="eyebrow cyan">Bass · lights · your people</p>
+      <h2 id="hero-line" class="hero-line">${HERO_LINES[heroIdx]}</h2>
       <div class="hero-stats num"><div><b>${CLUBS.length}</b><span>clubs in ${new Set(CLUBS.map(c => c.city)).size} cities</span></div><div><b>${state.tickets.length}</b><span>${state.tickets.length === 1 ? "ticket" : "tickets"} saved</span></div><div><b>${s.cur}</b><span>day review streak</span></div></div>
       <div class="row start"><button class="btn" data-act="scroll" data-arg="clubgrid">Explore clubs</button><button class="btn ghost" data-act="go" data-arg="map">${ic("i-map")}Night map</button></div>
     </div>
@@ -1015,7 +1033,7 @@ function discover() {
   </section>
   ${nextUp()}
   <section class="stack" style="gap:18px">
-    <div class="section-head"><h2>Your next dance floor</h2><span class="pill">Demo preview</span></div>
+    <div class="section-head"><h2>Pick your floor</h2><span class="pill">Demo preview</span></div>
     <div class="disc-tools">
       <label class="field">Search<input type="search" id="search" placeholder="Club, city, genre or event" value="${esc(ui.search)}" autocomplete="off"></label>
       <label class="field sort">Sort<select id="sort">${[["picks", "Your picks"], ["date", "Next event"], ["rating", "Top rated"], ["busy", "Busiest now"]].map(([v, l]) => `<option value="${v}" ${ui.sort === v ? "selected" : ""}>${l}</option>`).join("")}</select></label>
@@ -1026,7 +1044,7 @@ function discover() {
   ${safeCard()}`;
 }
 function safeCard() {
-  return `<section class="panel safe-card"><div class="shield">${ic("i-shield")}</div><div class="stack" style="gap:4px"><p class="eyebrow" style="color:var(--ok)">Safe night</p><h3>Look after yourself and your crew.</h3><p class="sub">Emergency numbers, “Ist Luisa hier?”, a water check and a home-safe message to your crew.</p></div><button class="btn ok" data-act="safe">${ic("i-shield")}Open Safe night</button></section>`;
+  return `<section class="panel safe-card"><div class="shield">${ic("i-shield")}</div><div class="stack" style="gap:4px"><p class="eyebrow" style="color:var(--ok)">Safe night</p><h3>Dance all night. Get home safe.</h3><p class="sub">Emergency numbers, “Ist Luisa hier?”, a water check and a home-safe message to your crew.</p></div><button class="btn ok" data-act="safe">${ic("i-shield")}Open Safe night</button></section>`;
 }
 function clubPage(c) {
   const i = c.info, myMood = state.mood[c.id], has = state.tickets.some(t => t.club === c.id);
@@ -1076,7 +1094,7 @@ function qrSvg(text) {
 }
 function tickets() {
   const list = [...state.tickets].sort((a, b) => clubById(a.club).start - clubById(b.club).start);
-  return `${head("Your ticket in", "Your tickets.", "Your night out, ready at the door.")}
+  return `${head("Door ready", "Skip the fumble.<br>Show and go.", "Your tickets live here, not in some blurry screenshot.")}
   <div class="two"><div class="stack" style="gap:18px">${list.length ? list.map(t => {
     const c = clubById(t.club);
     return `<article class="ticket ${t.checked ? "checked" : ""}"><div class="ticket-main">
@@ -1085,8 +1103,8 @@ function tickets() {
       <div class="countdown num" data-countdown="${+c.start}">${untilText(c.start)}</div>
       <div class="row start"><button class="btn ${t.checked ? "ghost" : ""}" data-act="check" data-arg="${t.id}">${t.checked ? "Demo check-out" : ic("i-check") + "Demo check-in"}</button><button class="btn ghost small" data-act="plan" data-arg="${c.id}">${ic("i-users")}Plan with crew</button><button class="link" data-act="remove-ticket" data-arg="${t.id}">Remove</button></div>
     </div><div class="ticket-stub"><div class="qr">${qrSvg(t.code)}</div><span class="mono" style="font-size:12px">${esc(t.code)}</span><span class="note">Demo pattern, not scannable</span></div></article>`;
-  }).join("") : `<div class="empty"><svg class="ic lg" style="color:var(--pink)"><use href="#i-tickets"/></svg><h2>Your next night out awaits.</h2><p class="sub">Pick an event and save your first demo ticket.</p><button class="btn" data-act="go" data-arg="discover">Explore clubs</button></div>`}</div>
-  <section class="panel"><p class="eyebrow">How it works</p><h2 style="margin:8px 0 6px">One tap and you’re in.</h2>
+  }).join("") : `<div class="empty"><svg class="ic lg" style="color:var(--pink)"><use href="#i-tickets"/></svg><h2>No tickets yet.<br>The dance floor misses you.</h2><p class="sub">Pick an event and save your first demo ticket.</p><button class="btn" data-act="go" data-arg="discover">Explore clubs</button></div>`}</div>
+  <section class="panel"><p class="eyebrow">How it works</p><h2 style="margin:8px 0 6px">Tap. Show. Dance.</h2>
     <ol class="steps"><li><span>Choose an event and save your ticket.</span></li><li><span>Show the ticket at the door to check in.</span></li><li><span>Review the night to earn credits and unlock spins.</span></li></ol>
     <p class="note">Check-in is simulated. Real ticketing needs a payment and entry system.</p></section></div>`;
 }
@@ -1113,8 +1131,8 @@ function tabPanel() {
   return `<section class="panel tab-panel" aria-label="Tonight's tab"><div class="stack" style="gap:10px">
       <div class="row start"><p class="eyebrow cyan">Tonight’s tab</p><span class="pill">${plural(t.items.length, "drink")}</span>${t.items.length ? `<button class="link" data-act="tab-clear">Clear</button>` : ""}</div>
       ${t.items.length ? `<div class="tab-items">${t.items.map((x, i) => `<span><svg viewBox="0 0 64 64" aria-hidden="true"><use href="#${x.d.art}"/></svg>${esc(x.d.name)}<button class="link" style="padding:0;text-decoration:none" data-act="tab-remove" data-arg="${i}" aria-label="Remove ${esc(x.d.name)}">${ic("i-close")}</button></span>`).join("")}</div>`
-        : `<p class="sub">Tap “Add” on a drink to keep track of tonight. It resets in the morning.</p>`}
-      ${t.alc ? `<div class="hydrate ${warn ? "warn" : ""}">${ic("i-water")}<span>${warn ? `${t.sinceWater} drinks with alcohol since your last water. Time for a glass of water.` : "Nice. You’re pacing yourself with water."}</span>${warn ? `<button class="btn cyan small" data-act="tab-add" data-arg="water">${ic("i-plus")}Water</button>` : ""}</div>` : ""}
+        : `<p class="sub">Tap “Add” to keep count. What happens tonight resets in the morning.</p>`}
+      ${t.alc ? `<div class="hydrate ${warn ? "warn" : ""}">${ic("i-water")}<span>${warn ? `${t.sinceWater} drinks with alcohol since your last water. Time for a glass of water.` : "Hydration hero. Keep that rhythm."}</span>${warn ? `<button class="btn cyan small" data-act="tab-add" data-arg="water">${ic("i-plus")}Water</button>` : ""}</div>` : ""}
     </div><div class="tab-total num">${eur(t.total)}<small>at ${esc(club.name)} prices · demo</small></div></section>`;
 }
 function drinks() {
@@ -1122,7 +1140,7 @@ function drinks() {
   const list = DRINKS.filter(d => ui.drinksCat === "All" || d.category === ui.drinksCat)
     .sort((a, b) => ui.drinksSort === "price" ? a.price - b.price : ui.drinksSort === "name" ? a.name.localeCompare(b.name) : drinkStats(b).avg - drinkStats(a).avg);
   const rated = DRINKS.filter(d => state.drinkReviews[ui.drinksClub + ":" + d.id]).length;
-  return `${head("At the bar", "The menu.<br>The favourites.", "Compare sample prices and ratings, keep track of tonight and add your own take.")}
+  return `${head("Last call? Never heard of it.", "Pour decisions.<br>Good ones only.", "Sample prices, honest ratings and a tab that keeps you in check.")}
   <div class="drink-tools">
     <label class="field">Club<select id="drinks-club">${CLUBS.map(c => `<option value="${c.id}" ${c.id === ui.drinksClub ? "selected" : ""}>${esc(c.name)} · ${esc(c.city)}</option>`).join("")}</select></label>
     <label class="field">Sort<select id="drinks-sort">${[["rank", "Top rated"], ["price", "Price: low to high"], ["name", "Name"]].map(([v, l]) => `<option value="${v}" ${ui.drinksSort === v ? "selected" : ""}>${l}</option>`).join("")}</select></label>
@@ -1151,15 +1169,15 @@ function planCard(m, chatId, idx) {
 function chats() {
   const c = state.chats.find(x => x.id === ui.chat);
   const time = at => at ? new Date(at).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" }) : "";
-  return `${head("Keep the connection", "Your conversations.", "For the people you arrived with, and the ones you just met.")}
+  return `${head("After the last song", "Numbers fade.<br>Chats don’t.", "For the crew you came with and the faces you met at 3 a.m.")}
   <div class="row start"><button class="btn" data-act="new-chat">${ic("i-plus")}New chat</button><button class="btn ghost" data-act="new-group">${ic("i-users")}New group</button><button class="btn ghost" data-act="share">${ic("i-share")}Share my profile</button></div>
   <div class="chat-layout">
     <section class="panel conv-list" aria-label="Conversations">${state.chats.map(t => `<button class="conv" data-act="chat" data-arg="${t.id}" aria-pressed="${t.id === ui.chat}"><span class="av ${t.group ? "group" : ""}">${t.group ? ic("i-users") : esc(t.name[0].toUpperCase())}</span><span style="min-width:0"><strong>${esc(t.name)}</strong><small>${esc(lastText(t))}</small></span></button>`).join("") || '<p class="sub" style="padding:10px">No conversations yet.</p>'}</section>
     <section class="panel room">${c ? `<div class="row"><div><h2>${esc(c.name)}</h2><p class="sub">${c.group ? "You, " + c.members.map(esc).join(", ") : "Direct message · local demo"}</p></div>
       <div class="row">${c.group ? `<button class="link" data-act="add-member">Add member</button>` : ""}<button class="link" data-act="delete-chat" data-arg="${c.id}">Delete</button></div></div>
-      <div class="messages" aria-live="polite">${c.messages.map((m, i) => m.kind === "plan" ? planCard(m, c.id, i) : m.kind === "sys" ? `<div class="bubble sys">${esc(m.text)}<small>${time(m.at)}</small></div>` : `<div class="bubble ${m.own ? "own" : ""}">${!m.own && c.group && m.from ? `<b class="from">${esc(m.from)}</b>` : ""}${esc(m.text)}<small>${m.own ? "You" : "Sample message"}${m.at ? " · " + time(m.at) : ""}</small></div>`).join("") || '<p class="sub">Your next friendship starts with hello.</p>'}</div>
+      <div class="messages" aria-live="polite">${c.messages.map((m, i) => m.kind === "plan" ? planCard(m, c.id, i) : m.kind === "sys" ? `<div class="bubble sys">${esc(m.text)}<small>${time(m.at)}</small></div>` : `<div class="bubble ${m.own ? "own" : ""}">${!m.own && c.group && m.from ? `<b class="from">${esc(m.from)}</b>` : ""}${esc(m.text)}<small>${m.own ? "You" : "Sample message"}${m.at ? " · " + time(m.at) : ""}</small></div>`).join("") || '<p class="sub">Every legendary night started with “hey”.</p>'}</div>
       <form class="composer" id="composer"><label class="sr-only" for="msg">Message</label><input id="msg" name="msg" maxlength="2000" autocomplete="off" placeholder="Write a message…" required><button class="btn" aria-label="Send">${ic("i-send")}</button></form>`
-      : `<div class="empty"><h2>Your people are out there.</h2><p class="sub">Start a direct chat or create a group.</p></div>`}</section>
+      : `<div class="empty"><h2>Quiet in here.</h2><p class="sub">Your people are out there. Start a chat or build a crew.</p></div>`}</section>
   </div>
   <p class="note">Local demo. Messages stay on this device and are never delivered to anyone. Replies from your crew are simulated samples.</p>`;
 }
@@ -1169,7 +1187,7 @@ function rewards() {
   const pct = next ? Math.round(((n - prev) / (next - prev)) * 100) : 100;
   const spins = state.rewards.filter(r => r.type === "spin");
   const wallet = [...state.rewards].sort((a, b) => (b.type === "spin") - (a.type === "spin") || (a.used - b.used) || b.issued - a.issued);
-  return `${head("Every night counts", "More reviews.<br>Bigger nights.", "A welcome spin, five milestones and a finale at 20 reviews.")}
+  return `${head("Your nights pay off", "Rate the night.<br>Spin the wheel.", "A welcome spin, five milestones and a finale at 20 reviews.")}
   <section class="panel credit-banner"><div class="stack" style="gap:6px"><p class="eyebrow">Your credits</p><div class="big-num num">${creditLabel()}<span>credits</span></div><p class="sub">${CREDIT_PER_REVIEW} per new club-night review. Spend them on mystery packs.</p></div><button class="btn" data-act="go" data-arg="credits">${ic("i-rewards")}Open mystery packs</button></section>
   <section class="panel stack">
     <div class="row"><div><p class="eyebrow">Your review journey</p><h2 class="num">${plural(n, "review")} completed</h2></div><span class="pill ${next ? "" : "pink"}">${next ? `${next - n} to “${tierName(next)}”` : "Finale unlocked"}</span></div>
@@ -1195,7 +1213,7 @@ function rewards() {
 function credits() {
   const bal = creditBalance();
   return `<button class="back" data-act="go" data-arg="rewards">${ic("i-back")} Rewards</button>
-  ${head("Earn it. Save it. Reveal it.", "Your credits.<br>Your next surprise.", "Trade earned credits for a mystery pack. Bigger packs draw from better prize pools.")}
+  ${head("Earn it. Save it. Reveal it.", "Credits in.<br>Surprises out.", "Trade earned credits for a mystery pack. Bigger packs hide bigger nights.")}
   <section class="panel credit-banner"><div class="stack" style="gap:6px"><p class="eyebrow">Available</p><div class="big-num num">${creditLabel()}<span>credits</span></div><p class="sub">Credits can’t be bought or cashed out and have no money value.</p></div><button class="btn ghost" data-act="go" data-arg="rewards">Earn more with a review</button></section>
   ${state.unlimitedDemoCredits ? `<div class="callout pink"><strong>Unlimited demo credits are on.</strong><button class="link" data-act="end-unlimited">Return to earned credits</button></div>` : ""}
   <div class="packs">${PACKS.map(p => { const short = Math.max(0, p.cost - bal);
@@ -1209,7 +1227,7 @@ function credits() {
 }
 function profile() {
   const visited = state.visited.map(id => clubById(id)?.name).filter(Boolean);
-  return `${head("Your profile", `Hey ${esc(state.name)}.`, "A familiar face after a great night.")}
+  return `${head("That’s you", `${esc(state.name)},<br>the regular.`, "The familiar face everyone remembers from the dance floor.")}
   <div class="two">
     <section class="panel profile-card">
       <div class="row"><h2>${esc(state.name)}</h2><button class="link" data-act="edit" data-arg="name">Edit name</button></div>
@@ -1223,7 +1241,7 @@ function profile() {
       <button class="btn ghost full" data-act="reset">Reset demo</button>
     </section>
     <section class="panel stack">
-      <p class="eyebrow">Your nights</p>
+      <p class="eyebrow">Your nights in numbers</p>
       <div class="hero-stats num"><div><b>${state.visited.length}</b><span>clubs checked in</span></div><div><b>${reviewCount()}</b><span>reviews</span></div><div><b>${Object.keys(state.drinkReviews).length}</b><span>drinks rated</span></div><div><b>${state.rewards.filter(r => r.type !== "spin").length}</b><span>rewards won</span></div></div>
       ${visited.length ? `<p class="sub">Checked in at ${visited.map(esc).join(", ")}.</p>` : `<p class="sub">Check in with a demo ticket to start your club history.</p>`}
       <p class="note">Payments, live club data, cross-device messaging and partner rewards are not connected in this demo. Everything is stored on this device.</p>
@@ -1233,7 +1251,7 @@ function profile() {
   ${safeCard()}`;
 }
 function connectPage(handle) {
-  return `${head("You met on the dance floor", "@" + esc(handle || "unknown"), "Keep the conversation going.")}
+  return `${head("You met on the dance floor", "@" + esc(handle || "unknown"), "The music stopped. The conversation doesn’t have to.")}
   <section class="panel stack"><h2>Connect on C-Insight</h2><p class="sub">Start a local demo chat with this username.</p><div><button class="btn" data-act="connect" data-arg="${esc(handle)}" ${handle ? "" : "disabled"}>${ic("i-chats")}Start conversation</button></div><p class="note">This profile isn’t verified, and nobody is contacted or notified.</p></section>`;
 }
 // live countdowns
@@ -1394,7 +1412,7 @@ const Map2 = (() => {
   return { init, destroy, refresh, select, sidebar, zoomIn: () => vb && zoomAt(0.6), zoomOut: () => vb && zoomAt(1.6), recenter: () => vb && fitTo(entries().map(e => e.pt)) };
 })();
 function mapPage() {
-  return `${head("Night map", "Your night, mapped.", "Find your next dance floor. Keep your crew in sight.")}
+  return `${head("Night radar", "Where the bass lives.", "Every floor and every friend on one map.")}
   <div class="map-tools">
     <label class="field">City<select id="map-city">${["All cities", ...Object.keys(MAP_CITIES)].map(c => `<option ${c === ui.mapCity ? "selected" : ""}>${c}</option>`).join("")}</select></label>
     <div class="chips" role="group" aria-label="Show on map">${[["all", "Everything", "i-locate"], ["club", "Clubs", "i-club"], ["friend", "Crew", "i-users"]].map(([v, l, icon]) => `<button class="chip" data-act="map-layer" data-arg="${v}" aria-pressed="${ui.mapLayer === v}">${ic(icon)}${l}</button>`).join("")}</div>
@@ -1444,7 +1462,7 @@ function submitReview() {
   const earned = creditReviews(), unlocked = unlockMilestones(r.club);
   save(); render();
   if (unlocked.length) { confetti(); wheelDialog(unlocked.at(-1).id, earned ? `+${earned} credits earned` : ""); return; }
-  openDialog(`<div class="stack"><p class="eyebrow">${ex ? "Review updated" : "Review saved"}</p><h2 id="dlg-title">${ex ? "Thanks for the update." : "Another night, another step."}</h2>
+  openDialog(`<div class="stack"><p class="eyebrow">${ex ? "Review updated" : "Review saved"}</p><h2 id="dlg-title">${ex ? "Updated. Memory sharpened." : "Noted. That night counts."}</h2>
     <p class="callout pink"><strong>${earned ? "+" + earned + " credits" : "No new credits · already counted"}</strong></p>
     <p class="sub">${plural(reviewCount(), "review")} completed. ${nextMilestone() ? nextMilestone() - reviewCount() + " more to your next spin." : "You reached the 20-review finale."}</p>
     <div class="dlg-actions"><button class="btn ghost" data-act="go-close" data-arg="credits">Mystery packs</button><button class="btn" data-act="go-close" data-arg="rewards">See my progress</button></div></div>`);
@@ -1454,9 +1472,9 @@ function wheelDialog(id, banner = "") {
   if (r.type !== "spin") return resultDialog(r, banner);
   const pool = poolFor(r);
   openDialog(`<div class="stack" id="wheel-dlg" data-reward="${r.id}">${banner ? `<p class="callout pink"><strong>${esc(banner)}</strong></p>` : ""}
-    <p class="eyebrow cyan">Your free spin is ready</p><h2 id="dlg-title">${tierName(r.milestone)}</h2><p class="sub">${rewardWhere(r)}</p>
+    <p class="eyebrow cyan">Feeling lucky?</p><h2 id="dlg-title">${tierName(r.milestone)}</h2><p class="sub">${rewardWhere(r)}</p>
     <div class="wheel-wrap"><span class="wheel-lights" aria-hidden="true"></span><span class="wheel-pointer" aria-hidden="true"></span><div class="wheel" id="wheel" aria-hidden="true">${pool.map((p, i) => `<span style="--a:${i * 60 + 30}deg">${esc(p.short)}</span>`).join("")}<span class="wheel-hub" style="background-image:url(${LOGO})"></span></div></div>
-    <p class="sub" id="spin-status" role="status" style="text-align:center">One free spin. Every segment wins.</p>
+    <p class="sub" id="spin-status" role="status" style="text-align:center">One free spin. Zero losers.</p>
     <button class="btn full" data-act="spin" data-arg="${r.id}">${ic("p-spin")}Spin the wheel</button>
     <p class="note">Each segment has a 1-in-6 chance. No payment, no stakes. Demo rewards only.</p>
     <button class="link" data-act="close" style="justify-self:center">Save my spin for later</button></div>`);
@@ -1468,7 +1486,7 @@ function spin(id) {
   Object.assign(r, { type: p.type, amount: p.amount || null, label: p.label, wheelIndex: idx, spunAt: Date.now() });
   save();
   const btn = $('[data-act="spin"]'); if (btn) { btn.disabled = true; btn.textContent = "Spinning…"; }
-  $("#spin-status") && ($("#spin-status").textContent = "Spinning… your reward is on its way.");
+  $("#spin-status") && ($("#spin-status").textContent = "Round and round it goes…");
   const D = reduceMotion() ? 60 : 4200, jitter = (Math.random() - .5) * 36;
   const w = $("#wheel"); if (w) { w.style.transition = `transform ${D}ms cubic-bezier(.12,.7,.1,1)`; w.style.transform = `rotate(${360 * 6 + (360 - (idx * 60 + 30)) + jitter}deg)`; }
   setTimeout(() => { ui.spinning = false; render(); buzz([40, 60, 120]); if (modal.open && $("#wheel-dlg")?.dataset.reward === id) { confetti(); resultDialog(r); } else toast("Your reward is saved in Rewards.", "i-rewards"); }, D + 150);
@@ -1498,7 +1516,7 @@ function buyPack(id) {
   const r = { id: uid(), club: null, source: "credit-pack", packName: p.name, packId: p.id, cost: p.cost, type: prize.type, label: prize.label, amount: prize.amount || null, used: false, issued: Date.now(), code: "CI-" + uid().slice(0, 8).toUpperCase() };
   state.creditLedger.push({ id: uid(), kind: "spend", delta: state.unlimitedDemoCredits ? 0 : -p.cost, label: p.name + " pack", at: Date.now(), rewardId: r.id });
   state.rewards.push(r); save();
-  openDialog(`<div class="stack" style="text-align:center" id="pack-open" data-reward="${r.id}"><p class="eyebrow">${esc(p.name)} · opening</p><h2 id="dlg-title">Your night is unfolding…</h2>
+  openDialog(`<div class="stack" style="text-align:center" id="pack-open" data-reward="${r.id}"><p class="eyebrow">${esc(p.name)} · opening</p><h2 id="dlg-title">Drumroll…</h2>
     <div class="reveal" style="--glow:${p.glow}66" aria-hidden="true"><svg viewBox="0 0 64 64"><use href="#${p.art}"/></svg></div><p class="sub" role="status">${p.cost} credits spent. Your prize is already saved.</p></div>`);
   setTimeout(() => { ui.spinning = false; render(); buzz([30, 50, 90]); if (modal.open && $("#pack-open")?.dataset.reward === r.id) { confetti(); resultDialog(r, p.name + " pack opened", p.glow + "66"); } }, reduceMotion() ? 60 : 1900);
 }
@@ -1519,7 +1537,7 @@ function shareDialog() {
 }
 function safeDialog() {
   const t = tabStats();
-  openDialog(`<div class="stack"><p class="eyebrow" style="color:var(--ok)">Safe night</p><h2 id="dlg-title">Look after yourself.</h2>
+  openDialog(`<div class="stack"><p class="eyebrow" style="color:var(--ok)">Safe night</p><h2 id="dlg-title">Your night, your rules, your safety.</h2>
     <div class="sos"><a href="tel:112">${ic("i-phone")}<b>112</b><span>Ambulance & fire</span></a><a href="tel:110">${ic("i-phone")}<b>110</b><span>Police</span></a></div>
     <p class="note">Emergency numbers in Germany, free from any phone. If the button doesn’t open your phone app, dial the number yourself.</p>
     <ul class="safe-list">
@@ -1565,13 +1583,13 @@ const A = {
   scroll: a => document.getElementById(a)?.scrollIntoView({ behavior: reduceMotion() ? "auto" : "smooth" }),
   filter: a => { ui.filter = a; render(); },
   "clear-search": () => { ui.search = ""; ui.filter = "All"; render(); },
-  fav: a => { const id = +a; state.favorites = state.favorites.includes(id) ? state.favorites.filter(x => x !== id) : [...state.favorites, id]; save(); render(); buzz(15); toast(state.favorites.includes(id) ? "Saved to favourites." : "Removed from favourites.", "i-heart"); },
+  fav: a => { const id = +a; state.favorites = state.favorites.includes(id) ? state.favorites.filter(x => x !== id) : [...state.favorites, id]; save(); render(); buzz(15); toast(state.favorites.includes(id) ? "Saved. Your heart has taste." : "Removed from favourites.", "i-heart"); },
   toggle: a => { state[a] = !state[a]; save(); if (a === "demoMapFriends" && route().page === "map") Map2.refresh(); else render(); toast("Setting saved."); },
-  mood: (a, el) => { state.mood[el.dataset.club] = a; save(); render(); buzz(15); toast("Thanks. Your vibe check is saved.", { calm: "m-calm", good: "m-good", energetic: "m-energetic" }[a]); },
+  mood: (a, el) => { state.mood[el.dataset.club] = a; save(); render(); buzz(15); toast("Vibe logged.", { calm: "m-calm", good: "m-good", energetic: "m-energetic" }[a]); },
   buy: a => { const c = clubById(a);
     openDialog(`<div class="stack"><p class="eyebrow">Demo checkout</p><h2 id="dlg-title">${esc(c.event)}</h2><p class="sub">${esc(c.name)} · ${esc(c.date)}</p><div class="ticket-line"><span>1 × Regular ticket</span><strong class="num">${eur(c.price)}</strong></div><p class="note">You’re trying the ticket flow. Nothing is charged and the ticket isn’t valid for entry.</p><div class="dlg-actions"><button class="btn ghost" data-act="close">Cancel</button><button class="btn" data-act="confirm-buy" data-arg="${c.id}">${ic("i-tickets")}Confirm demo ticket</button></div></div>`); },
-  "confirm-buy": a => { const id = +a; if (!state.tickets.some(t => t.club === id)) state.tickets.push({ id: Date.now(), club: id, code: "CI-" + Math.random().toString(36).slice(2, 8).toUpperCase(), checked: false }); save(); closeDialog(); go("tickets"); confetti(["#ff1493", "#35e6ff", "#ffffff"]); toast("Your demo ticket is ready.", "i-tickets"); },
-  check: a => { const t = state.tickets.find(x => x.id === +a); if (!t) return; t.checked = !t.checked; if (t.checked && !state.visited.includes(t.club)) state.visited.push(t.club); save(); render(); buzz(30); toast(t.checked ? "Checked in. Have a great night!" : "Checked out."); },
+  "confirm-buy": a => { const id = +a; if (!state.tickets.some(t => t.club === id)) state.tickets.push({ id: Date.now(), club: id, code: "CI-" + Math.random().toString(36).slice(2, 8).toUpperCase(), checked: false }); save(); closeDialog(); go("tickets"); confetti(["#ff1493", "#35e6ff", "#ffffff"]); toast("You’re on the list. Demo ticket saved.", "i-tickets"); },
+  check: a => { const t = state.tickets.find(x => x.id === +a); if (!t) return; t.checked = !t.checked; if (t.checked && !state.visited.includes(t.club)) state.visited.push(t.club); save(); render(); buzz(30); toast(t.checked ? "You’re in. Go make memories." : "Checked out. Hope it was legendary."); },
   "remove-ticket": a => confirmDialog("Remove this ticket?", "You can get it again from the club page.", "confirm-remove", a, "Remove ticket"),
   "confirm-remove": a => { state.tickets = state.tickets.filter(t => t.id !== +a); save(); closeDialog(); render(); toast("Ticket removed.", "i-trash"); },
   review: a => startReview(a),
@@ -1587,7 +1605,7 @@ const A = {
       <p class="note">Counts toward your daily streak. Drink ratings don’t earn credits.</p>
       <div class="dlg-actions"><button type="button" class="btn ghost" data-act="close">Cancel</button><button class="btn">Save rating</button></div></form>`);
     syncDrinkStars(); },
-  "tab-add": a => { const d = drinkById(a); tab().items.push({ id: a, club: ui.drinksClub, price: d.price + clubById(ui.drinksClub).drinkDelta, at: Date.now() }); save(); render(); buzz(12); const st = tabStats(); toast(a === "water" ? "Water added. Good call." : st.sinceWater >= 2 ? "Added. Maybe a water next?" : d.name + " added to tonight.", a === "water" ? "i-water" : "i-plus"); },
+  "tab-add": a => { const d = drinkById(a); tab().items.push({ id: a, club: ui.drinksClub, price: d.price + clubById(ui.drinksClub).drinkDelta, at: Date.now() }); save(); render(); buzz(12); const st = tabStats(); toast(a === "water" ? "Water added. Future you says thanks." : st.sinceWater >= 2 ? "Cheers! Maybe a water next?" : d.name + " added. Cheers!", a === "water" ? "i-water" : "i-plus"); },
   "tab-remove": a => { tab().items.splice(+a, 1); save(); render(); },
   "tab-clear": () => confirmDialog("Clear tonight’s tab?", "Removes all drinks you added tonight.", "confirm-tab-clear", "", "Clear tab"),
   "confirm-tab-clear": () => { state.tab = { night: tonightKey(), items: [] }; save(); closeDialog(); render(); },
@@ -1619,7 +1637,7 @@ const A = {
   "home-safe": () => {
     let g = state.chats.find(x => x.group); if (!g) { g = { id: "crew", name: "The Night Crew", group: true, members: [...state.friends], messages: [] }; state.chats.unshift(g); }
     g.messages.push({ kind: "sys", text: `${state.name} is home safe. Good night!`, at: Date.now() });
-    save(); closeDialog(); buzz(40); toast("Your crew knows you’re home. Sleep well!", "i-home");
+    save(); closeDialog(); buzz(40); toast("Home safe. Now your crew can sleep too.", "i-home");
     const name = g.members[0] || state.friends[0];
     if (name) setTimeout(() => { g.messages.push({ text: "Glad you’re home! 💖", own: false, from: name, at: Date.now() }); save(); if (route().page === "chats") render(); }, 1800);
   },
@@ -1666,17 +1684,17 @@ document.addEventListener("submit", e => {
   if (f.id === "plan-form") {
     const chatId = val("chat"), c = state.chats.find(x => x.id === chatId); if (!c) return;
     const msg = { id: uid(), kind: "plan", own: true, club: +f.dataset.club, time: val("time"), meet: val("meet"), note: val("note").trim(), rsvp: {}, at: Date.now() };
-    c.messages.push(msg); ui.chat = chatId; save(); closeDialog(); go("chats"); buzz(20); toast("Plan sent to " + c.name + ".", "i-send");
+    c.messages.push(msg); ui.chat = chatId; save(); closeDialog(); go("chats"); buzz(20); toast("Plan sent. Crew, assemble!", "i-send");
     simulateCrew(chatId, msg.id);
   }
   if (f.id === "suggest-form") {
     state.suggestions = state.suggestions || []; state.suggestions.push({ club: val("club").trim(), city: val("city").trim(), why: val("why").trim(), at: Date.now() });
-    save(); closeDialog(); render(); confetti(["#35e6ff", "#ffffff", "#a06bff"]); toast("Thanks! Your suggestion is saved.", "i-send");
+    save(); closeDialog(); render(); confetti(["#35e6ff", "#ffffff", "#a06bff"]); toast("Suggestion saved. Good taste noted.", "i-send");
   }
   if (f.id === "drink-form") {
     const stars = +new FormData(f).get("stars"); if (!(stars >= 1 && stars <= 5)) return toast("Pick a star rating first.", "i-star");
     state.drinkReviews[ui.drinksClub + ":" + f.dataset.drink] = { stars, text: String(val("thoughts")).trim().slice(0, 500), at: Date.now() };
-    markReviewDay(); save(); closeDialog(); render(); toast("Drink rating saved. Your streak is up to date.", "i-star");
+    markReviewDay(); save(); closeDialog(); render(); toast("Rated. Your streak stays lit.", "i-star");
   }
   if (f.id === "text-form") {
     const v = val("entry").trim(), kind = f.dataset.kind; if (!v) return;
