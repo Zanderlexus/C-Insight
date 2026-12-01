@@ -1,7 +1,7 @@
 // C-Insight service worker: app opens offline after the first visit.
 // Map library, map tiles and the database are not cached: they need a connection anyway,
 // and without one the app shows its drawn map and keeps your data on the device.
-const CACHE = "c-insight-v5";
+const CACHE = "c-insight-v6";
 const FILES = ["./", "index.html", "manifest.webmanifest", "logo.webp", "icon-192.png", "icon-512.png", "apple-touch-icon.png", "favicon-64.png"];
 
 self.addEventListener("install", e => {
@@ -16,7 +16,8 @@ self.addEventListener("fetch", e => {
   const url = new URL(req.url);
   if (req.mode === "navigate") {
     // network first, so a new upload shows up right away; cache when offline
-    e.respondWith(fetch(req).then(r => { const copy = r.clone(); caches.open(CACHE).then(c => c.put("index.html", copy)); return r; })
+    // "no-cache" asks GitHub Pages whether the page changed, so a new version shows up on the next launch
+    e.respondWith(fetch(req, { cache: "no-cache" }).then(r => { const copy = r.clone(); caches.open(CACHE).then(c => c.put("index.html", copy)); return r; })
       .catch(() => caches.match("index.html")));
     return;
   }

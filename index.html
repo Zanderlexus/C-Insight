@@ -2245,7 +2245,9 @@ Cloud.boot();
 <script>
 if ("serviceWorker" in navigator) window.addEventListener("load", () => {
   const had = !!navigator.serviceWorker.controller;
-  navigator.serviceWorker.register("sw.js").catch(() => {});
+  navigator.serviceWorker.register("sw.js", { updateViaCache: "none" }).catch(() => {});
+  // check for a new version whenever the app comes back to the screen
+  document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") navigator.serviceWorker.getRegistration().then(r => r?.update()).catch(() => {}); });
   navigator.serviceWorker.addEventListener("controllerchange", () => { if (had) toast("C-Insight was updated.", "i-spark"); });
 });
 </script>
