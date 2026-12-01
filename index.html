@@ -252,13 +252,36 @@ textarea{resize:vertical}
 .map-tools .field{flex:0 1 200px}
 .map-layout{display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:20px;align-items:start}
 .map-frame{position:relative;border-radius:20px;overflow:hidden;border:1px solid var(--line);background:#07050a;height:min(68vh,620px);min-height:380px;touch-action:none;user-select:none;-webkit-user-select:none}
-.map-frame svg{display:block;width:100%;height:100%;cursor:grab}
-.map-frame svg.dragging{cursor:grabbing}
-.map-zoom{position:absolute;right:calc(12px + env(safe-area-inset-right,0px));bottom:12px;display:grid;gap:6px}
+.map-frame .map-canvas{position:absolute;inset:0;z-index:0;width:auto;height:auto}
+#night-map{display:block;width:100%;height:100%;cursor:grab}
+#night-map.dragging{cursor:grabbing}
+.map-canvas .maplibregl-ctrl-attrib{background:#0e0a10d9;color:var(--muted);font-size:10px}
+.map-canvas .maplibregl-ctrl-attrib a{color:var(--cyan)}
+.map-canvas .maplibregl-ctrl-attrib-button{filter:invert(1)}
+.map-canvas .maplibregl-ctrl-scale{background:#0e0a10cc;border-color:var(--muted);color:var(--muted);font-size:10px}
+.map-canvas .maplibregl-ctrl-bottom-left{margin:0 0 4px 4px}
+.map-canvas .maplibregl-cooperative-gesture-screen{background:#07050acc;color:var(--fg);font:600 15px var(--f-body);z-index:3}
+.map-loading{position:absolute;inset:0;display:grid;place-items:center;color:var(--muted);font-size:14px;background:#07050a}
+.map-loading span{display:flex;align-items:center;gap:10px}
+.map-loading i{width:14px;height:14px;border-radius:50%;border:2px solid var(--pink);border-right-color:transparent;animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.lf-pin{cursor:pointer;width:44px;height:44px}
+.lpin{width:32px;height:32px;margin:6px;border-radius:50%;display:grid;place-items:center;font:700 13px var(--f-body);background:#1a0712;border:2px solid var(--pink);color:var(--pink);box-shadow:0 0 0 6px #ff149326,0 0 18px #ff149399;transition:transform .2s}
+.lpin .ic{width:17px;height:17px}
+.lpin.friend{background:#052126;border-color:var(--cyan);color:var(--cyan);box-shadow:0 0 0 5px #35e6ff1f,0 0 14px #35e6ff77}
+.lpin.sel{transform:scale(1.25);background:var(--pink);color:var(--on-pink)}
+.lpin.friend.sel{background:var(--cyan);color:#021317}
+.lpin-label{position:absolute;top:46px;left:50%;transform:translateX(-50%);white-space:nowrap;font:600 12px var(--f-body);color:#fff;text-shadow:0 0 3px #000,0 0 6px #000,0 0 10px #000;pointer-events:none}
+.zoomed-out .lpin-label{display:none}
+.zoomed-out .lf-friend{display:none}
+.me-dot{width:18px;height:18px;margin:2px;border-radius:50%;background:var(--cyan);border:3px solid #fff;animation:me 1.8s ease-out infinite}
+@keyframes me{0%{box-shadow:0 0 0 0 #35e6ffaa}80%,100%{box-shadow:0 0 0 18px #35e6ff00}}
+.dist{color:var(--cyan);font-weight:700}
+.map-zoom{position:absolute;z-index:2;right:calc(12px + env(safe-area-inset-right,0px));bottom:30px;display:grid;gap:6px}
 .map-zoom button{width:42px;height:42px;border-radius:10px;border:1px solid var(--line-strong);background:#0e0a10e6;color:var(--fg);display:grid;place-items:center;padding:0}
-.map-legend{position:absolute;left:12px;top:12px;display:flex;gap:12px;flex-wrap:wrap;padding:8px 12px;border-radius:10px;background:#0e0a10e6;border:1px solid var(--line);font-size:12px;color:var(--muted)}
+.map-legend{position:absolute;z-index:2;left:12px;top:12px;display:flex;gap:12px;flex-wrap:wrap;padding:8px 12px;border-radius:10px;background:#0e0a10e6;border:1px solid var(--line);font-size:12px;color:var(--muted)}
 .map-legend i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px;vertical-align:middle}
-.map-scale{position:absolute;left:12px;bottom:12px;font-size:11px;color:var(--muted);display:grid;gap:3px}
+.map-scale{position:absolute;z-index:2;left:12px;bottom:12px;font-size:11px;color:var(--muted);display:grid;gap:3px}
 .map-scale span{display:block;height:6px;border:1px solid var(--muted);border-top:0}
 .place-list{display:grid;gap:6px;max-height:430px;overflow:auto;margin-top:12px}
 .place{display:grid;grid-template-columns:38px minmax(0,1fr);gap:12px;align-items:center;text-align:left;padding:10px;border-radius:12px;border:1px solid transparent;background:none}
@@ -973,7 +996,7 @@ function clubCard(c) {
       <div class="cover-bottom"><span class="club-name">${esc(c.name)}</span>${eqBars(5, "mini-eq")}</div>
       <button class="fav" data-act="fav" data-arg="${c.id}" aria-pressed="${fav}" aria-label="${fav ? "Remove " + esc(c.name) + " from favourites" : "Save " + esc(c.name) + " as favourite"}">${ic("i-heart")}</button></div>
     <div class="card-body">
-      <div class="row"><span class="sub">${ic("i-map")} ${esc(c.city)}</span><span class="pill num">${ic("i-star")} ${c.rating.toFixed(1)} · demo</span></div>
+      <div class="row"><span class="sub">${ic("i-map")} ${esc(c.city)}${ui.me ? ` · <span class="dist">${distTo(c.coord)}</span>` : ""}</span><span class="pill num">${ic("i-star")} ${c.rating.toFixed(1)} · demo</span></div>
       <div class="event-line">${ic("i-calendar")}<span><b>${esc(c.event)}</b> · ${c.start.toLocaleDateString("en-GB", { weekday: "short" })} ${c.time}</span>${has ? `<span class="pill ok">${ic("i-tickets")}Ticket</span>` : ""}</div>
       ${c.info ? `<p class="desc">${esc(c.info.description)}</p><span class="source-tag">Info from the official club website</span>` : `<p class="desc">${esc(c.event)} · ${esc(c.genre)}. A fictional club used to show the app.</p><span class="source-tag">Fictional demo club</span>`}
       ${meter(c)}
@@ -1258,25 +1281,23 @@ function connectPage(handle) {
 setInterval(() => $$("[data-countdown]").forEach(el => (el.textContent = untilText(new Date(+el.dataset.countdown)))), 30000);
 
 /* =========================================================
-   Night map · self-drawn SVG, no tile servers needed
+   Night map
+   Real street map (Leaflet + OpenStreetMap/CARTO tiles) where the host allows it,
+   self-drawn schematic map as the fallback (offline, or inside claude.ai).
    ========================================================= */
+const REAL_MAP = true; // the claude.ai build sets this to false: that host blocks map tiles
 const MAP_CITIES = { "Osnabrück": [52.2735, 8.052], Berlin: [52.505, 13.405], Stuttgart: [48.7848, 9.1785], Mainz: [50.001, 8.271] };
 const GERMANY = [[55.05,8.4],[54.9,8.68],[54.8,9.43],[54.8,9.93],[54.6,10.05],[54.45,10.2],[54.35,10.15],[54.45,11.1],[54.0,10.85],[53.95,11.3],[53.9,11.45],[54.18,12.1],[54.45,12.5],[54.65,13.4],[54.5,13.7],[54.1,13.9],[53.95,14.25],[53.5,14.2],[53.0,14.35],[52.5,14.6],[52.1,14.7],[51.8,14.75],[51.5,14.95],[51.15,14.95],[50.9,14.8],[50.85,14.3],[50.75,13.9],[50.4,12.9],[50.25,12.5],[50.3,12.1],[50.1,12.1],[49.7,12.5],[49.55,12.6],[49.0,13.8],[48.75,13.85],[48.57,13.45],[48.3,13.0],[47.85,12.97],[47.55,12.95],[47.6,12.3],[47.57,11.4],[47.42,10.98],[47.55,10.4],[47.55,10.2],[47.55,9.7],[47.65,9.2],[47.6,8.8],[47.57,7.6],[48.0,7.55],[48.58,7.8],[48.9,8.2],[49.05,8.2],[49.2,7.05],[49.45,6.4],[49.55,6.35],[50.1,6.1],[50.4,6.0],[50.8,6.05],[51.0,5.95],[51.4,6.2],[51.85,6.0],[52.15,7.05],[52.6,7.05],[53.2,7.2],[53.35,7.2],[53.55,8.1],[53.87,8.7],[54.0,8.85],[54.3,8.85],[54.5,8.9],[54.9,8.6]];
 const RIVERS = [[[47.57,7.6],[48.6,7.8],[49.0,8.2],[49.5,8.45],[50.0,8.3],[50.4,7.6],[50.94,6.96],[51.45,6.7],[51.85,6.1]],[[50.9,14.2],[51.05,13.74],[51.8,12.2],[52.1,11.65],[53.0,11.9],[53.5,10.0],[53.87,8.7]],[[47.95,8.5],[48.4,9.99],[48.75,11.4],[49.0,12.1],[48.57,13.45]],[[50.0,8.3],[50.1,8.68],[49.8,9.9],[49.9,10.9]],[[53.0,14.35],[52.5,14.6],[51.8,14.75]]];
 const REF_CITIES = [["Hamburg",53.55,9.99],["Munich",48.14,11.58],["Cologne",50.94,6.96],["Frankfurt",50.11,8.68],["Dresden",51.05,13.74],["Leipzig",51.34,12.37],["Hannover",52.37,9.73],["Düsseldorf",51.23,6.78],["Nuremberg",49.45,11.08],["Bremen",53.08,8.8],["Dortmund",51.51,7.47]];
 
-const Map2 = (() => {
+const Schem = (() => {
   const K = 100, COS = Math.cos(51 * Math.PI / 180);
   const P = ([lat, lon]) => [(lon - 5.5) * COS * K, (55.4 - lat) * K];
   const UNIT_KM = 111.32 / K;
   let ro = null, svg, frame, vb = null, anim = 0, pointers = new Map(), drag = null;
 
-  function friendPoint(i) { const a = -2.2 + i * 1.15, r = 0.0062 + (i % 3) * 0.0016; return [52.2735 + Math.sin(a) * r, 8.052 + Math.cos(a) * r * 1.6]; }
-  function entries() {
-    const list = CLUBS.map(c => ({ key: "club-" + c.id, kind: "club", name: c.name, city: c.city, pt: c.coord, club: c }));
-    if (state.demoMapFriends) state.friends.forEach((name, i) => list.push({ key: "friend-" + i, kind: "friend", name, city: "Osnabrück", pt: friendPoint(i) }));
-    return list.filter(e => (ui.mapCity === "All cities" || e.city === ui.mapCity) && (ui.mapLayer === "all" || e.kind === ui.mapLayer));
-  }
+  const entries = () => mapEntries();
   function streets() {
     let seed = 7; const r = () => ((seed = (seed * 1664525 + 1013904223) >>> 0) / 4294967296);
     let out = "";
@@ -1382,45 +1403,236 @@ const Map2 = (() => {
     $$(".pin", svg).forEach(p => p.classList.toggle("sel", p.dataset.key === key));
     $$(".place").forEach(p => p.setAttribute("aria-pressed", p.dataset.arg === key));
     if (zoom) { const [x, y] = P(e.pt), w = Math.min(vb.w, 3.2), h = w * vb.h / vb.w; animateTo({ x: x - w / 2, y: y - h / 2, w, h }); }
-    const c = e.club, q = encodeURIComponent(c?.info ? c.name + " " + c.info.address : e.pt.join(","));
-    $("#map-detail").innerHTML = `<div class="stack" style="gap:4px;min-width:0"><p class="eyebrow ${e.kind === "friend" ? "cyan" : ""}">${e.kind === "friend" ? "Your crew · demo location" : c.info ? "Club location" : "Fictional demo club"}</p><h2>${esc(e.name)}</h2>
-      <p class="sub">${e.kind === "friend" ? "Example meeting spot in Osnabrück. No real location is shared." : c.info ? esc(c.info.address) + " · now " + c.level.toLowerCase() : "Example pin in " + esc(e.city) + ". Now " + c.level.toLowerCase() + "."}</p></div>
-      <div class="actions">${e.kind === "club" ? `<button class="btn" data-act="go" data-arg="club-${c.id}">Explore club</button><a class="btn ghost" target="_blank" rel="noopener noreferrer" href="https://www.google.com/maps/search/?api=1&query=${q}">${ic("i-route")}Directions</a>` : `<button class="btn cyan" data-act="connect" data-arg="${esc(e.name)}">${ic("i-chats")}Message ${esc(e.name)}</button>`}</div>`;
+    $("#map-detail").innerHTML = mapDetail(e);
   }
   function refresh(animate = true) {
     if (!svg) return;
-    $("#map-side").outerHTML = sidebar();
     drawPins();
     fitTo(entries().map(e => e.pt), animate);
-    $("#map-detail").innerHTML = '<p class="sub">Tap a pin or pick a place from the list.</p>';
-    ui.mapSel = null;
   }
   function init() {
-    frame = $(".map-frame"); svg = $("#night-map"); if (!svg) return;
+    const host = $("#map-canvas"); frame = $(".map-frame"); if (!host) return;
+    host.innerHTML = '<svg id="night-map" role="application" aria-label="Night map. Drag to move, scroll or pinch to zoom." xmlns="http://www.w3.org/2000/svg"></svg>';
+    svg = $("#night-map"); const sc = $(".map-scale"); if (sc) sc.hidden = false;
     svg.innerHTML = base(); bind(); drawPins();
     fitTo(entries().map(e => e.pt), false);
     if (ui.mapSel) select(ui.mapSel);
   }
   function destroy() { cancelAnimationFrame(anim); ro?.disconnect(); ro = null; svg = null; frame = null; vb = null; pointers.clear(); }
-  function sidebar() {
-    const list = entries();
-    return `<section class="panel" id="map-side" aria-label="Places"><p class="eyebrow">On your radar</p><div class="row"><h2>${esc(ui.mapCity)}</h2><span class="pill num">${plural(list.length, "pin")}</span></div>
-      <div class="place-list">${list.map(e => `<button class="place" data-act="map-focus" data-arg="${e.key}" aria-pressed="${ui.mapSel === e.key}"><span class="dot ${e.kind}">${e.kind === "friend" ? esc(e.name[0].toUpperCase()) : ic("i-club")}</span><span style="min-width:0"><strong>${esc(e.name)}</strong><small>${esc(e.city)} · ${e.kind === "friend" ? "Demo friend" : esc(e.club.genre) + " · " + e.club.level}</small></span></button>`).join("")
-        || `<div class="empty"><p class="sub">${ui.mapLayer === "friend" && !state.demoMapFriends ? "Turn on “Show crew on the map” below." : "Nothing here. Try another city or filter."}</p></div>`}</div>
-      ${toggle("demoMapFriends", "Show crew on the map", "Example pins in Osnabrück. No GPS tracking.")}</section>`;
-  }
-  return { init, destroy, refresh, select, sidebar, zoomIn: () => vb && zoomAt(0.6), zoomOut: () => vb && zoomAt(1.6), recenter: () => vb && fitTo(entries().map(e => e.pt)) };
+  return { init, destroy, refresh, select, zoomIn: () => vb && zoomAt(0.6), zoomOut: () => vb && zoomAt(1.6), recenter: () => vb && fitTo(entries().map(e => e.pt)) };
 })();
+
+/* ---------- shared map helpers ---------- */
+function friendPoint(i) { const a = -2.2 + i * 1.15, r = 0.0062 + (i % 3) * 0.0016; return [52.2735 + Math.sin(a) * r, 8.052 + Math.cos(a) * r * 1.6]; }
+function kmBetween([la1, lo1], [la2, lo2]) {
+  const R = 6371, d = Math.PI / 180, x = Math.sin((la2 - la1) * d / 2) ** 2 + Math.cos(la1 * d) * Math.cos(la2 * d) * Math.sin((lo2 - lo1) * d / 2) ** 2;
+  return 2 * R * Math.asin(Math.sqrt(x));
+}
+const distLabel = km => km < 1 ? Math.max(10, Math.round(km * 100) * 10) + " m" : (km < 10 ? km.toFixed(1) : Math.round(km)) + " km";
+const distTo = pt => (ui.me ? distLabel(kmBetween(ui.me.pt, pt)) : "");
+function mapEntries() {
+  const list = CLUBS.map(c => ({ key: "club-" + c.id, kind: "club", name: c.name, city: c.city, pt: c.coord, club: c }));
+  if (state.demoMapFriends) state.friends.forEach((name, i) => list.push({ key: "friend-" + i, kind: "friend", name, city: "Osnabrück", pt: friendPoint(i) }));
+  const out = list.filter(e => (ui.mapCity === "All cities" || e.city === ui.mapCity) && (ui.mapLayer === "all" || e.kind === ui.mapLayer));
+  if (ui.me) out.sort((a, b) => kmBetween(ui.me.pt, a.pt) - kmBetween(ui.me.pt, b.pt));
+  return out;
+}
+function mapDetail(e) {
+  const c = e.club, dist = ui.me ? ` · <span class="dist">${distTo(e.pt)} away</span>` : "";
+  const dest = encodeURIComponent(c?.info ? c.name + " " + c.info.address : e.pt.join(","));
+  return `<div class="stack" style="gap:4px;min-width:0"><p class="eyebrow ${e.kind === "friend" ? "cyan" : ""}">${e.kind === "friend" ? "Your crew · demo location" : c.info ? "Club location" : "Fictional demo club"}</p><h2>${esc(e.name)}</h2>
+    <p class="sub">${e.kind === "friend" ? "Example meeting spot in Osnabrück. No real location is shared." : c.info ? esc(c.info.address) + " · now " + c.level.toLowerCase() : "Example pin in " + esc(e.city) + ". This club doesn’t exist. Now " + c.level.toLowerCase() + "."}${dist}</p></div>
+    <div class="actions">${e.kind === "club" ? `<button class="btn" data-act="go" data-arg="club-${c.id}">Explore club</button>${c.info ? `<a class="btn ghost" target="_blank" rel="noopener noreferrer" href="https://www.google.com/maps/dir/?api=1&destination=${dest}">${ic("i-route")}Directions</a>` : ""}` : `<button class="btn cyan" data-act="connect" data-arg="${esc(e.name)}">${ic("i-chats")}Message ${esc(e.name)}</button>`}</div>`;
+}
+function mapSidebar() {
+  const list = mapEntries();
+  return `<section class="panel" id="map-side" aria-label="Places"><p class="eyebrow">${ui.me ? "Closest first" : "On your radar"}</p><div class="row"><h2>${esc(ui.mapCity)}</h2><span class="pill num">${plural(list.length, "pin")}</span></div>
+    <div class="place-list">${list.map(e => `<button class="place" data-act="map-focus" data-arg="${e.key}" aria-pressed="${ui.mapSel === e.key}"><span class="dot ${e.kind}">${e.kind === "friend" ? esc(e.name[0].toUpperCase()) : ic("i-club")}</span><span style="min-width:0"><strong>${esc(e.name)}</strong><small>${ui.me ? `<span class="dist">${distTo(e.pt)}</span> · ` : ""}${esc(e.city)} · ${e.kind === "friend" ? "Demo friend" : esc(e.club.genre) + " · " + e.club.level + (e.club.info ? "" : " · fictional")}</small></span></button>`).join("")
+      || `<div class="empty"><p class="sub">${ui.mapLayer === "friend" && !state.demoMapFriends ? "Turn on “Show crew on the map” below." : "Nothing here. Try another city or filter."}</p></div>`}</div>
+    ${toggle("demoMapFriends", "Show crew on the map", "Example pins in Osnabrück. No GPS tracking.")}</section>`;
+}
+
+/* ---------- real street map (MapLibre + OpenFreeMap, no API key) ---------- */
+const ML_JS = "https://cdnjs.cloudflare.com/ajax/libs/maplibre-gl/4.7.1/maplibre-gl.min.js";
+const ML_CSS = "https://cdnjs.cloudflare.com/ajax/libs/maplibre-gl/4.7.1/maplibre-gl.min.css";
+let mlPromise = null;
+function loadMapLib() {
+  if (window.maplibregl) return Promise.resolve();
+  if (!mlPromise) mlPromise = new Promise((res, rej) => {
+    const css = document.createElement("link"); css.rel = "stylesheet"; css.href = ML_CSS; document.head.append(css);
+    const js = document.createElement("script"); js.src = ML_JS; js.onload = res; js.onerror = () => { mlPromise = null; rej(new Error("map library")); }; document.head.append(js);
+  });
+  return mlPromise;
+}
+const Real = (() => {
+  let map = null, markers = {}, meMarker = null, timer = 0, ready = false;
+  const GERMANY_BOUNDS = [[5.9, 47.3], [15.0, 55.0]];
+  const ll = ([lat, lng]) => [lng, lat];
+  const NEON = {
+    background: { "background-color": "#07050a" }, water: { "fill-color": "#0a1b26" }, waterway: { "line-color": "#14405a" },
+    landuse_residential: { "fill-color": "#0f0b13" }, landcover_wood: { "fill-color": "#0b1410" }, landuse_park: { "fill-color": "#0c1611" },
+    building: { "fill-color": "#17111b", "fill-outline-color": "#2a1e30" },
+    highway_path: { "line-color": "#211827" }, highway_minor: { "line-color": "#2b1f33" },
+    highway_major_casing: { "line-color": "#5a1d48" }, highway_major_inner: { "line-color": "#33172f" }, highway_major_subtle: { "line-color": "#45193b" },
+    highway_motorway_casing: { "line-color": "#ff14938c" }, highway_motorway_inner: { "line-color": "#6a1450" }, highway_motorway_subtle: { "line-color": "#4a1238" },
+    railway: { "line-color": "#2a2a48" }, railway_transit: { "line-color": "#2a2a48" }, railway_minor: { "line-color": "#2a2a48" },
+    boundary_state: { "line-color": "#ff149340" }, "boundary_country_z0-4": { "line-color": "#ff149380" }, "boundary_country_z5-": { "line-color": "#ff149380" },
+    highway_name_other: { "text-color": "#9a8da0", "text-halo-color": "#07050a" }, highway_name_motorway: { "text-color": "#c08ab0", "text-halo-color": "#07050a" },
+    water_name: { "text-color": "#4f9cc0", "text-halo-color": "#07050a" }
+  };
+  function neonize() {
+    for (const [id, paint] of Object.entries(NEON)) if (map.getLayer(id)) for (const [k, v] of Object.entries(paint)) { try { map.setPaintProperty(id, k, v); } catch {} }
+    map.getStyle().layers.filter(l => l.id.startsWith("place_")).forEach(l => { try { map.setPaintProperty(l.id, "text-color", "#ddd2e4"); map.setPaintProperty(l.id, "text-halo-color", "#07050a"); } catch {} });
+    // German place and street names where OpenStreetMap has them
+    map.getStyle().layers.filter(l => l.type === "symbol" && l.layout && l.layout["text-field"]).forEach(l => { try { map.setLayoutProperty(l.id, "text-field", ["coalesce", ["get", "name:de"], ["get", "name"], ["get", "name_int"]]); } catch {} });
+  }
+  function ring([lat, lng], meters, n = 64) {
+    const pts = [], dLat = meters / 111320, dLng = meters / (111320 * Math.cos(lat * Math.PI / 180));
+    for (let i = 0; i <= n; i++) { const a = (i / n) * Math.PI * 2; pts.push([lng + Math.cos(a) * dLng, lat + Math.sin(a) * dLat]); }
+    return { type: "Feature", geometry: { type: "Polygon", coordinates: [pts] }, properties: {} };
+  }
+  function pinEl(e) {
+    const el = document.createElement("div");
+    el.className = "lf-pin" + (e.kind === "friend" ? " lf-friend" : "");
+    el.innerHTML = `<div class="lpin ${e.kind} ${ui.mapSel === e.key ? "sel" : ""}">${e.kind === "friend" ? esc(e.name[0].toUpperCase()) : ic("i-club")}</div><span class="lpin-label">${esc(e.name)}</span>`;
+    el.setAttribute("role", "button"); el.tabIndex = 0; el.setAttribute("aria-label", e.name + (e.kind === "friend" ? ", demo friend" : ""));
+    el.addEventListener("click", ev => { ev.stopPropagation(); select(e.key); });
+    el.addEventListener("keydown", ev => { if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); select(e.key); } });
+    return el;
+  }
+  function init() {
+    const host = $("#map-canvas"); if (!host || !window.maplibregl) return;
+    ready = false;
+    const sc = $(".map-scale"); if (sc) sc.hidden = true;
+    try {
+      map = new maplibregl.Map({
+        container: host, style: "https://tiles.openfreemap.org/styles/dark", bounds: GERMANY_BOUNDS, fitBoundsOptions: { padding: 20 },
+        attributionControl: false, cooperativeGestures: true, dragRotate: false, pitchWithRotate: false, maxZoom: 18.5, minZoom: 4
+      });
+    } catch { return Map2.fallback(); }
+    map.touchZoomRotate.disableRotation();
+    map.addControl(new maplibregl.AttributionControl({ compact: true, customAttribution: '<a href="https://openfreemap.org" target="_blank" rel="noopener">OpenFreeMap</a> © <a href="https://www.openmaptiles.org/" target="_blank" rel="noopener">OpenMapTiles</a> © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>' }), "bottom-right");
+    map.addControl(new maplibregl.ScaleControl({ unit: "metric", maxWidth: 90 }), "bottom-left");
+    const self = map;
+    timer = setTimeout(() => { if (!ready && map === self) Map2.fallback(); }, 12000);
+    map.on("error", ev => { if (map !== self || ready || ev?.error?.name === "AbortError") return; clearTimeout(timer); Map2.fallback(); });
+    map.on("load", () => {
+      if (map !== self) return;
+      ready = true; clearTimeout(timer);
+      host.querySelector(".map-loading")?.remove();
+      neonize();
+      map.addSource("rings", { type: "geojson", data: { type: "FeatureCollection", features: [] } });
+      map.addLayer({ id: "rings-fill", type: "fill", source: "rings", paint: { "fill-color": "#ff1493", "fill-opacity": 0.16 } });
+      map.addLayer({ id: "rings-line", type: "line", source: "rings", paint: { "line-color": "#ff1493", "line-opacity": 0.75, "line-width": 1.3, "line-dasharray": [2, 3] } });
+      map.addSource("me", { type: "geojson", data: { type: "FeatureCollection", features: [] } });
+      map.addLayer({ id: "me-fill", type: "fill", source: "me", paint: { "fill-color": "#35e6ff", "fill-opacity": 0.1 } });
+      map.addLayer({ id: "me-line", type: "line", source: "me", paint: { "line-color": "#35e6ff", "line-opacity": 0.6, "line-width": 1 } });
+      draw(); drawMe(); fit(false);
+      if (ui.mapSel) select(ui.mapSel);
+    });
+    const zoomed = () => host.classList.toggle("zoomed-out", map.getZoom() < 10.5 && ui.mapLayer !== "friend");
+    map.on("zoom", zoomed); zoomed();
+  }
+  function draw() {
+    if (!map || !ready) return;
+    Object.values(markers).forEach(v => v.m.remove()); markers = {};
+    const list = mapEntries();
+    map.getSource("rings").setData({ type: "FeatureCollection", features: list.filter(e => e.kind === "club").map(e => ring(e.pt, 55 + LEVEL_RANK[e.club.level] * 40)) });
+    list.forEach(e => { const m = new maplibregl.Marker({ element: pinEl(e), anchor: "center" }).setLngLat(ll(e.pt)).addTo(map); markers[e.key] = { m, e }; });
+    meMarker?.getElement().parentNode && meMarker.addTo(map);
+  }
+  function fit(animate = true) {
+    if (!map) return;
+    const opts = { padding: 60, maxZoom: 15, duration: animate && !reduceMotion() ? 900 : 0 };
+    if (ui.me && ui.meFocus) {
+      ui.meFocus = false; const near = mapEntries().find(e => e.kind === "club");
+      const pts = near ? [ui.me.pt, near.pt] : [ui.me.pt];
+      return map.fitBounds(bounds(pts), { ...opts, padding: 80 });
+    }
+    if (ui.mapCity === "All cities" && ui.mapLayer !== "friend") return map.fitBounds(GERMANY_BOUNDS, { ...opts, padding: 20 });
+    const pts = mapEntries().map(e => e.pt);
+    if (pts.length) map.fitBounds(bounds(pts), opts);
+    else map.jumpTo({ center: ll(MAP_CITIES[ui.mapCity] || [51.2, 10.4]), zoom: 13 });
+  }
+  function bounds(pts) {
+    const lats = pts.map(p => p[0]), lngs = pts.map(p => p[1]), pad = 0.002;
+    return [[Math.min(...lngs) - pad, Math.min(...lats) - pad], [Math.max(...lngs) + pad, Math.max(...lats) + pad]];
+  }
+  function select(key) {
+    const hit = markers[key]; if (!map || !hit) return;
+    ui.mapSel = key;
+    Object.entries(markers).forEach(([k, v]) => v.m.getElement().querySelector(".lpin")?.classList.toggle("sel", k === key));
+    $$(".place").forEach(p => p.setAttribute("aria-pressed", p.dataset.arg === key));
+    map.flyTo({ center: ll(hit.e.pt), zoom: Math.max(map.getZoom(), 15.5), duration: reduceMotion() ? 0 : 1100, essential: true });
+    $("#map-detail").innerHTML = mapDetail(hit.e);
+  }
+  function drawMe() {
+    if (!map || !ready || !ui.me) return;
+    map.getSource("me").setData({ type: "FeatureCollection", features: [ring(ui.me.pt, ui.me.acc)] });
+    meMarker?.remove();
+    const el = document.createElement("div"); el.className = "me-dot"; el.title = "You are here";
+    meMarker = new maplibregl.Marker({ element: el, anchor: "center" }).setLngLat(ll(ui.me.pt)).addTo(map);
+  }
+  function refresh(animate = true) { if (!map) return; draw(); fit(animate); host()?.classList.toggle("zoomed-out", map.getZoom() < 10.5 && ui.mapLayer !== "friend"); }
+  const host = () => $("#map-canvas");
+  function destroy() {
+    clearTimeout(timer);
+    const m = map, wasReady = ready;
+    map = null; markers = {}; meMarker = null; ready = false;
+    if (!m) return;
+    const kill = () => { try { m.remove(); } catch {} };
+    // removing a map while its style is still loading aborts requests noisily, so wait for it
+    if (wasReady) kill(); else { m.once("load", kill); m.once("error", kill); setTimeout(kill, 20000); }
+  }
+  return { init, destroy, refresh, select, zoomIn: () => map?.zoomIn(), zoomOut: () => map?.zoomOut(), recenter: () => fit() };
+})();
+
+/* ---------- map facade ---------- */
+const Map2 = (() => {
+  let active = null, token = 0;
+  const realOk = () => REAL_MAP && !ui.mapFallback && navigator.onLine !== false && !!window.WebGLRenderingContext;
+  function note() {
+    const n = $("#map-note"); if (!n) return;
+    n.textContent = active === Real
+      ? "Street map by OpenFreeMap, data © OpenStreetMap contributors. Brücks, Ritter Butzke and Kowalski are at their real addresses; BLAUWERK, NACHTGARTEN and crew pins are examples. Your location is only used on this phone."
+      : "Offline map drawn in the app: borders, rivers and street texture are schematic. Use Directions for the exact address. Crew pins are examples.";
+  }
+  function useSchem() { active = Schem; Schem.init(); note(); }
+  return {
+    init() {
+      const my = ++token;
+      if (!realOk()) return useSchem();
+      active = Real; note();
+      const host = $("#map-canvas"); if (host) host.innerHTML = '<div class="map-loading"><span><i></i>Loading street map…</span></div>';
+      loadMapLib().then(() => { if (my === token && $("#map-canvas")) Real.init(); }).catch(() => { if (my === token) this.fallback(true); });
+    },
+    destroy() { token++; Schem.destroy(); Real.destroy(); active = null; },
+    refresh(animate = true) {
+      if (!active) return;
+      ui.mapSel = null;
+      $("#map-side").outerHTML = mapSidebar();
+      $("#map-detail").innerHTML = '<p class="sub">Tap a pin or pick a place from the list.</p>';
+      active.refresh(animate);
+    },
+    select(k) { active?.select(k); },
+    sidebar: () => mapSidebar(),
+    zoomIn() { active?.zoomIn(); }, zoomOut() { active?.zoomOut(); }, recenter() { active?.recenter(); },
+    fallback(quiet) { if (active !== Real) return; Real.destroy(); ui.mapFallback = true; const h = $("#map-canvas"); if (!h) return; useSchem(); if (!quiet) toast("Street map can’t load right now. Showing the offline map.", "i-map"); }
+  };
+})();
+if (REAL_MAP) (window.requestIdleCallback || (f => setTimeout(f, 2500)))(() => loadMapLib().catch(() => {}), { timeout: 5000 });
+window.addEventListener("online", () => { ui.mapFallback = false; });
 function mapPage() {
   return `${head("Night radar", "Where the bass lives.", "Every floor and every friend on one map.")}
   <div class="map-tools">
     <label class="field">City<select id="map-city">${["All cities", ...Object.keys(MAP_CITIES)].map(c => `<option ${c === ui.mapCity ? "selected" : ""}>${c}</option>`).join("")}</select></label>
     <div class="chips" role="group" aria-label="Show on map">${[["all", "Everything", "i-locate"], ["club", "Clubs", "i-club"], ["friend", "Crew", "i-users"]].map(([v, l, icon]) => `<button class="chip" data-act="map-layer" data-arg="${v}" aria-pressed="${ui.mapLayer === v}">${ic(icon)}${l}</button>`).join("")}</div>
     <button class="btn ghost" data-act="map-crew">${ic("i-users")}Find my crew</button>
+    ${REAL_MAP && navigator.geolocation ? `<button class="btn cyan" data-act="locate">${ic("i-locate")}${ui.me ? "Update my location" : "Locate me"}</button>` : ""}
   </div>
   <div class="map-layout">
     <div class="stack" style="gap:14px">
-      <div class="map-frame"><svg id="night-map" role="application" aria-label="Night map. Drag to move, scroll or pinch to zoom." xmlns="http://www.w3.org/2000/svg"></svg>
+      <div class="map-frame"><div id="map-canvas" class="map-canvas"></div>
         <div class="map-legend"><span><i style="background:var(--pink)"></i>Clubs</span><span><i style="background:var(--cyan)"></i>Crew · demo</span><span><i style="background:transparent;border:1px dashed var(--pink)"></i>Ring = how full</span></div>
         <div class="map-scale num"></div>
         <div class="map-zoom"><button data-act="map-zoom" data-arg="in" aria-label="Zoom in">${ic("i-plus")}</button><button data-act="map-zoom" data-arg="out" aria-label="Zoom out">${ic("i-minus")}</button><button data-act="map-zoom" data-arg="fit" aria-label="Recenter">${ic("i-locate")}</button></div>
@@ -1429,7 +1641,7 @@ function mapPage() {
     </div>
     ${Map2.sidebar()}
   </div>
-  <p class="note">Map drawn in the app: borders, rivers and street texture are schematic. Club pins use approximate coordinates; use Directions for the exact address. Crew pins are examples.</p>`;
+  <p class="note" id="map-note"></p>`;
 }
 
 /* =========================================================
@@ -1633,6 +1845,20 @@ const A = {
   "map-crew": () => A["map-layer"]("friend"),
   "map-focus": a => Map2.select(a),
   "map-zoom": a => a === "in" ? Map2.zoomIn() : a === "out" ? Map2.zoomOut() : Map2.recenter(),
+  locate: () => {
+    if (!navigator.geolocation) return toast("This browser can’t share your location.", "i-locate");
+    const b = $('[data-act="locate"]'); if (b) { b.disabled = true; b.lastChild.textContent = "Finding you…"; }
+    navigator.geolocation.getCurrentPosition(pos => {
+      ui.me = { pt: [pos.coords.latitude, pos.coords.longitude], acc: Math.min(pos.coords.accuracy || 50, 3000) };
+      ui.mapCity = "All cities"; ui.mapLayer = "club"; ui.mapSel = null; ui.meFocus = true;
+      render(); buzz(20);
+      const near = CLUBS.map(c => [c, kmBetween(ui.me.pt, c.coord)]).sort((x, y) => x[1] - y[1])[0];
+      toast(`Nearest club: ${near[0].name} · ${distLabel(near[1])}`, "i-locate");
+    }, err => {
+      if (b) { b.disabled = false; b.lastChild.textContent = "Locate me"; }
+      toast(err.code === 1 ? "Location is off. On iPhone: Settings › Privacy › Location Services › Safari Websites." : "Couldn’t find you. Try again in a moment.", "i-locate");
+    }, { enableHighAccuracy: true, timeout: 12000, maximumAge: 60000 });
+  },
   safe: () => safeDialog(),
   "home-safe": () => {
     let g = state.chats.find(x => x.group); if (!g) { g = { id: "crew", name: "The Night Crew", group: true, members: [...state.friends], messages: [] }; state.chats.unshift(g); }

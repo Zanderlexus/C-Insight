@@ -24,7 +24,7 @@ Das C-Insight-Logo erscheint als Icon, die App startet ohne Browserleiste und
 ## Updates
 
 Neue `index.html` hochladen (alte Datei ersetzen). Nach größeren Änderungen in `sw.js`
-die Zeile `const CACHE = "c-insight-v3";` hochzählen (v4, v5 …), damit alle Geräte
+die Zeile `const CACHE = "c-insight-v4";` hochzählen (v5, v6 …), damit alle Geräte
 sicher die neue Version laden.
 
 ## Hinweise
