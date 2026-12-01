@@ -429,6 +429,13 @@ textarea{resize:vertical}
 
 /* profile + safe night */
 .profile-card{display:grid;gap:14px}
+.account-card{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:18px;align-items:center;border-color:#35e6ff44;background:radial-gradient(100% 160% at 0% 0%,#06303a,transparent 60%),var(--panel)}
+.account-card.on{border-color:#5fe0a044;background:radial-gradient(100% 160% at 0% 0%,#0b2a1d,transparent 60%),var(--panel)}
+.acc-ic{width:52px;height:52px;border-radius:16px;display:grid;place-items:center;background:var(--cyan-soft);border:1px solid #35e6ff55;color:var(--cyan)}
+.account-card.on .acc-ic{background:#5fe0a018;border-color:#5fe0a055;color:var(--ok)}
+.acc-ic .ic{width:26px;height:26px}
+.avatar-btn{position:relative}
+.avatar-btn.synced::after{content:"";position:absolute;right:-1px;bottom:-1px;width:12px;height:12px;border-radius:50%;background:var(--ok);border:2px solid var(--bg)}
 .handle{font:500 15px var(--f-mono);color:var(--cyan);overflow-wrap:anywhere}
 .crew{display:flex;flex-wrap:wrap;gap:8px}
 .crew span{display:inline-flex;align-items:center;gap:6px;padding:6px 6px 6px 12px;border-radius:99px;border:1px solid #35e6ff44;background:var(--cyan-soft);font-size:14px}
@@ -501,7 +508,8 @@ dialog .stack{gap:14px}
   .panel{padding:18px}
   .tab-panel{grid-template-columns:minmax(0,1fr)}
   .tab-total{text-align:left}
-  .safe-card{grid-template-columns:auto minmax(0,1fr)}
+  .safe-card,.account-card{grid-template-columns:auto minmax(0,1fr)}
+  .account-card>.btn,.account-card>.row{grid-column:1/-1}
   .safe-card .btn{grid-column:1/-1}
   #toast{bottom:calc(92px + env(safe-area-inset-bottom,0px))}
 }
@@ -845,7 +853,247 @@ function load() {
   s.schema = 3;
   return s;
 }
-function save() { try { localStorage.setItem(STORE_KEY, JSON.stringify(state)); } catch {} }
+function save(opts) {
+  if (!opts?.quiet) state._edited = Date.now();
+  try { localStorage.setItem(STORE_KEY, JSON.stringify(state)); } catch {}
+  if (!opts?.localOnly) Cloud.queue();
+}
+
+/* =========================================================
+   Cloud · Supabase (accounts, sync, catalogue, reviews)
+   The key below is the project's public anon key. It is meant to be in the
+   browser; every table is protected by row-level security in the database.
+   ========================================================= */
+const CLOUD_ON = true; // the claude.ai build sets this to false: that host blocks connections to the database
+const SB_URL = "https://smtihdcdpuwvbaqrrzhk.supabase.co";
+const SB_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InNtdGloZGNkcHV3dmJhcXJyemhrIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYxNTExMjIsImV4cCI6MjExMTcyNzEyMn0.j1aFrkuCth-Wz6-mJCOxCwnAMtvxEcvDsuYH-K6ZIPw";
+const SB_JS = "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js";
+const AUTH_KEY = "ci-auth";
+const CATALOG_KEY = "ci-catalog";
+
+const Cloud = (() => {
+  let sb = null, libP = null, user = null, pushT = 0, busy = false;
+  let status = "off", lastSync = 0, email = "";
+  const has = (k) => { try { return !!localStorage.getItem(k); } catch { return false; } };
+  function lib() {
+    if (window.supabase?.createClient) return Promise.resolve();
+    if (!libP) libP = new Promise((res, rej) => {
+      const js = document.createElement("script"); js.src = SB_JS; js.onload = res;
+      js.onerror = () => { libP = null; rej(new Error("auth library")); };
+      document.head.append(js);
+    });
+    return libP;
+  }
+  async function client() {
+    if (sb) return sb;
+    await lib();
+    sb = window.supabase.createClient(SB_URL, SB_KEY, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true, storageKey: AUTH_KEY } });
+    sb.auth.onAuthStateChange((event, session) => {
+      const before = user?.id;
+      user = session?.user || null; email = user?.email || "";
+      if (user && user.id !== before) setTimeout(pull, 0);
+      if (!user && before) { status = "off"; refreshUi(); }
+    });
+    return sb;
+  }
+  function refreshUi() {
+    const a = $(".avatar-btn"); if (a) a.classList.toggle("synced", !!user && status === "ok");
+    if (route().page === "profile" && !modal.open) render();
+  }
+
+  /* ---- merge two copies of the app state without losing anything ---- */
+  const byId = (a = [], b = [], key = "id", pick = (x, y) => y) => {
+    const m = new Map(); a.forEach(x => m.set(x[key], x));
+    b.forEach(y => { const x = m.get(y[key]); m.set(y[key], x ? pick(x, y) : y); });
+    return [...m.values()];
+  };
+  const union = (a = [], b = []) => [...new Set([...a, ...b])];
+  function merge(local, remote) {
+    if (!remote) return local;
+    const newer = (remote._edited || 0) > (local._edited || 0) ? remote : local;
+    const out = { ...local, ...remote };
+    for (const k of ["name", "handle", "private", "location", "demoMapFriends", "mapStyle", "unlimitedDemoCredits"]) if (k in newer) out[k] = newer[k];
+    out.tickets = byId(local.tickets, remote.tickets, "id", (x, y) => ({ ...y, checked: x.checked || y.checked }));
+    out.reviewLog = byId(local.reviewLog, remote.reviewLog, "key", (x, y) => ((x.at || 0) > (y.at || 0) ? x : y));
+    out.creditLedger = byId(local.creditLedger, remote.creditLedger);
+    const rewards = byId(local.rewards, remote.rewards, "id", (x, y) => (x.type !== "spin" && y.type === "spin" ? x : { ...y, used: x.used || y.used }));
+    // one reward per milestone: keep the one that was already spun (and used), drop duplicates from other devices
+    const score = r => (r.type !== "spin" ? 2 : 0) + (r.used ? 1 : 0);
+    const best = new Map(), rest = [];
+    for (const r of rewards) {
+      if (r.source === "credit-pack" || r.milestone == null) { rest.push(r); continue; }
+      const prev = best.get(r.milestone);
+      if (!prev || score(r) > score(prev)) best.set(r.milestone, r);
+    }
+    out.rewards = [...rest, ...best.values()].sort((a, b) => (a.issued || 0) - (b.issued || 0));
+    for (const k of ["favorites", "visited", "reviewActivityDays", "friends"]) out[k] = union(local[k], remote[k]);
+    out.drinkReviews = { ...local.drinkReviews };
+    for (const [k, v] of Object.entries(remote.drinkReviews || {})) if (!out.drinkReviews[k] || (v.at || 0) > (out.drinkReviews[k].at || 0)) out.drinkReviews[k] = v;
+    out.mood = { ...remote.mood, ...local.mood };
+    out.chats = byId(local.chats, remote.chats, "id", (x, y) => {
+      const msgs = new Map(); [...x.messages, ...y.messages].forEach(m => msgs.set((m.id || "") + "|" + (m.at || 0) + "|" + (m.text || m.kind) + "|" + !!m.own, m));
+      return { ...y, members: union(x.members, y.members), messages: [...msgs.values()].sort((p, q) => (p.at || 0) - (q.at || 0)) };
+    });
+    const ta = local.tab || { night: "", items: [] }, tb = remote.tab || { night: "", items: [] };
+    out.tab = ta.night === tb.night ? { night: ta.night, items: byId(ta.items, tb.items, "at") } : (ta.night > tb.night ? ta : tb);
+    out.suggestions = byId(local.suggestions, remote.suggestions, "at");
+    out._edited = Math.max(local._edited || 0, remote._edited || 0);
+    return out;
+  }
+
+  /* ---- sync ---- */
+  async function pull() {
+    if (!user || busy) return;
+    busy = true; status = "syncing"; refreshUi();
+    try {
+      const c = await client();
+      const [{ data: row, error: e1 }, { data: prof, error: e2 }] = await Promise.all([
+        c.from("user_state").select("data, updated_at").eq("user_id", user.id).maybeSingle(),
+        c.from("profiles").select("handle, display_name").eq("id", user.id).maybeSingle()
+      ]);
+      if (e1 || e2) throw e1 || e2;
+      state = merge(state, row?.data);
+      if (prof?.handle) state.handle = prof.handle;
+      if (prof?.display_name && !(row?.data)) {
+        // first sign-in on any device: keep the name chosen in the app
+        await c.from("profiles").update({ display_name: state.name.slice(0, 40) }).eq("id", user.id);
+      } else if (prof?.display_name) state.name = prof.display_name;
+      if (!prof?.handle) await claimHandle(c);
+      unlockMilestones(null); creditReviews();
+      save({ quiet: true, localOnly: true });
+      await push(true);
+      await uploadReviews(c);
+      status = "ok"; lastSync = Date.now();
+    } catch (err) { status = "error"; console.warn("sync failed", err); }
+    busy = false;
+    if (!modal.open) render(); else refreshUi();
+  }
+  async function claimHandle(c) {
+    const base = String(state.handle || "").toLowerCase().replace(/[^a-z0-9._-]/g, "").slice(0, 26) || "nightowl";
+    for (const h of [base, base + (Math.random() * 900 + 100 | 0)]) {
+      if (h.length < 3) continue;
+      const { error } = await c.from("profiles").update({ handle: h }).eq("id", user.id);
+      if (!error) { state.handle = h; return; }
+    }
+  }
+  async function push(now) {
+    clearTimeout(pushT);
+    if (!user) return;
+    if (!now) { pushT = setTimeout(() => push(true), 1500); return; }
+    try {
+      const c = await client();
+      const { error } = await c.from("user_state").upsert({ user_id: user.id, data: state }, { onConflict: "user_id" });
+      if (error) throw error;
+      status = "ok"; lastSync = Date.now();
+    } catch (err) { status = "error"; console.warn("save to cloud failed", err); }
+    const a = $(".avatar-btn"); if (a) a.classList.toggle("synced", status === "ok");
+  }
+  const isDay = d => /^\d{4}-\d{2}-\d{2}$/.test(d);
+  async function uploadReviews(c) {
+    const rows = state.reviewLog.filter(r => isDay(r.night) && clubById(r.club)).map(r => ({ user_id: user.id, club_id: r.club, night: r.night, rating: r.rating, body: (r.text || "").slice(0, 1000) }));
+    if (rows.length) await c.from("reviews").upsert(rows, { onConflict: "user_id,club_id,night" });
+  }
+  async function review(r) {
+    if (!user || !isDay(r.night)) return;
+    try { const c = await client(); await c.from("reviews").upsert({ user_id: user.id, club_id: r.club, night: r.night, rating: r.rating, body: (r.text || "").slice(0, 1000) }, { onConflict: "user_id,club_id,night" }); loadStats(); } catch {}
+  }
+  async function profile(kind, value) {
+    if (!user) return true;
+    const c = await client();
+    const patch = kind === "handle" ? { handle: value.toLowerCase() } : { display_name: value.slice(0, 40) };
+    const { error } = await c.from("profiles").update(patch).eq("id", user.id);
+    if (error) { toast(error.code === "23505" ? "That username is taken. Try another one." : "Couldn’t save to your account. Try again.", "i-edit"); return false; }
+    return true;
+  }
+
+  /* ---- sign in with a 6-digit email code ---- */
+  async function sendCode(addr) {
+    const c = await client();
+    const { error } = await c.auth.signInWithOtp({ email: addr, options: { shouldCreateUser: true, emailRedirectTo: location.origin + location.pathname } });
+    if (error) throw error;
+  }
+  async function verify(addr, code) {
+    const c = await client();
+    const { data, error } = await c.auth.verifyOtp({ email: addr, token: code, type: "email" });
+    if (error) throw error;
+    user = data.user; email = user?.email || addr;
+    await pull();
+  }
+  async function signOut() {
+    try { const c = await client(); await push(true); await c.auth.signOut(); } catch {}
+    user = null; status = "off"; render();
+  }
+  async function deleteAccount() {
+    const c = await client();
+    const { error } = await c.rpc("delete_my_account");
+    if (error) throw error;
+    try { await c.auth.signOut({ scope: "local" }); } catch {}
+    user = null; status = "off";
+  }
+
+  /* ---- clubs and events from the database ---- */
+  function applyCatalog(cat) {
+    if (!cat?.clubs?.length) return false;
+    const fmt = d => d.toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long" }) + " · " + d.toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" });
+    for (const r of cat.clubs) {
+      let c = clubById(r.id);
+      if (!c) { c = { id: r.id, mood: 80, rating: null, reviews: 0, level: "Filling up", bars: [1, 1, 2, 2, 2, 3, 2, 2], drinkDelta: 0, event: "", time: "22:00", price: 0 }; CLUBS.push(c); }
+      Object.assign(c, { name: r.name, city: r.city, genre: r.genre, art: r.art, tone: r.tone, coord: [r.lat, r.lng], entryAge: r.entry_age });
+      if (r.info) c.info = r.info; else delete c.info;
+      const ev = cat.events.find(e => e.club_id === r.id && new Date(e.starts_at) > Date.now() - 6 * 3600e3);
+      if (ev) { const d = new Date(ev.starts_at); Object.assign(c, { event: ev.title, start: d, date: fmt(d), time: d.toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" }), price: ev.price_cents / 100, entryAge: ev.min_age || c.entryAge }); }
+    }
+    return true;
+  }
+  function applyCachedCatalog() { try { applyCatalog(JSON.parse(localStorage.getItem(CATALOG_KEY) || "null")); } catch {} }
+  async function rest(path) {
+    const r = await fetch(SB_URL + "/rest/v1/" + path, { headers: { apikey: SB_KEY, Authorization: "Bearer " + SB_KEY } });
+    if (!r.ok) throw new Error("catalogue " + r.status);
+    return r.json();
+  }
+  async function loadCatalog() {
+    try {
+      const since = new Date(Date.now() - 6 * 3600e3).toISOString();
+      const [clubs, events] = await Promise.all([rest("clubs?select=*&order=id"), rest(`events?select=club_id,title,starts_at,price_cents,min_age&starts_at=gte.${encodeURIComponent(since)}&order=starts_at&limit=200`)]);
+      const cat = { clubs, events, at: Date.now() };
+      try { localStorage.setItem(CATALOG_KEY, JSON.stringify(cat)); } catch {}
+      const before = JSON.stringify(CLUBS.map(c => [c.name, c.event, +c.start, c.price]));
+      applyCatalog(cat);
+      if (before !== JSON.stringify(CLUBS.map(c => [c.name, c.event, +c.start, c.price])) && !modal.open && !["map", "chats"].includes(route().page)) render();
+    } catch {}
+  }
+  async function loadStats() {
+    try {
+      const r = await fetch(SB_URL + "/rest/v1/rpc/club_review_stats", { method: "POST", headers: { apikey: SB_KEY, Authorization: "Bearer " + SB_KEY, "Content-Type": "application/json" }, body: "{}" });
+      if (!r.ok) return;
+      (await r.json()).forEach(x => { const c = clubById(x.club_id); if (c) c.real = { count: Number(x.review_count), avg: Number(x.avg_rating) }; });
+    } catch {}
+  }
+
+  async function boot() {
+    if (!CLOUD_ON) return;
+    loadCatalog(); loadStats();
+    // load the auth library only for people who have an account on this device or arrive from a sign-in link
+    if (has(AUTH_KEY) || /access_token|error_description/.test(location.hash) || /[?&]code=/.test(location.search)) {
+      try {
+        const c = await client();
+        const { data } = await c.auth.getSession();
+        user = data.session?.user || null; email = user?.email || "";
+        if (/access_token|error_description/.test(location.hash)) history.replaceState(null, "", location.pathname + "#profile");
+        if (user) await pull();
+      } catch {}
+    }
+  }
+  window.addEventListener("online", () => { if (user) pull(); });
+  document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible" && user && Date.now() - lastSync > 60e3) pull(); else if (document.visibilityState === "hidden" && user) push(true); });
+
+  return {
+    boot, pull, review, profile, sendCode, verify, signOut, deleteAccount, applyCachedCatalog, _client: client,
+    queue: () => { if (user) push(false); },
+    signedIn: () => !!user, email: () => email, status: () => status, lastSync: () => lastSync
+  };
+})();
+Cloud.applyCachedCatalog();
 
 /* ---------- view state (not persisted) ---------- */
 const ui = {
@@ -918,7 +1166,7 @@ function tabStats() {
 }
 
 /* boot-time bookkeeping */
-unlockMilestones(null); creditReviews(); save();
+unlockMilestones(null); creditReviews(); save({ quiet: true });
 
 /* ---------- ui helpers ---------- */
 const modal = $("#modal");
@@ -988,6 +1236,7 @@ function meter(c, large = false) {
   <div class="bars" role="img" aria-label="Demo fullness trend, now ${c.level.toLowerCase()}. No guest counts.">${c.bars.map((v, i) => `<i class="${i === c.bars.length - 1 ? "now" : ""}" style="height:${v * 25}%"></i>`).join("")}</div>
   <div class="bars-axis"><span>Earlier tonight</span><span>Now</span></div></div>`;
 }
+function ratingText(c) { return c.real?.count ? `${c.real.avg.toFixed(1)} · ${c.real.count} real` : c.rating == null ? "New" : c.rating.toFixed(1) + " · demo"; }
 function clubCard(c) {
   const fav = state.favorites.includes(c.id), has = state.tickets.some(t => t.club === c.id);
   return `<article class="club-card">
@@ -996,7 +1245,7 @@ function clubCard(c) {
       <div class="cover-bottom"><span class="club-name">${esc(c.name)}</span>${eqBars(5, "mini-eq")}</div>
       <button class="fav" data-act="fav" data-arg="${c.id}" aria-pressed="${fav}" aria-label="${fav ? "Remove " + esc(c.name) + " from favourites" : "Save " + esc(c.name) + " as favourite"}">${ic("i-heart")}</button></div>
     <div class="card-body">
-      <div class="row"><span class="sub">${ic("i-map")} ${esc(c.city)}${ui.me ? ` · <span class="dist">${distTo(c.coord)}</span>` : ""}</span><span class="pill num">${ic("i-star")} ${c.rating.toFixed(1)} · demo</span></div>
+      <div class="row"><span class="sub">${ic("i-map")} ${esc(c.city)}${ui.me ? ` · <span class="dist">${distTo(c.coord)}</span>` : ""}</span><span class="pill num">${ic("i-star")} ${ratingText(c)}</span></div>
       <div class="event-line">${ic("i-calendar")}<span><b>${esc(c.event)}</b> · ${c.start.toLocaleDateString("en-GB", { weekday: "short" })} ${c.time}</span>${has ? `<span class="pill ok">${ic("i-tickets")}Ticket</span>` : ""}</div>
       ${c.info ? `<p class="desc">${esc(c.info.description)}</p><span class="source-tag">Info from the official club website</span>` : `<p class="desc">${esc(c.event)} · ${esc(c.genre)}. A fictional club used to show the app.</p><span class="source-tag">Fictional demo club</span>`}
       ${meter(c)}
@@ -1006,7 +1255,7 @@ function clubCard(c) {
 function clubList() {
   const q = norm(ui.search);
   let list = CLUBS.filter(c => (ui.filter === "All" || c.city === ui.filter || (ui.filter === "Favourites" && state.favorites.includes(c.id))) && norm(`${c.name} ${c.city} ${c.genre} ${c.event}`).includes(q));
-  if (ui.sort === "rating") list.sort((a, b) => b.rating - a.rating);
+  if (ui.sort === "rating") list.sort((a, b) => (b.real?.avg ?? b.rating ?? 0) - (a.real?.avg ?? a.rating ?? 0));
   if (ui.sort === "busy") list.sort((a, b) => LEVEL_RANK[b.level] - LEVEL_RANK[a.level]);
   if (ui.sort === "date") list.sort((a, b) => a.start - b.start);
   if (ui.sort === "picks") list.sort((a, b) => (state.favorites.includes(b.id) - state.favorites.includes(a.id)) || b.mood - a.mood);
@@ -1078,7 +1327,7 @@ function clubPage(c) {
   <section class="cover club-hero tone-${c.tone}"><svg class="genre-art" viewBox="0 0 64 64" aria-hidden="true"><use href="#${c.art}"/></svg>
     <div class="row" style="align-items:flex-start"><span class="pill" style="background:#0007">${esc(c.city)} · ${esc(c.genre)}</span>
     <button class="btn ghost" style="background:#0007" data-act="fav" data-arg="${c.id}" aria-pressed="${fav}">${fav ? `<svg class="ic" style="fill:var(--pink);color:var(--pink)"><use href="#i-heart"/></svg> Saved` : ic("i-heart") + " Save"}</button></div>
-    <div class="stack" style="gap:8px"><h1 class="club-name">${esc(c.name)}</h1><span class="num" style="color:#e9dfe6">★ ${c.rating.toFixed(1)} · ${c.reviews} demo reviews${myReviews.length ? ` · ${plural(myReviews.length, "review")} by you` : ""}</span></div></section>
+    <div class="stack" style="gap:8px"><h1 class="club-name">${esc(c.name)}</h1><span class="num" style="color:#e9dfe6">★ ${c.rating == null ? "New on C-Insight" : c.rating.toFixed(1) + " · " + c.reviews + " demo reviews"}${c.real?.count ? ` · ${c.real.avg.toFixed(1)} from ${plural(c.real.count, "C-Insight review")}` : ""}${myReviews.length ? ` · ${plural(myReviews.length, "review")} by you` : ""}</span></div></section>
   ${i ? `<section class="panel stack" aria-label="About ${esc(c.name)}">
       <div class="row"><div><p class="eyebrow">Get to know the club</p><h2>About ${esc(c.name)}</h2></div><span class="pill cyan">Official club information</span></div>
       <p style="max-width:70ch">${esc(i.description)}</p>
@@ -1248,9 +1497,17 @@ function credits() {
     ${state.creditLedger.length ? [...state.creditLedger].reverse().map(t => `<div class="ledger-row"><div><strong>${esc(t.label)}</strong><small>${t.kind === "earn" ? esc(clubById(t.club)?.name || "Club") + " · " + (t.night === "legacy" ? "earlier review" : esc(t.night)) : "Reward saved to wallet"}</small></div><span class="num ${t.delta >= 0 ? "plus" : "minus"}">${t.delta >= 0 ? "+" : ""}${t.delta}</span></div>`).join("")
       : '<p class="sub" style="margin-top:12px">Your first review earns 100 credits.</p>'}</section>`;
 }
+function accountPanel() {
+  if (!CLOUD_ON) return `<section class="panel account-card"><div class="acc-ic">${ic("i-install")}</div><div class="stack" style="gap:4px;min-width:0"><p class="eyebrow cyan">Your account</p><h3>Accounts live in the app.</h3><p class="sub">Sign in and sync between devices in the installed C-Insight app.</p></div><a class="btn cyan" href="https://zanderlexus.github.io/C-Insight/#profile" target="_blank" rel="noopener noreferrer">Open the app ${ic("i-ext")}</a></section>`;
+  if (!Cloud.signedIn()) return `<section class="panel account-card"><div class="acc-ic">${ic("i-shield")}</div><div class="stack" style="gap:4px;min-width:0"><p class="eyebrow cyan">Your account</p><h3>Keep your nights safe.</h3><p class="sub">Sign in with your email to back up tickets, reviews and rewards, and use C-Insight on all your devices. No password needed.</p></div><button class="btn cyan" data-act="signin">${ic("i-profile")}Sign in</button></section>`;
+  const st = Cloud.status(), t = Cloud.lastSync();
+  const label = st === "syncing" ? "Syncing…" : st === "error" ? "Not synced. Check your connection." : t ? "Synced at " + new Date(t).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" }) : "Synced";
+  return `<section class="panel account-card on"><div class="acc-ic">${ic(st === "error" ? "i-close" : "i-check")}</div><div class="stack" style="gap:4px;min-width:0"><p class="eyebrow" style="color:var(--ok)">Signed in</p><h3 style="overflow-wrap:anywhere">${esc(Cloud.email())}</h3><p class="sub">${label} · your nights are saved to your account.</p></div><div class="row start"><button class="btn ghost small" data-act="sync-now">${ic("i-spark")}Sync now</button><button class="btn ghost small" data-act="signout">Sign out</button><button class="link" data-act="delete-account">Delete account</button></div></section>`;
+}
 function profile() {
   const visited = state.visited.map(id => clubById(id)?.name).filter(Boolean);
   return `${head("That’s you", `${esc(state.name)},<br>the regular.`, "The familiar face everyone remembers from the dance floor.")}
+  ${accountPanel()}
   <div class="two">
     <section class="panel profile-card">
       <div class="row"><h2>${esc(state.name)}</h2><button class="link" data-act="edit" data-arg="name">Edit name</button></div>
@@ -1259,7 +1516,7 @@ function profile() {
       <div class="stack" style="gap:10px;margin-top:6px"><div class="row"><h3 style="margin:0">Your crew</h3><button class="link" data-act="add-friend">Add friend</button></div>
         <div class="crew">${state.friends.map((f, i) => `<span>${esc(f)}<button data-act="del-friend" data-arg="${i}" aria-label="Remove ${esc(f)}">${ic("i-close")}</button></span>`).join("") || '<span style="padding-right:12px">No friends added yet</span>'}</div>
         <p class="note">Your crew appears as demo pins on the night map and answers your night plans.</p></div>
-      ${toggle("private", "Private mode", "Hide your profile from people you haven’t met. Saved for a future account.")}
+      ${toggle("private", "Private mode", "Hide your profile from people you haven’t met.")}
       ${toggle("demoMapFriends", "Show crew on the map", "Places example pins for your friends. No GPS is used.")}
       <button class="btn ghost full" data-act="reset">Reset demo</button>
     </section>
@@ -1267,7 +1524,7 @@ function profile() {
       <p class="eyebrow">Your nights in numbers</p>
       <div class="hero-stats num"><div><b>${state.visited.length}</b><span>clubs checked in</span></div><div><b>${reviewCount()}</b><span>reviews</span></div><div><b>${Object.keys(state.drinkReviews).length}</b><span>drinks rated</span></div><div><b>${state.rewards.filter(r => r.type !== "spin").length}</b><span>rewards won</span></div></div>
       ${visited.length ? `<p class="sub">Checked in at ${visited.map(esc).join(", ")}.</p>` : `<p class="sub">Check in with a demo ticket to start your club history.</p>`}
-      <p class="note">Payments, live club data, cross-device messaging and partner rewards are not connected in this demo. Everything is stored on this device.</p>
+      <p class="note">${Cloud.signedIn() ? "Your nights are backed up to your account." : "Saved on this device. Sign in above to back it up and use it on all your devices."} Payments, messaging between phones and partner rewards come next.</p>
       <div class="row start"><button class="btn ghost" data-act="go" data-arg="rewards">${ic("i-rewards")}My rewards</button><button class="btn ghost" data-act="install">${ic("i-install")}Home screen</button></div>
     </section>
   </div>
@@ -1673,6 +1930,7 @@ function submitReview() {
   markReviewDay();
   const earned = creditReviews(), unlocked = unlockMilestones(r.club);
   save(); render();
+  Cloud.review({ club: r.club, night: r.night, rating: r.stars, text: r.text });
   if (unlocked.length) { confetti(); wheelDialog(unlocked.at(-1).id, earned ? `+${earned} credits earned` : ""); return; }
   openDialog(`<div class="stack"><p class="eyebrow">${ex ? "Review updated" : "Review saved"}</p><h2 id="dlg-title">${ex ? "Updated. Memory sharpened." : "Noted. That night counts."}</h2>
     <p class="callout pink"><strong>${earned ? "+" + earned + " credits" : "No new credits · already counted"}</strong></p>
@@ -1731,6 +1989,26 @@ function buyPack(id) {
   openDialog(`<div class="stack" style="text-align:center" id="pack-open" data-reward="${r.id}"><p class="eyebrow">${esc(p.name)} · opening</p><h2 id="dlg-title">Drumroll…</h2>
     <div class="reveal" style="--glow:${p.glow}66" aria-hidden="true"><svg viewBox="0 0 64 64"><use href="#${p.art}"/></svg></div><p class="sub" role="status">${p.cost} credits spent. Your prize is already saved.</p></div>`);
   setTimeout(() => { ui.spinning = false; render(); buzz([30, 50, 90]); if (modal.open && $("#pack-open")?.dataset.reward === r.id) { confetti(); resultDialog(r, p.name + " pack opened", p.glow + "66"); } }, reduceMotion() ? 60 : 1900);
+}
+function signinDialog(addr = "", step = "email", note = "") {
+  if (step === "email") return openDialog(`<form class="stack" id="signin-form"><p class="eyebrow cyan">Sign in · no password</p><h2 id="dlg-title">Save your nights.</h2><p class="sub">We email you a 6-digit code. New here? The same code creates your account.</p>
+    <label class="field">Email<input id="signin-email" name="email" type="email" inputmode="email" autocomplete="email" required autofocus value="${esc(addr)}" placeholder="you@example.com"></label>
+    ${note ? `<p class="callout pink">${esc(note)}</p>` : ""}
+    <div class="dlg-actions"><button type="button" class="btn ghost" data-act="close">Cancel</button><button class="btn cyan" id="signin-send">${ic("i-send")}Send code</button></div>
+    <p class="note">By signing in you agree that we store your account data in the EU (Supabase, Ireland). You can delete your account any time in your profile.</p></form>`);
+  openDialog(`<form class="stack" id="code-form" data-email="${esc(addr)}"><p class="eyebrow cyan">Check your inbox</p><h2 id="dlg-title">Enter your code</h2><p class="sub">We sent a 6-digit code to <b>${esc(addr)}</b>. It can take a minute; check spam too.</p>
+    <label class="field">Code<input id="signin-code" name="code" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" required autofocus class="mono" style="font-size:24px;letter-spacing:.4em;text-align:center"></label>
+    ${note ? `<p class="callout pink">${esc(note)}</p>` : ""}
+    <div class="dlg-actions"><button type="button" class="btn ghost" data-act="signin">Use another email</button><button class="btn cyan" id="code-verify">${ic("i-check")}Sign in</button></div></form>`);
+}
+function authMessage(err) {
+  const code = err?.code || "", msg = String(err?.message || "");
+  if (code === "email_address_invalid" || code === "validation_failed") return "That email address doesn’t look right. Check it and try again.";
+  if (code === "email_address_not_authorized" || /not authorized/i.test(msg)) return "Sign-in emails can only go to the C-Insight team right now. Public sign-up opens at launch.";
+  if (code === "over_email_send_rate_limit" || err?.status === 429 || /rate limit/i.test(msg)) return "Too many emails just now. Wait a few minutes and try again.";
+  if (code === "otp_expired" || code === "otp_invalid" || /token has expired|is invalid|expired/i.test(msg)) return "That code is wrong or expired. Check it or ask for a new one.";
+  if (!navigator.onLine || /fetch|network/i.test(msg)) return "No connection. Check your internet and try again.";
+  return "Something went wrong. Please try again.";
 }
 function textDialog(kind, label, value, max = 32) {
   openDialog(`<form class="stack" id="text-form" data-kind="${kind}"><h2 id="dlg-title">${label}</h2><label class="field">${label}<input id="text-entry" name="entry" required maxlength="${max}" value="${esc(value)}" autofocus autocomplete="off"></label>
@@ -1839,8 +2117,18 @@ const A = {
   edit: a => textDialog(a, a === "name" ? "Your name" : "Your username", state[a] || "", a === "handle" ? 30 : 32),
   "add-friend": () => state.friends.length >= 12 ? toast("Your crew can have up to 12 demo friends.", "i-users") : textDialog("friend", "Add a friend", "", 32),
   "del-friend": a => { state.friends.splice(+a, 1); save(); render(); },
-  reset: () => confirmDialog("Reset the demo?", "Removes all tickets, reviews, chats, credits and rewards saved on this device.", "confirm-reset", "", "Reset everything"),
-  "confirm-reset": () => { state = defaults(); unlockMilestones(null); save(); ui.chat = state.chats[0].id; closeDialog(); go("discover"); toast("Demo reset."); },
+  reset: () => confirmDialog("Reset this device?", Cloud.signedIn() ? "Signs you out and clears everything saved on this device. Your account keeps its data; sign in again to get it back." : "Removes all tickets, reviews, chats, credits and rewards saved on this device.", "confirm-reset", "", "Reset everything"),
+  "confirm-reset": async () => { if (Cloud.signedIn()) await Cloud.signOut(); state = defaults(); unlockMilestones(null); save({ localOnly: true }); ui.chat = state.chats[0].id; closeDialog(); go("discover"); toast("This device was reset."); },
+  signin: () => signinDialog(),
+  signout: () => confirmDialog("Sign out?", "Your data stays in your account and on this device.", "confirm-signout", "", "Sign out"),
+  "confirm-signout": async () => { closeDialog(); await Cloud.signOut(); toast("Signed out.", "i-profile"); },
+  "sync-now": () => { Cloud.pull(); toast("Syncing…", "i-spark"); },
+  "delete-account": () => openDialog(`<div class="stack"><p class="eyebrow">Delete account</p><h2 id="dlg-title">Delete your account?</h2><p class="sub">This permanently deletes your account, profile, reviews and everything synced to it. It can’t be undone. Data on this device stays until you reset it.</p><label class="field">Type DELETE to confirm<input id="del-confirm" autocomplete="off" autocapitalize="characters"></label><div class="dlg-actions"><button class="btn ghost" data-act="close">Cancel</button><button class="btn" data-act="confirm-delete-account">${ic("i-trash")}Delete forever</button></div></div>`),
+  "confirm-delete-account": async () => {
+    if (($("#del-confirm")?.value || "").trim().toUpperCase() !== "DELETE") return toast("Type DELETE to confirm.", "i-trash");
+    try { await Cloud.deleteAccount(); closeDialog(); render(); toast("Your account was deleted.", "i-trash"); }
+    catch { toast("Couldn’t delete the account. Check your connection and try again.", "i-trash"); }
+  },
   "map-layer": a => { ui.mapLayer = a; if (a === "friend") { state.demoMapFriends = true; ui.mapCity = "Osnabrück"; save(); $("#map-city").value = ui.mapCity; } $$('[data-act="map-layer"]').forEach(b => b.setAttribute("aria-pressed", b.dataset.arg === a)); Map2.refresh(); },
   "map-crew": () => A["map-layer"]("friend"),
   "map-focus": a => Map2.select(a),
@@ -1922,17 +2210,36 @@ document.addEventListener("submit", e => {
     state.drinkReviews[ui.drinksClub + ":" + f.dataset.drink] = { stars, text: String(val("thoughts")).trim().slice(0, 500), at: Date.now() };
     markReviewDay(); save(); closeDialog(); render(); toast("Rated. Your streak stays lit.", "i-star");
   }
+  if (f.id === "signin-form") {
+    const addr = val("email").trim().toLowerCase(), b = $("#signin-send");
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(addr)) return toast("Enter a valid email address.", "i-send");
+    if (b) { b.disabled = true; b.lastChild.textContent = "Sending…"; }
+    Cloud.sendCode(addr).then(() => signinDialog(addr, "code")).catch(err => signinDialog(addr, "email", authMessage(err)));
+  }
+  if (f.id === "code-form") {
+    const addr = f.dataset.email, code = val("code").replace(/\D/g, ""), b = $("#code-verify");
+    if (code.length !== 6) return toast("The code has 6 digits.", "i-check");
+    if (b) { b.disabled = true; b.lastChild.textContent = "Signing in…"; }
+    Cloud.verify(addr, code).then(() => { closeDialog(); confetti(["#35e6ff", "#5fe0a0", "#ffffff"]); toast("You’re in. Your nights are now saved.", "i-check"); go("profile"); })
+      .catch(err => signinDialog(addr, "code", authMessage(err)));
+  }
   if (f.id === "text-form") {
     const v = val("entry").trim(), kind = f.dataset.kind; if (!v) return;
     if (kind === "handle" && !/^[a-zA-Z0-9._-]{3,30}$/.test(v)) return toast("Use 3–30 letters, numbers, dots, dashes or underscores.", "i-edit");
     if (kind === "friend") { if (state.friends.some(x => x.toLowerCase() === v.toLowerCase())) return toast(v + " is already in your crew.", "i-users"); state.friends.push(v); }
     else if (kind === "member") { const c = state.chats.find(x => x.id === ui.chat); if (c?.group && !c.members.includes(v)) c.members.push(v); }
+    else if (kind === "name" || kind === "handle") {
+      const val2 = kind === "handle" && Cloud.signedIn() ? v.toLowerCase() : v;
+      Cloud.profile(kind, val2).then(ok => { if (!ok) return; state[kind] = val2; save(); closeDialog(); render(); toast("Saved."); });
+      return;
+    }
     else state[kind] = v;
     save(); closeDialog(); render(); toast("Saved.");
   }
 });
 
 render();
+Cloud.boot();
 </script>
 
 <script>
