@@ -36,8 +36,10 @@ img{max-width:100%}
   --pink-line:#ff149355;
   --cyan:#35e6ff;
   --cyan-soft:#35e6ff1c;
+  --violet:#a06bff;
   --gold:#ffc45c;
   --ok:#5fe0a0;
+  --warn:#ff8a3d;
   --on-pink:#14030b;
   --f-display:'Space Grotesk',ui-sans-serif,system-ui,sans-serif;
   --f-body:'DM Sans',ui-sans-serif,system-ui,-apple-system,'Segoe UI',sans-serif;
@@ -60,10 +62,16 @@ p{margin:0}
 .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .eyebrow{font:700 11px var(--f-body);letter-spacing:.16em;text-transform:uppercase;color:var(--pink)}
 .eyebrow.cyan{color:var(--cyan)}
+.eyebrow.gold{color:var(--gold)}
 .sub{color:var(--muted);font-size:14px}
 .note{color:var(--muted);font-size:12.5px;line-height:1.5}
 .mono{font-family:var(--f-mono);letter-spacing:.04em}
 .num{font-variant-numeric:tabular-nums}
+
+/* icons */
+.ic{width:1.25em;height:1.25em;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;vertical-align:-.25em}
+.ic.lg{width:28px;height:28px}
+.art{display:block;width:100%;height:100%;overflow:visible}
 
 /* ---------- shell ---------- */
 aside{position:fixed;inset:0 auto 0 0;width:var(--side);padding:32px 22px calc(28px + env(safe-area-inset-bottom,0px)) max(22px,env(safe-area-inset-left,0px));border-right:1px solid var(--line);display:flex;flex-direction:column;gap:28px;background:linear-gradient(180deg,#12060e 0%,var(--bg) 40%)}
@@ -76,21 +84,27 @@ aside{position:fixed;inset:0 auto 0 0;width:var(--side);padding:32px 22px calc(2
 .nav button{display:flex;align-items:center;gap:14px;padding:12px 14px;border:0;border-radius:12px;background:none;color:var(--muted);text-align:left;font-weight:500;transition:background .15s,color .15s}
 .nav button:hover{color:var(--fg);background:#ffffff08}
 .nav button[aria-current="page"]{color:var(--fg);background:var(--pink-soft);box-shadow:inset 0 0 0 1px var(--pink-line)}
-.nav button[aria-current="page"] svg{color:var(--pink)}
-.nav svg{width:20px;height:20px;flex:none}
+.nav button[aria-current="page"] .ic{color:var(--pink);filter:drop-shadow(0 0 6px #ff1493aa)}
+.nav .ic{width:21px;height:21px}
+.aside-safe{display:flex;align-items:center;gap:10px;padding:12px 14px;border-radius:12px;border:1px solid #5fe0a044;background:#5fe0a00f;color:var(--ok);font-weight:700}
 .aside-foot{margin-top:auto;font:700 21px/1.2 var(--f-display);letter-spacing:-.02em}
 .aside-foot em{font-style:normal;color:var(--pink)}
 .aside-foot small{display:block;margin-top:10px;font:12px var(--f-body);color:var(--muted);letter-spacing:0}
 
 main{margin-left:var(--side);padding-block:0 64px;padding-left:max(40px,env(safe-area-inset-left,0px));padding-right:max(40px,env(safe-area-inset-right,0px));max-width:calc(var(--side) + 1240px)}
-header.top{display:flex;align-items:center;gap:12px;padding-block:24px 8px}
+header.top{display:flex;align-items:center;gap:10px;padding-block:24px 8px}
 header.top .brand{display:none}
 .demo-tag{font-size:11px;letter-spacing:.12em;color:var(--muted);border:1px solid var(--line);border-radius:99px;padding:7px 12px}
 .top-spacer{flex:1}
-.credit-pill{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--pink-line);background:var(--pink-soft);color:var(--fg);border-radius:99px;padding:8px 14px;font-weight:700}
-.credit-pill i{width:8px;height:8px;border-radius:50%;background:var(--pink);box-shadow:0 0 10px var(--pink)}
-.avatar-btn{width:40px;height:40px;border-radius:50%;border:1px solid var(--cyan);background:var(--cyan-soft);color:var(--cyan);font:700 15px var(--f-display);display:grid;place-items:center}
+.credit-pill{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--pink-line);background:var(--pink-soft);color:var(--fg);border-radius:99px;padding:8px 14px;font-weight:700;min-height:40px}
+.credit-pill .ic{color:var(--gold)}
+.icon-btn{width:40px;height:40px;border-radius:50%;border:1px solid var(--line-strong);background:var(--panel);color:var(--fg);display:grid;place-items:center;padding:0}
+.icon-btn.safe{border-color:#5fe0a066;color:var(--ok);background:#5fe0a012}
+.avatar-btn{width:40px;height:40px;border-radius:50%;border:0;padding:2px;background:conic-gradient(from 210deg,var(--pink),var(--cyan),var(--violet),var(--pink));display:grid;place-items:center}
+.avatar-btn span{width:100%;height:100%;border-radius:50%;background:var(--bg);display:grid;place-items:center;font:700 15px var(--f-display);color:var(--fg)}
 #view{display:grid;gap:28px;padding-top:16px}
+#view.enter{animation:enter .28s ease-out}
+@keyframes enter{from{transform:translateY(8px)}to{transform:none}}
 footer{margin-top:56px;padding-top:20px;border-top:1px solid var(--line);color:var(--muted);font-size:12px;max-width:72ch}
 .tabbar{display:none}
 
@@ -101,23 +115,30 @@ footer{margin-top:56px;padding-top:20px;border-top:1px solid var(--line);color:v
 .btn.ghost{background:transparent;color:var(--fg);border-color:var(--line-strong)}
 .btn.ghost:hover{border-color:var(--pink-line);box-shadow:none;background:#ffffff06}
 .btn.cyan{background:var(--cyan);border-color:var(--cyan);color:#021317}
+.btn.cyan:hover{box-shadow:0 0 22px #35e6ff66}
+.btn.ok{background:var(--ok);border-color:var(--ok);color:#03170d}
+.btn.small{min-height:36px;padding:6px 12px;font-size:13px;border-radius:10px}
 .btn.full{width:100%}
 .btn[disabled]{opacity:.45;cursor:not-allowed;box-shadow:none}
 .link{background:none;border:0;padding:4px 0;color:var(--cyan);font-weight:500;text-decoration:underline;text-underline-offset:3px}
 .pill{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:99px;padding:5px 11px;font-size:12px;color:#d5ccd3;background:#ffffff05;white-space:nowrap}
+.pill .ic{width:14px;height:14px}
 .pill.pink{border-color:var(--pink-line);color:var(--pink)}
 .pill.cyan{border-color:#35e6ff55;color:var(--cyan)}
 .pill.ok{border-color:#5fe0a055;color:var(--ok)}
+.pill.gold{border-color:#ffc45c55;color:var(--gold)}
 .panel{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:24px;min-width:0}
 .row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.row.start{justify-content:flex-start}
 .stack{display:grid;gap:14px}
 .two{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:22px;align-items:start}
 .page-head{display:grid;gap:12px;max-width:62ch}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
-.chip{border:1px solid var(--line-strong);background:none;color:#cfc5cc;border-radius:99px;padding:8px 16px;min-height:38px}
+.chip{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line-strong);background:none;color:#cfc5cc;border-radius:99px;padding:8px 16px;min-height:38px}
 .chip[aria-pressed="true"]{background:var(--fg);color:var(--bg);border-color:var(--fg);font-weight:700}
+.chip .ic{width:16px;height:16px}
 .field{display:grid;gap:6px;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
-input[type=text],input[type=search],input:not([type]),select,textarea{width:100%;background:var(--panel-2);border:1px solid var(--line-strong);border-radius:10px;padding:11px 13px;color:var(--fg);text-transform:none;letter-spacing:0;font-size:15px}
+input[type=text],input[type=search],input[type=time],input:not([type]),select,textarea{width:100%;background:var(--panel-2);border:1px solid var(--line-strong);border-radius:10px;padding:11px 13px;color:var(--fg);text-transform:none;letter-spacing:0;font-size:15px}
 textarea{resize:vertical}
 .empty{border:1px dashed var(--line-strong);border-radius:var(--r);padding:32px;display:grid;gap:10px;justify-items:start}
 .section-head{display:flex;align-items:end;justify-content:space-between;gap:12px;flex-wrap:wrap}
@@ -131,26 +152,42 @@ textarea{resize:vertical}
 .switch[aria-checked="true"]::after{transform:translateX(22px);background:var(--pink)}
 
 /* ---------- discover ---------- */
-.hero{position:relative;overflow:hidden;border-radius:24px;border:1px solid #ff149333;background:radial-gradient(120% 140% at 100% 0%,#3a0a26 0%,transparent 55%),radial-gradient(90% 120% at 0% 100%,#06303a 0%,transparent 60%),var(--panel);display:grid;grid-template-columns:minmax(0,1.4fr) auto;gap:24px;align-items:center;padding:36px}
+.hero{position:relative;overflow:hidden;isolation:isolate;border-radius:24px;border:1px solid #ff149333;background:radial-gradient(120% 140% at 100% 0%,#3a0a26 0%,transparent 55%),radial-gradient(90% 120% at 0% 100%,#06303a 0%,transparent 60%),var(--panel);display:grid;grid-template-columns:minmax(0,1.4fr) auto;gap:24px;align-items:center;padding:36px 36px 56px}
+.hero::before,.hero::after{content:"";position:absolute;z-index:-1;top:-60%;width:38%;height:220%;opacity:.22;filter:blur(8px);transform-origin:50% 0}
+.hero::before{left:52%;background:linear-gradient(180deg,var(--pink),transparent 70%);clip-path:polygon(45% 0,55% 0,100% 100%,0 100%);animation:beam 7s ease-in-out infinite alternate}
+.hero::after{left:70%;background:linear-gradient(180deg,var(--cyan),transparent 70%);clip-path:polygon(45% 0,55% 0,100% 100%,0 100%);animation:beam 9s ease-in-out infinite alternate-reverse}
+@keyframes beam{from{transform:rotate(-18deg)}to{transform:rotate(22deg)}}
 .hero h2{font-size:clamp(28px,3.2vw,42px);line-height:1.05;letter-spacing:-.035em}
 .hero .stack{gap:16px;max-width:46ch}
-.hero-logo{width:180px;height:180px;border-radius:32px;filter:drop-shadow(0 0 30px #ff149355)}
+.hero-logo{width:180px;height:180px;border-radius:32px;filter:drop-shadow(0 0 30px #ff149355);animation:pulse 3.2s ease-in-out infinite}
+@keyframes pulse{50%{filter:drop-shadow(0 0 46px #ff1493aa)}}
+.eq{position:absolute;left:0;right:0;bottom:0;height:40px;display:flex;align-items:flex-end;gap:3px;padding:0 36px;opacity:.55;z-index:-1}
+.eq i{flex:1;background:linear-gradient(0deg,var(--pink),var(--cyan));border-radius:3px 3px 0 0;height:20%;animation:eq 1.1s ease-in-out infinite alternate;animation-delay:calc(var(--d) * -1s)}
+@keyframes eq{to{height:100%}}
 .hero-stats{display:flex;gap:26px;flex-wrap:wrap;margin-top:4px}
 .hero-stats div{display:grid}
 .hero-stats b{font:700 26px var(--f-display);letter-spacing:-.03em}
 .hero-stats span{font-size:12px;color:var(--muted)}
+.next-up{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:16px;align-items:center;padding:16px 20px;border-radius:16px;background:var(--panel);border:1px solid var(--line)}
+.next-up .when{display:grid;place-items:center;width:62px;height:62px;border-radius:14px;background:var(--pink-soft);border:1px solid var(--pink-line);font:700 12px/1.1 var(--f-display);text-align:center;color:var(--pink)}
+.next-up .when b{display:block;font-size:22px;color:var(--fg)}
+.countdown{font:700 15px var(--f-mono);color:var(--cyan)}
 .disc-tools{display:flex;gap:12px;flex-wrap:wrap;align-items:end}
 .disc-tools .field{flex:1 1 220px}
 .disc-tools .field.sort{flex:0 1 200px}
 .club-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:18px}
-.club-card{display:flex;flex-direction:column;background:var(--panel);border:1px solid var(--line);border-radius:var(--r);overflow:hidden;transition:border-color .15s,transform .15s}
-.club-card:hover{border-color:var(--pink-line)}
-.cover{position:relative;height:150px;padding:16px;display:flex;flex-direction:column;justify-content:space-between;background:var(--cover,linear-gradient(130deg,#2a0f22,#0b0710));overflow:hidden}
-.cover::before{content:"";position:absolute;inset:-40% -10% auto auto;width:70%;height:180%;background:conic-gradient(from 200deg,transparent,var(--beam,#ff1493) 8%,transparent 16%,transparent 40%,var(--beam,#ff1493) 46%,transparent 54%);opacity:.32;filter:blur(6px);transform:rotate(12deg)}
-.cover>*{position:relative}
+.club-card{display:flex;flex-direction:column;background:var(--panel);border:1px solid var(--line);border-radius:var(--r);overflow:hidden;transition:border-color .15s,transform .2s}
+.club-card:hover{border-color:var(--pink-line);transform:translateY(-2px)}
+.cover{position:relative;height:150px;padding:16px;display:flex;flex-direction:column;justify-content:space-between;background:var(--cover,linear-gradient(130deg,#2a0f22,#0b0710));overflow:hidden;isolation:isolate}
+.cover::before{content:"";position:absolute;z-index:-1;inset:-40% -10% auto auto;width:70%;height:180%;background:conic-gradient(from 200deg,transparent,var(--beam,#ff1493) 8%,transparent 16%,transparent 40%,var(--beam,#ff1493) 46%,transparent 54%);opacity:.32;filter:blur(6px);transform:rotate(12deg)}
+.cover .genre-art{position:absolute;z-index:-1;right:-6px;bottom:-10px;width:120px;height:120px;color:var(--beam);opacity:.28}
 .cover .club-name{font:700 30px var(--f-display);letter-spacing:-.04em;line-height:1;text-shadow:0 0 18px #0009}
-.cover .fav{position:absolute;top:12px;right:12px;width:40px;height:40px;border-radius:50%;border:1px solid #ffffff33;background:#0007;color:#fff;font-size:18px;display:grid;place-items:center;backdrop-filter:blur(4px)}
+.cover .fav{position:absolute;top:12px;right:12px;width:40px;height:40px;border-radius:50%;border:1px solid #ffffff33;background:#0007;color:#fff;display:grid;place-items:center;backdrop-filter:blur(4px);padding:0}
 .cover .fav[aria-pressed="true"]{color:var(--pink);border-color:var(--pink)}
+.cover .fav[aria-pressed="true"] .ic{fill:currentColor}
+.cover-bottom{display:flex;align-items:flex-end;justify-content:space-between;gap:10px}
+.mini-eq{display:flex;gap:2px;align-items:flex-end;height:18px}
+.mini-eq i{width:3px;background:var(--beam);border-radius:2px;height:30%;animation:eq .9s ease-in-out infinite alternate;animation-delay:calc(var(--d) * -1s)}
 .tone-pink{--cover:linear-gradient(130deg,#3a0a26,#0c0710 70%);--beam:#ff1493}
 .tone-cyan{--cover:linear-gradient(130deg,#062d36,#070b10 70%);--beam:#35e6ff}
 .tone-violet{--cover:linear-gradient(130deg,#24104a,#08070f 70%);--beam:#a06bff}
@@ -158,8 +195,9 @@ textarea{resize:vertical}
 .card-body{padding:18px;display:grid;gap:14px;flex:1;align-content:start}
 .card-body .desc{font-size:13.5px;color:#d1c7ce;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
 .card-body .btn{margin-top:auto}
-.meta{display:flex;flex-wrap:wrap;gap:6px}
 .source-tag{font-size:11px;color:var(--muted)}
+.event-line{display:flex;align-items:center;gap:8px;font-size:13px;color:#e4d9e1}
+.event-line .ic{color:var(--cyan);width:16px;height:16px}
 
 /* fullness meter */
 .meter{display:grid;gap:8px}
@@ -172,9 +210,10 @@ textarea{resize:vertical}
 .bars-axis{display:flex;justify-content:space-between;font-size:11px;color:var(--muted)}
 
 /* ---------- club page ---------- */
-.back{display:inline-flex;align-items:center;gap:6px;background:none;border:0;color:var(--muted);padding:6px 0}
+.back{display:inline-flex;align-items:center;gap:6px;background:none;border:0;color:var(--muted);padding:6px 0;justify-self:start}
 .back:hover{color:var(--fg)}
 .club-hero{border-radius:24px;height:auto;min-height:220px;padding:28px;gap:20px}
+.club-hero .genre-art{width:220px;height:220px;right:-10px;bottom:-30px}
 .club-hero .club-name{font-size:clamp(40px,6vw,72px)}
 .facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:12px;overflow:hidden;margin:0}
 .facts div{background:var(--panel);padding:14px 16px;display:grid;gap:4px;min-width:0}
@@ -183,9 +222,10 @@ textarea{resize:vertical}
 .sources{font-size:12px;color:var(--muted);display:flex;flex-wrap:wrap;gap:6px 12px}
 .sources a{color:var(--cyan)}
 .mood-row{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
-.mood-row button{display:grid;gap:4px;justify-items:center;padding:14px 8px;border-radius:12px;border:1px solid var(--line-strong);background:var(--panel-2);color:var(--muted);font-size:13px}
-.mood-row button b{font-size:22px;color:var(--fg)}
+.mood-row button{display:grid;gap:6px;justify-items:center;padding:14px 8px;border-radius:12px;border:1px solid var(--line-strong);background:var(--panel-2);color:var(--muted);font-size:13px}
+.mood-row button .ic{width:28px;height:28px;color:var(--fg)}
 .mood-row button[aria-pressed="true"]{border-color:var(--cyan);background:var(--cyan-soft);color:var(--cyan)}
+.mood-row button[aria-pressed="true"] .ic{color:var(--cyan);filter:drop-shadow(0 0 6px #35e6ff)}
 .ticket-line{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px 0;border-block:1px solid var(--line)}
 .ticket-line strong{font:700 24px var(--f-display)}
 
@@ -198,10 +238,9 @@ textarea{resize:vertical}
 .qr{width:126px;height:126px;background:#fff;border-radius:8px;padding:6px}
 .qr svg{width:100%;height:100%;display:block}
 .ticket.checked .ticket-stub{background:#0c1f17}
-.steps{display:grid;gap:0;counter-reset:s}
+.steps{display:grid;gap:0;counter-reset:s;padding:0;margin:0}
 .steps li{list-style:none;display:grid;grid-template-columns:40px 1fr;gap:12px;padding:14px 0;border-top:1px solid var(--line);counter-increment:s}
 .steps li::before{content:counter(s);font:700 22px var(--f-display);color:var(--pink)}
-.steps{padding:0;margin:0}
 
 /* ---------- map ---------- */
 .map-tools{display:flex;gap:10px;flex-wrap:wrap;align-items:end}
@@ -211,7 +250,7 @@ textarea{resize:vertical}
 .map-frame svg{display:block;width:100%;height:100%;cursor:grab}
 .map-frame svg.dragging{cursor:grabbing}
 .map-zoom{position:absolute;right:calc(12px + env(safe-area-inset-right,0px));bottom:12px;display:grid;gap:6px}
-.map-zoom button{width:42px;height:42px;border-radius:10px;border:1px solid var(--line-strong);background:#0e0a10e6;color:var(--fg);font-size:20px}
+.map-zoom button{width:42px;height:42px;border-radius:10px;border:1px solid var(--line-strong);background:#0e0a10e6;color:var(--fg);display:grid;place-items:center;padding:0}
 .map-legend{position:absolute;left:12px;top:12px;display:flex;gap:12px;flex-wrap:wrap;padding:8px 12px;border-radius:10px;background:#0e0a10e6;border:1px solid var(--line);font-size:12px;color:var(--muted)}
 .map-legend i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px;vertical-align:middle}
 .map-scale{position:absolute;left:12px;bottom:12px;font-size:11px;color:var(--muted);display:grid;gap:3px}
@@ -224,7 +263,7 @@ textarea{resize:vertical}
 .dot{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;font-weight:700}
 .dot.club{background:var(--pink-soft);border:1px solid var(--pink);color:var(--pink)}
 .dot.friend{background:var(--cyan-soft);border:1px solid var(--cyan);color:var(--cyan)}
-.dot svg{width:18px;height:18px}
+.dot .ic{width:18px;height:18px}
 .map-detail{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:16px}
 .map-detail .actions{display:flex;flex-wrap:wrap;gap:10px}
 .pin{cursor:pointer}
@@ -236,7 +275,8 @@ textarea{resize:vertical}
 /* ---------- drinks ---------- */
 .streak{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:22px;align-items:center}
 .flame{width:64px;height:76px;color:#4a3a46}
-.flame.lit{color:#ff6a2b;filter:drop-shadow(0 0 14px #ff6a2b88)}
+.flame.lit{color:#ff6a2b;filter:drop-shadow(0 0 14px #ff6a2b88);animation:flick 2.4s ease-in-out infinite}
+@keyframes flick{50%{transform:scale(1.05) rotate(-2deg)}}
 .flame svg{width:100%;height:100%}
 .week{display:grid;grid-template-columns:repeat(7,34px);gap:6px}
 .week span{display:grid;gap:4px;justify-items:center;font-size:11px;color:var(--muted)}
@@ -247,14 +287,29 @@ textarea{resize:vertical}
 .drink-tools .field{flex:0 1 240px}
 .drink-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:16px}
 .drink{display:grid;gap:10px;align-content:start}
-.drink-art{height:110px;border-radius:12px;background:radial-gradient(circle at 30% 30%,#ff149330,transparent 60%),var(--panel-2);display:flex;justify-content:space-between;align-items:flex-start;padding:12px;position:relative;overflow:hidden}
-.drink-art .glyph{position:absolute;right:14px;bottom:-6px;font-size:72px;line-height:1;color:#ff149366}
-.drink-art .rank{font:700 28px var(--f-display);letter-spacing:-.03em}
-.drink-art .price{font:700 15px var(--f-display);background:#000a;border-radius:8px;padding:4px 8px}
+.drink-art{height:150px;border-radius:14px;background:radial-gradient(60% 75% at 50% 62%,var(--glow) 0%,transparent 70%),linear-gradient(180deg,#0b080d,var(--panel-2));position:relative;overflow:hidden;display:grid;place-items:center;border:1px solid #ffffff0d}
+.drink-art::after{content:"";position:absolute;left:12%;right:12%;bottom:14px;height:10px;border-radius:50%;background:var(--glow);filter:blur(8px);opacity:.8}
+.drink-art .glass{width:112px;height:112px;position:relative;z-index:1;filter:drop-shadow(0 0 10px var(--glow));transition:transform .3s}
+.drink:hover .glass{transform:translateY(-3px) rotate(-3deg)}
+.drink-art .rank{position:absolute;left:12px;top:10px;font:700 24px var(--f-display);letter-spacing:-.03em;z-index:2}
+.drink-art .price{position:absolute;right:10px;top:10px;font:700 14px var(--f-display);background:#000a;border:1px solid #ffffff1f;border-radius:8px;padding:4px 8px;z-index:2}
+.drink-art .zero{position:absolute;left:10px;bottom:10px;z-index:2}
+.bub{position:absolute;bottom:22px;width:5px;height:5px;border-radius:50%;border:1px solid #ffffffaa;z-index:2;animation:rise 2.6s linear infinite;opacity:0}
+@keyframes rise{0%{transform:translateY(0);opacity:0}15%{opacity:.9}100%{transform:translateY(-110px);opacity:0}}
 .stars{color:var(--gold);letter-spacing:1px}
 .score{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
-.score strong{font:700 20px var(--f-display)}
+.score strong{font:700 20px var(--f-display);display:inline-flex;align-items:center;gap:4px}
+.score strong .ic{color:var(--gold);fill:currentColor;width:17px;height:17px}
 .own{font-size:13px;color:var(--cyan);background:var(--cyan-soft);border-radius:10px;padding:8px 10px;overflow-wrap:anywhere}
+.drink-actions{display:grid;grid-template-columns:1fr auto;gap:8px}
+.tab-panel{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:20px;align-items:center;background:radial-gradient(90% 140% at 0% 0%,#06303a,transparent 60%),var(--panel)}
+.tab-items{display:flex;flex-wrap:wrap;gap:6px}
+.tab-items span{display:inline-flex;align-items:center;gap:6px;padding:4px 10px 4px 4px;border-radius:99px;background:var(--panel-2);border:1px solid var(--line);font-size:13px}
+.tab-items svg{width:26px;height:26px}
+.tab-total{font:700 34px var(--f-display);letter-spacing:-.03em;text-align:right}
+.tab-total small{display:block;font:12px var(--f-body);color:var(--muted);letter-spacing:0;margin-top:2px}
+.hydrate{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 12px;border-radius:12px;background:#35e6ff12;border:1px solid #35e6ff44;color:var(--cyan);font-size:14px}
+.hydrate.warn{background:#ff8a3d14;border-color:#ff8a3d55;color:var(--warn)}
 
 /* ---------- chats ---------- */
 .chat-layout{display:grid;grid-template-columns:300px minmax(0,1fr);gap:18px;align-items:stretch;min-height:520px}
@@ -262,17 +317,27 @@ textarea{resize:vertical}
 .conv{display:grid;grid-template-columns:42px minmax(0,1fr);gap:12px;align-items:center;padding:10px;border-radius:12px;border:0;background:none;text-align:left}
 .conv:hover{background:#ffffff06}
 .conv[aria-pressed="true"]{background:var(--pink-soft)}
-.conv .av{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;font-weight:700;background:var(--panel-2);border:1px solid var(--line-strong)}
-.conv .av.group{color:var(--cyan);border-color:#35e6ff55}
+.av{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;font-weight:700;background:var(--panel-2);border:1px solid var(--line-strong);flex:none}
+.av.group{color:var(--cyan);border-color:#35e6ff55}
 .conv small{display:block;color:var(--muted);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .room{display:flex;flex-direction:column;gap:14px;min-height:520px}
-.messages{flex:1;display:flex;flex-direction:column;gap:10px;overflow:auto;max-height:440px;padding:4px 2px}
+.messages{flex:1;display:flex;flex-direction:column;gap:10px;overflow:auto;max-height:460px;padding:4px 2px}
+.messages>*{flex-shrink:0}
 .bubble{max-width:78%;padding:10px 14px;border-radius:16px 16px 16px 4px;background:var(--panel-2);border:1px solid var(--line);overflow-wrap:anywhere}
+.bubble b.from{display:block;font-size:12px;color:var(--cyan)}
 .bubble small{display:block;font-size:11px;color:var(--muted);margin-top:4px}
 .bubble.own{align-self:flex-end;background:var(--pink);color:var(--on-pink);border-color:var(--pink);border-radius:16px 16px 4px 16px}
 .bubble.own small{color:#5b0f34}
+.bubble.sys{align-self:center;background:#5fe0a012;border-color:#5fe0a044;color:var(--ok);border-radius:12px;text-align:center;font-size:14px}
+.plan-card{align-self:flex-end;width:min(330px,92%);border-radius:18px;overflow:hidden;border:1px solid var(--pink-line);background:var(--panel-2)}
+.plan-card .plan-top{padding:14px 16px;display:grid;gap:4px}
+.plan-card .plan-meta{display:grid;gap:6px;padding:0 16px 14px;font-size:14px}
+.plan-card .plan-meta span{display:flex;align-items:center;gap:8px}
+.plan-card .plan-meta .ic{color:var(--pink);width:16px;height:16px}
+.plan-card .rsvp{display:flex;flex-wrap:wrap;gap:6px;padding:12px 16px;border-top:1px solid var(--line);background:#0006}
 .composer{display:flex;gap:10px}
 .composer input{flex:1}
+.typing{align-self:flex-start;color:var(--muted);font-size:13px}
 
 /* ---------- rewards ---------- */
 .credit-banner{display:flex;justify-content:space-between;align-items:center;gap:20px;flex-wrap:wrap;background:radial-gradient(100% 160% at 0% 0%,#3a0a26,transparent 60%),var(--panel);border-color:#ff149344}
@@ -291,8 +356,11 @@ textarea{resize:vertical}
 .tier.final{border-color:var(--gold);background:radial-gradient(100% 120% at 100% 0%,#3a2408,transparent 60%),var(--panel)}
 .tier.final .eyebrow{color:var(--gold)}
 .wallet{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px}
-.voucher{display:grid;gap:10px;align-content:start}
+.voucher{display:grid;gap:10px;align-content:start;position:relative}
+.voucher .prize-ic{width:48px;height:48px;border-radius:14px;display:grid;place-items:center;background:var(--pink-soft);border:1px solid var(--pink-line);color:var(--pink)}
+.voucher .prize-ic .ic{width:26px;height:26px}
 .voucher.spin{border-color:var(--cyan);background:radial-gradient(100% 120% at 100% 0%,#06303a,transparent 60%),var(--panel)}
+.voucher.spin .prize-ic{background:var(--cyan-soft);border-color:#35e6ff55;color:var(--cyan)}
 .voucher.used{opacity:.6}
 .code{font:500 15px var(--f-mono);letter-spacing:.08em;padding:10px 12px;border:1px dashed var(--line-strong);border-radius:10px;text-align:center}
 .picker{display:flex;flex-wrap:wrap;gap:10px;align-items:end}
@@ -304,41 +372,66 @@ textarea{resize:vertical}
 .wheel span{position:absolute;left:50%;top:50%;width:110px;margin-left:-55px;margin-top:-9px;text-align:center;font:700 11px/18px var(--f-body);letter-spacing:.04em;color:#fff;text-shadow:0 1px 3px #000;transform:rotate(var(--a)) translateY(calc(var(--wh,280px) * -.33))}
 .wheel-hub{position:absolute;left:50%;top:50%;width:62px;height:62px;margin:-31px;border-radius:50%;background:var(--bg) center/80% no-repeat;border:3px solid var(--pink);box-shadow:0 0 18px #ff149388}
 .wheel-pointer{position:absolute;left:50%;top:-14px;margin-left:-13px;width:26px;height:30px;background:var(--fg);clip-path:polygon(50% 100%,0 0,100% 0);z-index:2;filter:drop-shadow(0 2px 4px #000)}
+.wheel-lights{position:absolute;inset:-12px;border-radius:50%;background:repeating-conic-gradient(var(--gold) 0 3deg,transparent 3deg 15deg);-webkit-mask:radial-gradient(circle,transparent 66%,#000 67%,#000 70%,transparent 71%);mask:radial-gradient(circle,transparent 66%,#000 67%,#000 70%,transparent 71%);opacity:.8;animation:lights 1.2s steps(2) infinite}
+@keyframes lights{50%{opacity:.3}}
 
 /* packs */
 .packs{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px}
 .pack{display:grid;gap:10px;align-content:start}
-.pack-art{height:120px;border-radius:12px;display:grid;place-items:center;font-size:44px;background:radial-gradient(circle,var(--glow) 0%,transparent 65%),var(--panel-2);color:#fff}
+.pack-art{height:130px;border-radius:12px;display:grid;place-items:center;background:radial-gradient(circle,var(--glow) 0%,transparent 65%),var(--panel-2)}
+.pack-art svg{width:92px;height:92px;filter:drop-shadow(0 0 14px var(--glow));transition:transform .3s}
+.pack:hover .pack-art svg{transform:scale(1.06) rotate(-4deg)}
 .pack-starter{--glow:#5fe0a055}.pack-silver{--glow:#35e6ff55}.pack-gold{--glow:#ff149366}.pack-backstage{--glow:#ffc45c66}
 .pack-cost{font:700 28px var(--f-display);letter-spacing:-.03em}
 .pack-cost span{font-size:13px;color:var(--muted);margin-left:4px;letter-spacing:0}
 .odds{list-style:none;padding:0;margin:0;display:grid}
-.odds li{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-top:1px solid var(--line);font-size:14px}
+.odds li{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 0;border-top:1px solid var(--line);font-size:14px}
+.odds li span:first-child{display:flex;align-items:center;gap:8px}
+.odds .ic{color:var(--pink);width:18px;height:18px}
 .ledger-row{display:flex;justify-content:space-between;gap:12px;padding:12px 0;border-top:1px solid var(--line)}
 .ledger-row small{display:block;color:var(--muted);font-size:12px}
 .plus{color:var(--ok);font-weight:700}.minus{color:var(--pink);font-weight:700}
-.reveal{width:150px;height:150px;margin:10px auto;border-radius:24px;display:grid;place-items:center;font-size:60px;background:radial-gradient(circle,var(--glow,#ff149366),transparent 70%),var(--panel-2);animation:flip 1.9s cubic-bezier(.3,.7,.2,1) both}
+.reveal{width:150px;height:150px;margin:10px auto;border-radius:24px;display:grid;place-items:center;color:var(--pink);background:radial-gradient(circle,var(--glow,#ff149366),transparent 70%),var(--panel-2);animation:flip 1.9s cubic-bezier(.3,.7,.2,1) both}
+.reveal svg{width:84px;height:84px;filter:drop-shadow(0 0 12px var(--glow,#ff1493))}
+.reveal .ic{width:70px;height:70px}
 @keyframes flip{0%{transform:scale(.6) rotateY(0)}60%{transform:scale(1.05) rotateY(540deg)}100%{transform:scale(1) rotateY(720deg)}}
 
-/* profile */
+/* profile + safe night */
 .profile-card{display:grid;gap:14px}
 .handle{font:500 15px var(--f-mono);color:var(--cyan)}
 .crew{display:flex;flex-wrap:wrap;gap:8px}
 .crew span{display:inline-flex;align-items:center;gap:6px;padding:6px 6px 6px 12px;border-radius:99px;border:1px solid #35e6ff44;background:var(--cyan-soft);font-size:14px}
-.crew button{width:26px;height:26px;border-radius:50%;border:0;background:#0006;color:var(--fg);line-height:1}
+.crew button{width:26px;height:26px;border-radius:50%;border:0;background:#0006;color:var(--fg);display:grid;place-items:center;padding:0}
+.crew button .ic{width:14px;height:14px}
+.safe-card{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:18px;align-items:center;border-color:#5fe0a044;background:radial-gradient(100% 160% at 0% 0%,#0b2a1d,transparent 60%),var(--panel)}
+.safe-card .shield{width:56px;height:56px;border-radius:16px;display:grid;place-items:center;background:#5fe0a018;border:1px solid #5fe0a055;color:var(--ok)}
+.safe-card .shield .ic{width:30px;height:30px}
+.sos{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.sos a{display:grid;gap:2px;padding:14px;border-radius:14px;border:1px solid #ff8a3d55;background:#ff8a3d12;text-decoration:none}
+.sos a b{font:700 30px var(--f-display);color:var(--warn);letter-spacing:-.02em}
+.sos a span{font-size:13px;color:var(--muted)}
+.safe-list{display:grid;gap:10px;margin:0;padding:0;list-style:none}
+.safe-list li{display:grid;grid-template-columns:36px minmax(0,1fr);gap:12px;align-items:start;padding:12px;border-radius:12px;background:var(--panel-2);border:1px solid var(--line)}
+.safe-list .ic{width:24px;height:24px;color:var(--ok);margin-top:2px}
 
-/* dialog + toast */
+/* dialog + toast + confetti */
 dialog{width:min(480px,calc(100vw - 32px));max-height:calc(100dvh - 32px);overflow:auto;background:var(--panel);color:var(--fg);border:1px solid var(--line-strong);border-radius:20px;padding:26px;box-shadow:0 30px 80px #000c}
+dialog[open]{animation:pop .22s ease-out}
+@keyframes pop{from{transform:scale(.96) translateY(6px)}to{transform:none}}
 dialog::backdrop{background:#020103cc;backdrop-filter:blur(4px)}
 dialog .stack{gap:14px}
 .dlg-actions{display:flex;gap:10px;flex-wrap:wrap;justify-content:flex-end}
 .dlg-actions .btn{flex:1 1 140px}
 .star-row{display:flex;gap:8px}
-.star-row button{flex:1;min-height:52px;border-radius:12px;border:1px solid var(--line-strong);background:var(--panel-2);font-size:22px;color:#5c4f58}
-.star-row button.on{color:var(--gold);border-color:#ffc45c88;background:#ffc45c14}
+.star-row button,.star-row .star-opt{flex:1;min-height:52px;border-radius:12px;border:1px solid var(--line-strong);background:var(--panel-2);color:#5c4f58;display:grid;place-items:center;padding:0}
+.star-row .ic{width:26px;height:26px;fill:currentColor;stroke:none}
+.star-row button.on,.star-row .star-opt.on{color:var(--gold);border-color:#ffc45c88;background:#ffc45c14}
+.star-row label{flex:1;display:flex}
 .callout{padding:14px;border-radius:12px;background:var(--cyan-soft);border:1px solid #35e6ff44;display:grid;gap:4px}
 .callout.pink{background:var(--pink-soft);border-color:var(--pink-line)}
-#toast{position:fixed;left:50%;bottom:calc(28px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:50;background:var(--fg);color:var(--bg);padding:12px 18px;border-radius:12px;font-weight:700;box-shadow:0 10px 30px #000a;max-width:calc(100vw - 32px)}
+#toast{position:fixed;left:50%;bottom:calc(28px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:50;background:var(--fg);color:var(--bg);padding:12px 18px;border-radius:12px;font-weight:700;box-shadow:0 10px 30px #000a;max-width:calc(100vw - 32px);display:flex;align-items:center;gap:8px}
+#toast .ic{color:var(--pink)}
+#confetti{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:100}
 
 /* ---------- responsive ---------- */
 @media (max-width:1100px){
@@ -348,16 +441,19 @@ dialog .stack{gap:14px}
 @media (max-width:860px){
   aside{display:none}
   main{margin-left:0;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))}
-  header.top{padding-block:16px 4px}
+  header.top{padding-block:16px 4px;gap:8px}
   header.top .brand{display:flex}
   header.top .brand img{width:36px;height:36px}
   header.top .brand b{font-size:20px}
   .demo-tag{display:none}
+  .credit-pill{padding:8px 12px}
+  .credit-pill .lbl{display:none}
   .tabbar{display:grid;grid-template-columns:repeat(6,1fr);position:fixed;left:0;right:0;bottom:0;z-index:20;background:#0a070cf2;backdrop-filter:blur(10px);border-top:1px solid var(--line);padding:6px max(6px,env(safe-area-inset-right,0px)) calc(6px + env(safe-area-inset-bottom,0px)) max(6px,env(safe-area-inset-left,0px))}
   .tabbar button{display:grid;justify-items:center;gap:3px;padding:7px 2px;border:0;background:none;color:var(--muted);font-size:10.5px;border-radius:10px;min-width:0}
-  .tabbar svg{width:22px;height:22px}
+  .tabbar .ic{width:23px;height:23px}
   .tabbar button[aria-current="page"]{color:var(--pink)}
-  .hero{grid-template-columns:minmax(0,1fr);padding:24px}
+  .tabbar button[aria-current="page"] .ic{filter:drop-shadow(0 0 6px #ff1493aa)}
+  .hero{grid-template-columns:minmax(0,1fr);padding:24px 24px 52px}
   .hero-logo{display:none}
   .chat-layout{grid-template-columns:minmax(0,1fr);min-height:0}
   .conv-list{display:flex;overflow-x:auto;gap:8px}
@@ -370,6 +466,10 @@ dialog .stack{gap:14px}
   .rung{padding:10px 4px}
   .rung b{font-size:19px}
   .panel{padding:18px}
+  .tab-panel{grid-template-columns:minmax(0,1fr)}
+  .tab-total{text-align:left}
+  .safe-card{grid-template-columns:auto minmax(0,1fr)}
+  .safe-card .btn{grid-column:1/-1}
   #toast{bottom:calc(92px + env(safe-area-inset-bottom,0px))}
 }
 @media (max-width:520px){
@@ -381,16 +481,188 @@ dialog .stack{gap:14px}
   .wheel-wrap{--wh:240px}
   .map-frame{height:440px}
   .club-grid{grid-template-columns:minmax(0,1fr)}
+  .drink-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  .drink.panel{padding:10px;gap:7px}
+  .drink-art{height:116px}
+  .drink-art .glass{width:88px;height:88px}
+  .drink-art .rank{font-size:17px;left:9px;top:7px}
+  .drink-art .price{font-size:12px;right:7px;top:7px;padding:3px 6px}
+  .drink .desc-txt,.drink .size,.drink .score span{display:none}
+  .drink h3{font-size:15px}
+  .drink .eyebrow{font-size:9.5px;letter-spacing:.1em}
+  .drink-actions{grid-template-columns:1fr 1fr;gap:6px}
+  .drink-actions .btn{padding:6px;min-height:40px;font-size:13px;gap:4px}
+  .drink-actions .btn .lbl{display:none}
+  .next-up{grid-template-columns:auto minmax(0,1fr)}
+  .next-up .btn{grid-column:1/-1}
 }
-@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important}}
 </style>
 </head>
 <body>
+<!-- ===================== icon sprite ===================== -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+<defs>
+  <linearGradient id="g-berry" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff3d9a"/><stop offset=".55" stop-color="#ff6a3d"/><stop offset="1" stop-color="#ffc45c"/></linearGradient>
+  <linearGradient id="g-beer" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffd76b"/><stop offset="1" stop-color="#e08a12"/></linearGradient>
+  <linearGradient id="g-cola" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8a2a12"/><stop offset="1" stop-color="#3a0e06"/></linearGradient>
+  <linearGradient id="g-gem" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#bff6ff"/><stop offset=".5" stop-color="#35e6ff"/><stop offset="1" stop-color="#1b6dff"/></linearGradient>
+  <linearGradient id="g-spark" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#c8ffde"/><stop offset="1" stop-color="#5fe0a0"/></linearGradient>
+  <linearGradient id="g-crown" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff7ac3"/><stop offset="1" stop-color="#ff1493"/></linearGradient>
+  <linearGradient id="g-gold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffe7a8"/><stop offset="1" stop-color="#ffb02e"/></linearGradient>
+</defs>
+<!-- UI icons, 24 grid, stroke = currentColor -->
+<symbol id="i-discover" viewBox="0 0 24 24"><path d="M12 2.5l2.3 6.6 6.7 2.4-6.7 2.4L12 20.5l-2.3-6.6L3 11.5l6.7-2.4z"/><path d="M19 2.5v3M17.5 4h3" stroke-width="1.5"/></symbol>
+<symbol id="i-map" viewBox="0 0 24 24"><path d="M12 21.5s7-6 7-11.7a7 7 0 10-14 0c0 5.7 7 11.7 7 11.7z"/><circle cx="12" cy="9.8" r="2.6"/></symbol>
+<symbol id="i-tickets" viewBox="0 0 24 24"><path d="M3 7.5A2 2 0 015 5.5h14a2 2 0 012 2V10a2.2 2.2 0 000 4v2.5a2 2 0 01-2 2H5a2 2 0 01-2-2V14a2.2 2.2 0 000-4z"/><path d="M14.5 5.5v13" stroke-dasharray="1.6 2.2"/><path d="M7 10h4M7 13.5h3"/></symbol>
+<symbol id="i-drinks" viewBox="0 0 24 24"><path d="M4 4h16l-8 9z"/><path d="M12 13v7M8 20.5h8M7.2 7.6h9.6"/><circle cx="17.5" cy="3.5" r="2.2"/></symbol>
+<symbol id="i-chats" viewBox="0 0 24 24"><path d="M4 5.5h16v10.5H10l-5 4v-4H4z"/><path d="M8.5 10.8h.01M12 10.8h.01M15.5 10.8h.01" stroke-width="2.6"/></symbol>
+<symbol id="i-rewards" viewBox="0 0 24 24"><rect x="3.5" y="9" width="17" height="11.5" rx="1.5"/><path d="M2.5 9h19M12 9v11.5"/><path d="M12 9c-1.5-4-6-5-6-2.2C6 8.5 9 9 12 9zM12 9c1.5-4 6-5 6-2.2C18 8.5 15 9 12 9z"/></symbol>
+<symbol id="i-profile" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></symbol>
+<symbol id="i-heart" viewBox="0 0 24 24"><path d="M12 20.5s-8-4.7-8-10.6A4.4 4.4 0 0112 7.3a4.4 4.4 0 018 2.6c0 5.9-8 10.6-8 10.6z"/></symbol>
+<symbol id="i-star" viewBox="0 0 24 24"><path d="M12 2.8l2.8 5.8 6.3.9-4.6 4.4 1.1 6.3L12 17.2l-5.6 3 1.1-6.3-4.6-4.4 6.3-.9z"/></symbol>
+<symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></symbol>
+<symbol id="i-calendar" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15.5" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/></symbol>
+<symbol id="i-route" viewBox="0 0 24 24"><circle cx="6" cy="18" r="2.5"/><circle cx="18" cy="6" r="2.5"/><path d="M8.5 18H15a3 3 0 000-6H9a3 3 0 010-6h6.5"/></symbol>
+<symbol id="i-share" viewBox="0 0 24 24"><path d="M12 3v12M7.5 7.5L12 3l4.5 4.5"/><path d="M5 12v6.5A2 2 0 007 20.5h10a2 2 0 002-2V12"/></symbol>
+<symbol id="i-send" viewBox="0 0 24 24"><path d="M21 3L10 14M21 3l-6.5 18-3.5-7-7-3.5z"/></symbol>
+<symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+<symbol id="i-minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
+<symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+<symbol id="i-check" viewBox="0 0 24 24"><path d="M4.5 12.5l5 5 10-11"/></symbol>
+<symbol id="i-back" viewBox="0 0 24 24"><path d="M19 12H5M11 6l-6 6 6 6"/></symbol>
+<symbol id="i-ext" viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-9 9M18 14v4.5a1.5 1.5 0 01-1.5 1.5h-11A1.5 1.5 0 014 18.5v-11A1.5 1.5 0 015.5 6H10"/></symbol>
+<symbol id="i-locate" viewBox="0 0 24 24"><circle cx="12" cy="12" r="6.5"/><circle cx="12" cy="12" r="1.8" fill="currentColor"/><path d="M12 2v3.5M12 18.5V22M2 12h3.5M18.5 12H22"/></symbol>
+<symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 2.8l7.5 3v5.7c0 4.7-3.2 8.3-7.5 9.7-4.3-1.4-7.5-5-7.5-9.7V5.8z"/><path d="M8.6 12l2.4 2.4 4.6-4.9"/></symbol>
+<symbol id="i-phone" viewBox="0 0 24 24"><path d="M5 3.5h3.5l1.8 4.6-2.3 1.4a11 11 0 006.5 6.5l1.4-2.3 4.6 1.8V19a1.5 1.5 0 01-1.5 1.5C10.3 20.5 3.5 13.7 3.5 5A1.5 1.5 0 015 3.5z"/></symbol>
+<symbol id="i-home" viewBox="0 0 24 24"><path d="M3.5 11L12 4l8.5 7"/><path d="M5.5 9.5v10h13v-10"/><path d="M10 19.5v-5h4v5"/></symbol>
+<symbol id="i-car" viewBox="0 0 24 24"><path d="M4 16.5v-4l2-5.5h12l2 5.5v4"/><path d="M3 12.5h18v4H3z"/><circle cx="7.5" cy="18" r="1.6"/><circle cx="16.5" cy="18" r="1.6"/><path d="M9.5 4h5"/></symbol>
+<symbol id="i-chat-help" viewBox="0 0 24 24"><path d="M4 5.5h16v10.5H10l-5 4v-4H4z"/><path d="M10 9a2 2 0 113 1.7c-.7.4-1 .8-1 1.5M12 14.2h.01"/></symbol>
+<symbol id="i-water" viewBox="0 0 24 24"><path d="M12 3s6 6.6 6 11a6 6 0 01-12 0c0-4.4 6-11 6-11z"/><path d="M9 14.5a3 3 0 003 3"/></symbol>
+<symbol id="i-users" viewBox="0 0 24 24"><circle cx="9" cy="8.5" r="3.5"/><path d="M2.5 20c1-3.5 3.5-5.5 6.5-5.5s5.5 2 6.5 5.5"/><path d="M15.5 5.3a3.5 3.5 0 010 6.4M17.5 14.8c2 .7 3.3 2.4 4 5.2"/></symbol>
+<symbol id="i-coin" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="5.5" stroke-width="1.2"/><path d="M12 9v6M10 10.5c0-1 .9-1.5 2-1.5s2 .5 2 1.3c0 1.9-4 1.1-4 3 0 .8.9 1.2 2 1.2s2-.5 2-1.5" stroke-width="1.3"/></symbol>
+<symbol id="i-spark" viewBox="0 0 24 24"><path d="M12 3v4M12 17v4M3 12h4M17 12h4M5.6 5.6l2.8 2.8M15.6 15.6l2.8 2.8M18.4 5.6l-2.8 2.8M8.4 15.6l-2.8 2.8"/></symbol>
+<symbol id="i-music" viewBox="0 0 24 24"><path d="M9 18V5.5l11-2v12.5"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="17.5" cy="16" r="2.5"/></symbol>
+<symbol id="i-trash" viewBox="0 0 24 24"><path d="M4.5 6.5h15M9.5 6.5V4h5v2.5M6.5 6.5l1 13.5h9l1-13.5"/></symbol>
+<symbol id="i-edit" viewBox="0 0 24 24"><path d="M4 20l1-4.5L16 4.5l3.5 3.5-11 11z"/><path d="M13.5 7l3.5 3.5"/></symbol>
+<symbol id="i-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5.5A1.5 1.5 0 0014.5 4h-9A1.5 1.5 0 004 5.5v9A1.5 1.5 0 005.5 16H8"/></symbol>
+<symbol id="i-install" viewBox="0 0 24 24"><rect x="6" y="2.5" width="12" height="19" rx="2.5"/><path d="M12 7v7M9 11l3 3 3-3M10.5 18.5h3"/></symbol>
+<symbol id="i-beer" viewBox="0 0 24 24"><path d="M5 8h10v11.5a1.5 1.5 0 01-1.5 1.5h-7A1.5 1.5 0 015 19.5z"/><path d="M15 10.5h2.5a2 2 0 012 2V15a2 2 0 01-2 2H15"/><path d="M4.5 8a2.5 2.5 0 012.6-3.4A3 3 0 0112.5 4a2.5 2.5 0 013 4"/><path d="M8.5 12v5.5M11.5 12v5.5" stroke-width="1.3"/></symbol>
+<symbol id="i-mocktail" viewBox="0 0 24 24"><path d="M7 7h10l-1.2 13a1.5 1.5 0 01-1.5 1.4H9.7a1.5 1.5 0 01-1.5-1.4z"/><path d="M13 7l2-5h2.5"/><path d="M7.6 12.5h8.8" stroke-width="1.3"/><circle cx="17.5" cy="7" r="2.6"/></symbol>
+<symbol id="i-club" viewBox="0 0 24 24"><path d="M5 16v-5M10 19V5M15 17V8M20 15v-4"/></symbol>
+<!-- moods -->
+<symbol id="m-calm" viewBox="0 0 24 24"><path d="M17.5 18H7a4.5 4.5 0 01-.6-9 6 6 0 0111.4 1.6A3.7 3.7 0 0117.5 18z"/><path d="M9 13.5c1 1 2 1 3 0s2-1 3 0" stroke-width="1.4"/></symbol>
+<symbol id="m-good" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M8 14c1 2 2.4 3 4 3s3-1 4-3"/><path d="M9 9.5h.01M15 9.5h.01" stroke-width="2.6"/></symbol>
+<symbol id="m-energetic" viewBox="0 0 24 24"><path d="M13.5 2.5L5 13.5h6l-1 8 8.5-11h-6z"/></symbol>
+<!-- prize types -->
+<symbol id="p-discount" viewBox="0 0 24 24"><path d="M3.5 12.4V4.5a1 1 0 011-1h7.9l8.6 8.6a1.4 1.4 0 010 2l-6.9 6.9a1.4 1.4 0 01-2 0z"/><path d="M8.5 14.5l5.5-5.5" stroke-width="1.5"/><circle cx="9" cy="9.6" r="1.2"/><circle cx="13.4" cy="14" r="1.2"/></symbol>
+<symbol id="p-softdrink" viewBox="0 0 24 24"><path d="M7 5.5h10l-.6 2v10l.6 2H7l.6-2v-10z"/><path d="M8.5 3.5h7v2h-7zM7.6 10h8.8M7.6 15h8.8"/></symbol>
+<symbol id="p-shot" viewBox="0 0 24 24"><path d="M6.5 5h11l-1.8 14.5h-7.4z"/><path d="M7.4 11h9.2"/><path d="M9 13.5l.4 3.5" stroke-width="1.3"/></symbol>
+<symbol id="p-cocktail" viewBox="0 0 24 24"><path d="M4 4.5h16l-8 8.5z"/><path d="M12 13v7M8 20.5h8M6.7 7.4h10.6"/><path d="M15 2.5l-2.5 6" stroke-width="1.4"/></symbol>
+<symbol id="p-entry" viewBox="0 0 24 24"><path d="M5 20.5V5a1.5 1.5 0 011.5-1.5h11A1.5 1.5 0 0119 5v15.5"/><path d="M3 20.5h18"/><circle cx="15.5" cy="12.5" r=".9" fill="currentColor"/><path d="M9 3.5L5 5"/></symbol>
+<symbol id="p-bundle" viewBox="0 0 24 24"><path d="M2.5 9.5a1.5 1.5 0 011.5-1.5h8a1.5 1.5 0 011.5 1.5v1a1.5 1.5 0 000 3v1A1.5 1.5 0 0112 16H4a1.5 1.5 0 01-1.5-1.5v-1a1.5 1.5 0 000-3z"/><path d="M14.5 4.5h7l-3.5 4v7M16 19.5h4"/></symbol>
+<symbol id="p-spin" viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 5v16M4 13h16M6.3 7.3l11.4 11.4M17.7 7.3L6.3 18.7" stroke-width="1.1"/><path d="M10 2.5h4L12 5.5z" fill="currentColor"/><circle cx="12" cy="13" r="2" fill="currentColor"/></symbol>
+<!-- club genre art (decorative, 64 grid) -->
+<symbol id="g-electronic" viewBox="0 0 64 64"><circle cx="32" cy="32" r="26" fill="none" stroke="currentColor" stroke-width="2.5"/><circle cx="32" cy="32" r="17" fill="none" stroke="currentColor" stroke-width="2.5"/><circle cx="32" cy="32" r="8" fill="currentColor"/><path d="M50 8l8 6-16 20" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></symbol>
+<symbol id="g-techno" viewBox="0 0 64 64"><g fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M4 32h6l4-14 6 28 6-34 6 40 6-30 6 22 4-12h12"/></g></symbol>
+<symbol id="g-hiphop" viewBox="0 0 64 64"><g fill="none" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round"><rect x="6" y="16" width="52" height="34" rx="5"/><circle cx="22" cy="33" r="8"/><circle cx="42" cy="33" r="8"/><circle cx="22" cy="33" r="2.5" fill="currentColor"/><circle cx="42" cy="33" r="2.5" fill="currentColor"/><path d="M20 16l4-8h16l4 8"/></g></symbol>
+<symbol id="g-house" viewBox="0 0 64 64"><g fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M8 54V30M18 54V18M28 54V36M38 54V12M48 54V26M58 54V40"/></g></symbol>
+<!-- drink illustrations, 64 grid, full colour -->
+<symbol id="d-water" viewBox="0 0 64 64">
+  <path d="M26.5 8h11v5.5l3.5 5.5v37.5a4 4 0 01-4 4H27a4 4 0 01-4-4V19l3.5-5.5z" fill="#35e6ff12"/>
+  <path d="M23 31c3-2.2 6 2 9 0s6-2.2 9 0v25.5a4 4 0 01-4 4H27a4 4 0 01-4-4z" fill="#35e6ff" opacity=".42"/>
+  <path d="M23 31c3-2.2 6 2 9 0s6-2.2 9 0" fill="none" stroke="#a8f6ff" stroke-width="1.6" stroke-linecap="round"/>
+  <rect x="23" y="21" width="18" height="7" rx="1" fill="#ff1493" opacity=".75"/>
+  <path d="M27 24.5h10" stroke="#fff" stroke-width="1.2" stroke-linecap="round" opacity=".8"/>
+  <path d="M26.5 8h11v5.5l3.5 5.5v37.5a4 4 0 01-4 4H27a4 4 0 01-4-4V19l3.5-5.5z" fill="none" stroke="#eafcff" stroke-width="2" stroke-linejoin="round"/>
+  <rect x="25.5" y="3.5" width="13" height="5.5" rx="1.6" fill="#35e6ff"/>
+  <path d="M26.5 37v15" stroke="#fff" stroke-width="2" stroke-linecap="round" opacity=".35"/>
+  <circle cx="34" cy="42" r="1.4" fill="#fff" opacity=".8"/><circle cx="31" cy="49" r="1" fill="#fff" opacity=".7"/><circle cx="36.5" cy="53" r="1.2" fill="#fff" opacity=".6"/>
+</symbol>
+<symbol id="d-cola" viewBox="0 0 64 64">
+  <path d="M14.5 17l4 39a4 4 0 004 3.5h19a4 4 0 004-3.5l4-39z" fill="#ffffff0a"/>
+  <path d="M16.2 27h31.6l-3 29a3 3 0 01-3 2.6H22.2a3 3 0 01-3-2.6z" fill="url(#g-cola)"/>
+  <path d="M16.2 27h31.6" stroke="#ff8a5c" stroke-width="1.6" opacity=".8"/>
+  <g stroke="#e8fbff" stroke-width="1.4" fill="#d9f7ff" fill-opacity=".28"><rect x="20" y="22" width="10" height="10" rx="2" transform="rotate(-12 25 27)"/><rect x="31" y="24" width="10" height="10" rx="2" transform="rotate(14 36 29)"/><rect x="25" y="34" width="9" height="9" rx="2" transform="rotate(6 29.5 38.5)" opacity=".7"/></g>
+  <path d="M42 4l-7.5 48" stroke="#ff1493" stroke-width="3.2" stroke-linecap="round"/>
+  <path d="M14.5 17l4 39a4 4 0 004 3.5h19a4 4 0 004-3.5l4-39" fill="none" stroke="#f5e9ee" stroke-width="2" stroke-linejoin="round"/>
+  <path d="M19 33l2.4 21" stroke="#fff" stroke-width="2" stroke-linecap="round" opacity=".3"/>
+  <circle cx="38" cy="47" r="1.2" fill="#ffb08f"/><circle cx="34" cy="52" r="1" fill="#ffb08f"/><circle cx="40" cy="41" r=".9" fill="#ffb08f"/>
+</symbol>
+<symbol id="d-lime" viewBox="0 0 64 64">
+  <path d="M20 12h24v43.5a4 4 0 01-4 4H24a4 4 0 01-4-4z" fill="#ffffff0a"/>
+  <path d="M21.2 22h21.6v33.5a3 3 0 01-3 3H24.2a3 3 0 01-3-3z" fill="#5fe0a0" opacity=".45"/>
+  <path d="M21.2 22h21.6" stroke="#b7ffd9" stroke-width="1.6"/>
+  <path d="M30 4l6 52" stroke="#35e6ff" stroke-width="3" stroke-linecap="round"/>
+  <g fill="#2fbf71" stroke="#9dffcb" stroke-width=".8"><path d="M24 22c-2-6 3-10 7-9-1 4-3 8-7 9z"/><path d="M33 21c1-6 7-7 10-5-2 3-5 6-10 5z"/><path d="M27 36c-3-3-1-7 2-7 0 3 0 5-2 7z" opacity=".8"/></g>
+  <circle cx="46" cy="14" r="8" fill="#c6f36b" stroke="#7fbf2a" stroke-width="1.6"/>
+  <circle cx="46" cy="14" r="5.2" fill="#e8ff9e"/>
+  <path d="M46 8.8v10.4M40.8 14h10.4M42.3 10.3l7.4 7.4M49.7 10.3l-7.4 7.4" stroke="#a6d64a" stroke-width="1"/>
+  <path d="M20 12h24v43.5a4 4 0 01-4 4H24a4 4 0 01-4-4z" fill="none" stroke="#effff6" stroke-width="2" stroke-linejoin="round"/>
+  <circle cx="35" cy="44" r="1.3" fill="#fff" opacity=".85"/><circle cx="28" cy="50" r="1" fill="#fff" opacity=".7"/><circle cx="38" cy="33" r="1" fill="#fff" opacity=".7"/>
+</symbol>
+<symbol id="d-berry" viewBox="0 0 64 64">
+  <path d="M15 9h34c0 15-7 24-17 24S15 24 15 9z" fill="#ffffff0a"/>
+  <path d="M16.3 13h31.4c-1 12-7.5 18.8-15.7 18.8S17.3 25 16.3 13z" fill="url(#g-berry)"/>
+  <path d="M16.3 13h31.4" stroke="#ffd2e8" stroke-width="1.6"/>
+  <path d="M43 2L31 18" stroke="#f5e9ee" stroke-width="1.6" stroke-linecap="round"/>
+  <circle cx="40" cy="6.5" r="3.6" fill="#a06bff"/><circle cx="36.3" cy="10.5" r="3.6" fill="#ff1493"/><circle cx="39" cy="5.5" r="1" fill="#fff" opacity=".7"/><circle cx="35.3" cy="9.6" r="1" fill="#fff" opacity=".7"/>
+  <path d="M15 9h34c0 15-7 24-17 24S15 24 15 9z" fill="none" stroke="#fff0f7" stroke-width="2" stroke-linejoin="round"/>
+  <path d="M32 33v20" stroke="#fff0f7" stroke-width="2.2"/>
+  <ellipse cx="32" cy="56" rx="11" ry="3.2" fill="#ffffff10" stroke="#fff0f7" stroke-width="2"/>
+  <path d="M19.5 15.5c.8 5 3 9 6.5 11.5" stroke="#fff" stroke-width="1.8" stroke-linecap="round" opacity=".4" fill="none"/>
+</symbol>
+<symbol id="d-beer" viewBox="0 0 64 64">
+  <path d="M17 13l3.5 43a4 4 0 004 3.5h15a4 4 0 004-3.5L47 13z" fill="url(#g-beer)" opacity=".85"/>
+  <path d="M15.5 16c-2-6 3-10 7-8 1-4 7-5 9.5-2 2.5-3 8-2.5 9.5 1 4-1.5 8 2 6.5 7 0 2.5-1.5 3.5-3 3.5H18c-1.5 0-2.5-.5-2.5-1.5z" fill="#fff8e6"/>
+  <path d="M46 24c6 0 8 3 8 9s-3 9-9 9" fill="none" stroke="#fff4dc" stroke-width="3" stroke-linecap="round"/>
+  <path d="M17.5 19l3 37a4 4 0 004 3.5h15a4 4 0 004-3.5l3-37" fill="none" stroke="#fff4dc" stroke-width="2" stroke-linejoin="round"/>
+  <path d="M23 25l2.4 27" stroke="#fff" stroke-width="2.2" stroke-linecap="round" opacity=".4"/>
+  <circle cx="34" cy="44" r="1.3" fill="#fff" opacity=".85"/><circle cx="38" cy="35" r="1" fill="#fff" opacity=".75"/><circle cx="31" cy="51" r="1.1" fill="#fff" opacity=".7"/><circle cx="36" cy="27" r=".9" fill="#fff" opacity=".7"/>
+</symbol>
+<symbol id="d-zero" viewBox="0 0 64 64">
+  <path d="M28 3.5h8v12c0 3 6.5 6 6.5 12.5v28a4 4 0 01-4 4h-13a4 4 0 01-4-4V28c0-6.5 6.5-9.5 6.5-12.5z" fill="#c9760f" opacity=".55"/>
+  <rect x="21.5" y="33" width="21" height="16" rx="2" fill="#35e6ff"/>
+  <text x="32" y="45" text-anchor="middle" font-family="Space Grotesk,sans-serif" font-weight="700" font-size="10" fill="#03161b">0.0</text>
+  <path d="M28 3.5h8v12c0 3 6.5 6 6.5 12.5v28a4 4 0 01-4 4h-13a4 4 0 01-4-4V28c0-6.5 6.5-9.5 6.5-12.5z" fill="none" stroke="#fff4dc" stroke-width="2" stroke-linejoin="round"/>
+  <rect x="27" y="1.5" width="10" height="4" rx="1.2" fill="#ffc45c"/>
+  <path d="M25 26v4M25 52v3" stroke="#fff" stroke-width="2" stroke-linecap="round" opacity=".45"/>
+</symbol>
+<symbol id="d-gin" viewBox="0 0 64 64">
+  <path d="M12 8h40c0 17-9 27-20 27S12 25 12 8z" fill="#ffffff0a"/>
+  <path d="M13.2 15h37.6c-1.4 11.5-9 18.5-18.8 18.5S14.6 26.5 13.2 15z" fill="#8fd8ff" opacity=".38"/>
+  <path d="M13.2 15h37.6" stroke="#d4f3ff" stroke-width="1.6"/>
+  <circle cx="24" cy="21" r="7" fill="#ffe26b" opacity=".9" stroke="#e6b400" stroke-width="1.4"/>
+  <circle cx="24" cy="21" r="4.4" fill="#fff3a8"/>
+  <path d="M24 16.6v8.8M19.6 21h8.8M20.9 17.9l6.2 6.2M27.1 17.9l-6.2 6.2" stroke="#e6c240" stroke-width=".9"/>
+  <circle cx="37" cy="24" r="2.3" fill="#6b5bff"/><circle cx="41" cy="20.5" r="2" fill="#7f6bff"/><circle cx="35" cy="19" r="1.8" fill="#6b5bff"/>
+  <path d="M44 4c-4 6-3 9 0 12" fill="none" stroke="#5fe0a0" stroke-width="1.8" stroke-linecap="round"/>
+  <path d="M12 8h40c0 17-9 27-20 27S12 25 12 8z" fill="none" stroke="#f2fbff" stroke-width="2" stroke-linejoin="round"/>
+  <path d="M32 35v17" stroke="#f2fbff" stroke-width="2.2"/>
+  <ellipse cx="32" cy="55.5" rx="12" ry="3.2" fill="#ffffff10" stroke="#f2fbff" stroke-width="2"/>
+  <circle cx="30" cy="28" r="1" fill="#fff"/><circle cx="34" cy="31" r=".8" fill="#fff"/>
+</symbol>
+<symbol id="d-mojito" viewBox="0 0 64 64">
+  <path d="M19 10h26l-2 46a4 4 0 01-4 3.5H25a4 4 0 01-4-3.5z" fill="#ffffff0a"/>
+  <path d="M19.8 19h24.4l-1.6 37a3 3 0 01-3 2.6H24.4a3 3 0 01-3-2.6z" fill="#c8f7b0" opacity=".32"/>
+  <g fill="#e9fbff" fill-opacity=".45" stroke="#ffffff" stroke-opacity=".6" stroke-width=".8"><rect x="23" y="21" width="6" height="6" rx="1.2" transform="rotate(10 26 24)"/><rect x="31" y="23" width="6" height="6" rx="1.2" transform="rotate(-14 34 26)"/><rect x="26" y="30" width="5" height="5" rx="1" transform="rotate(22 28.5 32.5)"/><rect x="34" y="33" width="5" height="5" rx="1"/></g>
+  <g fill="#2fbf71" stroke="#9dffcb" stroke-width=".8"><path d="M22 19c-3-6 2-10 6-9 0 4-2 8-6 9z"/><path d="M30 18c0-6 6-8 9-6-1 3-4 6-9 6z"/><path d="M37 19c2-5 7-5 9-2-2 2-5 4-9 2z"/><path d="M26 44c-3-3-1-7 2-7 1 3 0 5-2 7z" opacity=".85"/><path d="M35 48c3-2 6 0 6 3-3 0-5 0-6-3z" opacity=".85"/></g>
+  <path d="M26 52c2-4 7-5 10-3-2 3-6 5-10 3z" fill="#9be15d" stroke="#5aa62a" stroke-width="1"/>
+  <path d="M38 3l-6 52" stroke="#ff1493" stroke-width="3" stroke-linecap="round"/>
+  <path d="M19 10h26l-2 46a4 4 0 01-4 3.5H25a4 4 0 01-4-3.5z" fill="none" stroke="#effff6" stroke-width="2" stroke-linejoin="round"/>
+</symbol>
+<!-- mystery pack art, 64 grid -->
+<symbol id="k-starter" viewBox="0 0 64 64"><path d="M32 4l5.5 17.5L55 27l-17.5 5.5L32 50l-5.5-17.5L9 27l17.5-5.5z" fill="url(#g-spark)" stroke="#e6fff1" stroke-width="1.5" stroke-linejoin="round"/><path d="M50 42l2.2 6.3L58.5 50l-6.3 2.2L50 58.5l-2.2-6.3L41.5 50l6.3-1.7z" fill="#c8ffde"/><circle cx="14" cy="50" r="3" fill="#5fe0a0"/><circle cx="51" cy="12" r="2.2" fill="#c8ffde"/></symbol>
+<symbol id="k-silver" viewBox="0 0 64 64"><path d="M18 10h28l12 14-26 32L6 24z" fill="url(#g-gem)" stroke="#e8fdff" stroke-width="1.5" stroke-linejoin="round"/><path d="M6 24h52M18 10l6 14 8-14 8 14 6-14M24 24l8 32 8-32" fill="none" stroke="#e8fdff" stroke-width="1.2" stroke-linejoin="round" opacity=".85"/><path d="M20 15l-3 6" stroke="#fff" stroke-width="2" stroke-linecap="round"/></symbol>
+<symbol id="k-gold" viewBox="0 0 64 64"><path d="M8 22l12 10 12-20 12 20 12-10-5 28H13z" fill="url(#g-crown)" stroke="#ffe0f0" stroke-width="1.5" stroke-linejoin="round"/><rect x="12" y="50" width="40" height="7" rx="2" fill="#ff1493" stroke="#ffe0f0" stroke-width="1.5"/><circle cx="8" cy="20" r="3.5" fill="#ffc45c"/><circle cx="32" cy="10" r="3.5" fill="#35e6ff"/><circle cx="56" cy="20" r="3.5" fill="#ffc45c"/><circle cx="32" cy="38" r="5" fill="#35e6ff" stroke="#fff" stroke-width="1.2"/><circle cx="20" cy="41" r="2.5" fill="#fff"/><circle cx="44" cy="41" r="2.5" fill="#fff"/></symbol>
+<symbol id="k-backstage" viewBox="0 0 64 64"><path d="M20 2l12 18M44 2L32 20" stroke="#ffc45c" stroke-width="3" stroke-linecap="round"/><rect x="28" y="17" width="8" height="6" rx="1.5" fill="#d9a441"/><rect x="14" y="22" width="36" height="38" rx="5" fill="url(#g-gold)" stroke="#fff3d1" stroke-width="1.5"/><rect x="26" y="26" width="12" height="3" rx="1.5" fill="#7a4a08"/><text x="32" y="47" text-anchor="middle" font-family="Space Grotesk,sans-serif" font-weight="700" font-size="13" fill="#3b2304">VIP</text><path d="M19 52h26" stroke="#7a4a08" stroke-width="2" stroke-dasharray="3 2"/></symbol>
+</svg>
 
 <aside>
   <a class="brand" href="#discover"><img src="logo.webp" alt="" width="44" height="44"><b>C-<span>Insight</span></b></a>
   <p class="tagline">NIGHTLIFE, CONNECTED</p>
   <nav class="nav" id="sidenav" aria-label="Main navigation"></nav>
+  <button class="aside-safe" data-act="safe"><svg class="ic"><use href="#i-shield"/></svg>Safe night</button>
   <div class="aside-foot">Your night.<br>Your <em>C-Insight.</em><small>Interactive concept app · 2026</small></div>
 </aside>
 <main>
@@ -398,8 +670,9 @@ dialog .stack{gap:14px}
     <a class="brand" href="#discover"><img src="logo.webp" alt="" width="36" height="36"><b>C-<span>Insight</span></b></a>
     <span class="demo-tag">CONCEPT APP · DEMO DATA</span>
     <span class="top-spacer"></span>
-    <button class="credit-pill num" id="credit-pill" data-act="go" data-arg="credits" aria-label="Open credits"><i></i><span id="credit-num">0</span></button>
-    <button class="avatar-btn" id="avatar" data-act="go" data-arg="profile" aria-label="Open profile">A</button>
+    <button class="icon-btn safe" data-act="safe" aria-label="Safe night"><svg class="ic"><use href="#i-shield"/></svg></button>
+    <button class="credit-pill num" id="credit-pill" data-act="go" data-arg="credits" aria-label="Open credits"><svg class="ic"><use href="#i-coin"/></svg><span id="credit-num">0</span><span class="lbl">credits</span></button>
+    <button class="avatar-btn" data-act="go" data-arg="profile" aria-label="Open profile"><span id="avatar">A</span></button>
   </header>
   <div id="view"></div>
   <footer>Club information for Brücks, Ritter Butzke and Kowalski comes from their official websites (researched 12 October 2026). BLAUWERK and NACHTGARTEN are fictional. Events, ratings, fullness, friends and rewards are demo data. C-Insight has no partnership or live connection with any club.</footer>
@@ -407,6 +680,7 @@ dialog .stack{gap:14px}
 <nav class="tabbar" id="tabbar" aria-label="App navigation"></nav>
 <dialog id="modal" aria-labelledby="dlg-title"></dialog>
 <div id="toast" role="status" aria-live="polite" hidden></div>
+<canvas id="confetti" aria-hidden="true" hidden></canvas>
 
 <script>
 "use strict";
@@ -421,23 +695,14 @@ const LOGO = "logo.webp";
 const reduceMotion = () => window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
 const plural = (n, one, many = one + "s") => `${n} ${n === 1 ? one : many}`;
 const eur = n => new Intl.NumberFormat("en-IE", { style: "currency", currency: "EUR" }).format(n);
-
-/* ---------- icons ---------- */
-const I = {
-  discover: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 2l2.6 7.4L22 12l-7.4 2.6L12 22l-2.6-7.4L2 12l7.4-2.6z"/></svg>',
-  map: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 22s7-6.2 7-12a7 7 0 10-14 0c0 5.8 7 12 7 12z"/><circle cx="12" cy="10" r="2.6"/></svg>',
-  tickets: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M3 7a2 2 0 012-2h14a2 2 0 012 2v2.5a2.5 2.5 0 000 5V17a2 2 0 01-2 2H5a2 2 0 01-2-2v-2.5a2.5 2.5 0 000-5z"/><path d="M14 5v14" stroke-dasharray="2 2.4"/></svg>',
-  drinks: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M4 4h16l-8 9z"/><path d="M12 13v7M8 20h8"/></svg>',
-  chats: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M4 5h16v11H9l-5 4z"/></svg>',
-  rewards: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 3v18M3 12h18M5.6 5.6l12.8 12.8M18.4 5.6L5.6 18.4" stroke-width="1.2"/><circle cx="12" cy="12" r="2.5" fill="currentColor"/></svg>',
-  profile: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>',
-  club: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 16v-5m5 8V5m5 12V8m5 7v-4"/></svg>',
-  flame: '<svg viewBox="0 0 32 40" aria-hidden="true"><path d="M18 1C20 11 8 13 11 22c-4-1-5-5-5-5C-3 30 4 39 16 39s19-13 11-23c0 6-3 8-3 8C29 13 18 1 18 1Z" fill="currentColor"/><path d="M17 23c0 6-7 6-6 11 2 6 12 3 10-3-2 1-3-5-4-8Z" fill="#ffd1a3" opacity=".85"/></svg>'
-};
+const ic = (name, cls = "") => `<svg class="ic ${cls}" aria-hidden="true"><use href="#${name}"/></svg>`;
+const art = (name, cls = "") => `<svg class="art ${cls}" viewBox="0 0 64 64" aria-hidden="true"><use href="#${name}"/></svg>`;
+const buzz = p => { try { navigator.vibrate?.(p); } catch {} };
+const FLAME = '<svg viewBox="0 0 32 40" aria-hidden="true"><path d="M18 1C20 11 8 13 11 22c-4-1-5-5-5-5C-3 30 4 39 16 39s19-13 11-23c0 6-3 8-3 8C29 13 18 1 18 1Z" fill="currentColor"/><path d="M17 23c0 6-7 6-6 11 2 6 12 3 10-3-2 1-3-5-4-8Z" fill="#ffd1a3" opacity=".85"/></svg>';
 
 /* ---------- data: clubs ---------- */
 const CLUBS = [
-  { id: 0, name: "Brücks", city: "Osnabrück", genre: "Mixed Music · Electronic", tone: "pink", mood: 94, rating: 4.7, reviews: 128,
+  { id: 0, name: "Brücks", city: "Osnabrück", genre: "Mixed Music · Electronic", art: "g-electronic", tone: "pink", mood: 94, rating: 4.7, reviews: 128,
     event: "After Hours", dow: 5, time: "22:00", price: 14, entryAge: 20, level: "Busy", bars: [1,2,2,3,4,4,3,3], coord: [52.2684896, 8.0598211], drinkDelta: 0,
     info: { description: "Warehouse and street-inspired setting with two areas: mixed music in the main area and electronic music in Kubik. DJ sets blend different genres with influences from hip-hop culture.",
       address: "Frankenstraße 25a, 49082 Osnabrück", hours: "Hours vary by event; check the official event calendar for start times.",
@@ -446,11 +711,11 @@ const CLUBS = [
       contact: "office@bruecks.club", website: "https://www.bruecks.club/", eventsUrl: "https://www.bruecks.club/events",
       sources: [{ label: "Concept & music", url: "https://www.bruecks.club/about" }, { label: "Address & contact", url: "https://www.bruecks.club/kontakt" },
         { label: "Event & admission", url: "https://www.bruecks.club/events/dynamite-main-2000er-2010er-kubik-techno-outdoor-house-16-10-2026" }] } },
-  { id: 1, name: "BLAUWERK", city: "Osnabrück", genre: "Techno", tone: "cyan", mood: 88, rating: 4.8, reviews: 96,
+  { id: 1, name: "BLAUWERK", city: "Osnabrück", genre: "Techno", art: "g-techno", tone: "cyan", mood: 88, rating: 4.8, reviews: 96,
     event: "Electric Motion", dow: 6, time: "23:00", price: 16, level: "Filling up", bars: [1,1,2,2,3,3,2,2], coord: [52.2745, 8.0505], drinkDelta: 0.5 },
-  { id: 2, name: "NACHTGARTEN", city: "Mainz", genre: "Hip-Hop", tone: "gold", mood: 79, rating: 4.5, reviews: 84,
+  { id: 2, name: "NACHTGARTEN", city: "Mainz", genre: "Hip-Hop", art: "g-hiphop", tone: "gold", mood: 79, rating: 4.5, reviews: 84,
     event: "Good Times", dow: 6, time: "22:00", price: 10, level: "Quiet", bars: [1,1,1,2,1,1,1,1], coord: [50.0022, 8.2693], drinkDelta: 0 },
-  { id: 3, name: "Ritter Butzke", city: "Berlin", genre: "Electronic", tone: "violet", mood: 91, rating: 4.6, reviews: 112,
+  { id: 3, name: "Ritter Butzke", city: "Berlin", genre: "Electronic", art: "g-electronic", tone: "violet", mood: 91, rating: 4.6, reviews: 112,
     event: "Berlin After Dark", dow: 6, time: "23:00", price: 18, entryAge: 18, level: "Packed", bars: [1,2,2,3,4,4,4,4], coord: [52.5030121, 13.4081361], drinkDelta: 1,
     info: { description: "A club in Berlin-Kreuzberg with an electronic music programme. When events run at the same time, one ticket gives access to all open dance floors.",
       address: "Ritterstraße 24–27, 10969 Berlin", hours: "Check the official event calendar for each event’s start time and opening hours.",
@@ -458,7 +723,7 @@ const CLUBS = [
       music: "Electronic music; line-ups and styles vary by event.", highlights: ["Multiple dance floors depending on the event", "Step-reduced access", "Toilets with accessibility features"],
       contact: "info@ritterbutzke.de", website: "https://club.ritterbutzke.com/", eventsUrl: "https://club.ritterbutzke.com/events",
       sources: [{ label: "Club & programme", url: "https://club.ritterbutzke.com/" }, { label: "Admission, address & access", url: "https://club.ritterbutzke.com/kontakt" }] } },
-  { id: 4, name: "Kowalski", city: "Stuttgart", genre: "House · Techno", tone: "pink", mood: 87, rating: 4.7, reviews: 103,
+  { id: 4, name: "Kowalski", city: "Stuttgart", genre: "House · Techno", art: "g-house", tone: "pink", mood: 87, rating: 4.7, reviews: 103,
     event: "Stuttgart Sessions", dow: 5, time: "23:00", price: 15, entryAge: 18, level: "Busy", bars: [1,1,2,2,3,3,3,3], coord: [48.7848116, 9.1784692], drinkDelta: 0.5,
     info: { description: "An electronic music club near Stuttgart Central Station. International acts and local residents bring house and techno, with a terrace for the warmer months.",
       address: "Kriegsbergstraße 28, 70174 Stuttgart", hours: "Friday and Saturday from 23:00. Terrace and garden opening depends on the season, weather and event.",
@@ -468,22 +733,31 @@ const CLUBS = [
       sources: [{ label: "Club, music & admission", url: "https://kowalskistuttgart.de/kowa-about/" }, { label: "Address, hours & contact", url: "https://kowalskistuttgart.de/infos-contact/" }] } }
 ];
 const LEVEL_RANK = { Quiet: 1, "Filling up": 2, Busy: 3, Packed: 4 };
-function nextDate(dow) { const d = new Date(); d.setHours(12, 0, 0, 0); d.setDate(d.getDate() + ((dow - d.getDay() + 7) % 7)); return d; }
-CLUBS.forEach(c => { c.dateObj = nextDate(c.dow); c.date = c.dateObj.toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long" }) + " · " + c.time; });
+function nextDate(dow, time) { const [h, m] = time.split(":").map(Number), d = new Date(); d.setSeconds(0, 0); d.setDate(d.getDate() + ((dow - d.getDay() + 7) % 7)); d.setHours(h, m); if (d < new Date(Date.now() - 6 * 3600e3)) d.setDate(d.getDate() + 7); return d; }
+CLUBS.forEach(c => { c.start = nextDate(c.dow, c.time); c.date = c.start.toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long" }) + " · " + c.time; });
 const clubById = id => CLUBS.find(c => c.id === +id);
+function untilText(d) {
+  const ms = d - Date.now();
+  if (ms <= 0) return ms > -6 * 3600e3 ? "Happening now" : "Ended";
+  const h = Math.floor(ms / 3600e3), m = Math.floor((ms % 3600e3) / 60e3);
+  if (h < 1) return `Starts in ${m} min`;
+  if (h < 24) return `Starts in ${h} h ${m} min`;
+  const days = Math.floor(h / 24); return `In ${plural(days, "day")} ${h % 24} h`;
+}
 
 /* ---------- data: drinks ---------- */
 const DRINKS = [
-  { id: "water", name: "Still water", category: "Alcohol-free", size: "330 ml", price: 3.5, icon: "◌", description: "Chilled still mineral water.", score: 4.5, count: 24 },
-  { id: "cola", name: "Cola", category: "Alcohol-free", size: "330 ml", price: 4, icon: "◒", description: "Classic cola, served over ice.", score: 4.2, count: 38 },
-  { id: "lime", name: "Lime & mint fizz", category: "Mocktails", size: "300 ml", price: 7, icon: "✧", description: "Lime, fresh mint and sparkling water. 0% alcohol.", score: 4.8, count: 52 },
-  { id: "berry", name: "Berry sunset", category: "Mocktails", size: "300 ml", price: 7.5, icon: "✿", description: "Mixed berries, lemon and soda. 0% alcohol.", score: 4.7, count: 41 },
-  { id: "beer", name: "Draft pilsner", category: "Beer", size: "330 ml", price: 5, icon: "◫", description: "Crisp draft pilsner.", score: 4.3, count: 62 },
-  { id: "zero", name: "Alcohol-free beer", category: "Alcohol-free", size: "330 ml", price: 5, icon: "◫", description: "A refreshing alcohol-free option.", score: 4.4, count: 28 },
-  { id: "gin", name: "Gin & tonic", category: "Cocktails", size: "250 ml", price: 10, icon: "♧", description: "Gin, tonic and a citrus garnish.", score: 4.6, count: 57 },
-  { id: "mojito", name: "Mojito", category: "Cocktails", size: "300 ml", price: 11, icon: "✦", description: "White rum, lime, mint and soda.", score: 4.7, count: 73 }
+  { id: "water", name: "Still water", category: "Alcohol-free", size: "330 ml", price: 3.5, art: "d-water", glow: "#35e6ff55", alc: false, fizz: false, description: "Chilled still mineral water.", score: 4.5, count: 24 },
+  { id: "cola", name: "Cola", category: "Alcohol-free", size: "330 ml", price: 4, art: "d-cola", glow: "#ff6a3d50", alc: false, fizz: true, description: "Classic cola, served over ice.", score: 4.2, count: 38 },
+  { id: "lime", name: "Lime & mint fizz", category: "Mocktails", size: "300 ml", price: 7, art: "d-lime", glow: "#5fe0a055", alc: false, fizz: true, description: "Lime, fresh mint and sparkling water. 0% alcohol.", score: 4.8, count: 52 },
+  { id: "berry", name: "Berry sunset", category: "Mocktails", size: "300 ml", price: 7.5, art: "d-berry", glow: "#ff3d9a55", alc: false, fizz: false, description: "Mixed berries, lemon and soda. 0% alcohol.", score: 4.7, count: 41 },
+  { id: "beer", name: "Draft pilsner", category: "Beer", size: "330 ml", price: 5, art: "d-beer", glow: "#ffc45c55", alc: true, fizz: true, description: "Crisp draft pilsner.", score: 4.3, count: 62 },
+  { id: "zero", name: "Alcohol-free beer", category: "Alcohol-free", size: "330 ml", price: 5, art: "d-zero", glow: "#ffc45c40", alc: false, fizz: true, description: "A refreshing alcohol-free option.", score: 4.4, count: 28 },
+  { id: "gin", name: "Gin & tonic", category: "Cocktails", size: "250 ml", price: 10, art: "d-gin", glow: "#8fd8ff50", alc: true, fizz: true, description: "Gin, tonic and a citrus garnish.", score: 4.6, count: 57 },
+  { id: "mojito", name: "Mojito", category: "Cocktails", size: "300 ml", price: 11, art: "d-mojito", glow: "#9be15d50", alc: true, fizz: false, description: "White rum, lime, mint and soda.", score: 4.7, count: 73 }
 ];
-const DRINK_CATS = ["All", "Alcohol-free", "Mocktails", "Beer", "Cocktails"];
+const DRINK_CATS = [["All", "i-spark"], ["Alcohol-free", "i-water"], ["Mocktails", "i-mocktail"], ["Beer", "i-beer"], ["Cocktails", "p-cocktail"]];
+const drinkById = id => DRINKS.find(d => d.id === id);
 
 /* ---------- data: rewards ---------- */
 const MILESTONES = [1, 5, 10, 15, 20];
@@ -502,40 +776,40 @@ const TIERS = {
   20: { name: "The Afterparty Club", pool: [COCKTAIL, ENTRY, { ...ENTRY, label: "Free entry + cloakroom", short: "ENTRY + COAT" }, BUNDLE, { type: "cocktail", label: "Two cocktails or mocktails", short: "2 COCKTAILS" }, BUNDLE] }
 };
 const PACKS = [
-  { id: "starter", name: "Warm-up", cost: 100, tag: "Small perks", glyph: "✧", description: "A little boost for your next night.", pool: TIERS[1].pool },
-  { id: "silver", name: "Night Shift", cost: 300, tag: "Better perks", glyph: "◇", description: "Bigger discounts, with a drink in the mix.", pool: TIERS[5].pool },
-  { id: "gold", name: "Headliner", cost: 600, tag: "Premium perks", glyph: "✦", description: "Cocktails, free entry and serious discounts.", pool: TIERS[15].pool },
-  { id: "backstage", name: "Backstage", cost: 1000, tag: "The big night", glyph: "♜", description: "Entry, cocktails and night-out bundles.", pool: TIERS[20].pool }
+  { id: "starter", name: "Warm-up", cost: 100, tag: "Small perks", art: "k-starter", glow: "#5fe0a0", description: "A little boost for your next night.", pool: TIERS[1].pool },
+  { id: "silver", name: "Night Shift", cost: 300, tag: "Better perks", art: "k-silver", glow: "#35e6ff", description: "Bigger discounts, with a drink in the mix.", pool: TIERS[5].pool },
+  { id: "gold", name: "Headliner", cost: 600, tag: "Premium perks", art: "k-gold", glow: "#ff1493", description: "Cocktails, free entry and serious discounts.", pool: TIERS[15].pool },
+  { id: "backstage", name: "Backstage", cost: 1000, tag: "The big night", art: "k-backstage", glow: "#ffc45c", description: "Entry, cocktails and night-out bundles.", pool: TIERS[20].pool }
 ];
 const CREDIT_PER_REVIEW = 100;
 const VOUCHER_DAYS = 90;
+const prizeIcon = t => ({ discount: "p-discount", softdrink: "p-softdrink", shot: "p-shot", cocktail: "p-cocktail", entry: "p-entry", bundle: "p-bundle", spin: "p-spin" })[t] || "p-discount";
 
 /* ---------- state ---------- */
 const STORE_KEY = "pulse-app-v1";      // kept so earlier demo progress carries over
 const freshChats = () => [
   { id: "mia", name: "Mia", group: false, members: [], messages: [{ text: "So good meeting you on the dance floor! Same place next Friday?", own: false, at: Date.now() - 864e5 }] },
-  { id: "crew", name: "The Night Crew", group: true, members: ["Mia", "Ben", "Leo"], messages: [{ text: "Meet at the entrance at 11?", own: false, at: Date.now() - 3600e3 }] }
+  { id: "crew", name: "The Night Crew", group: true, members: ["Mia", "Ben", "Leo"], messages: [{ text: "Meet at the entrance at 11?", own: false, from: "Ben", at: Date.now() - 3600e3 }] }
 ];
 const defaults = () => ({
-  schema: 2, name: "Alex", handle: "alex.cinsight", private: true, location: false, demoMapFriends: true,
+  schema: 3, name: "Alex", handle: "alex.cinsight", private: true, location: false, demoMapFriends: true,
   favorites: [], friends: ["Mia", "Ben", "Leo"], tickets: [], visited: [], mood: {},
-  reviewLog: [], reviewActivityDays: [], drinkReviews: {}, rewards: [], creditLedger: [], chats: freshChats(), mapStyle: "dark"
+  reviewLog: [], reviewActivityDays: [], drinkReviews: {}, rewards: [], creditLedger: [], chats: freshChats(), mapStyle: "dark",
+  tab: { night: "", items: [] }
 });
 let state = load();
 function load() {
   let raw = {};
   try { raw = JSON.parse(localStorage.getItem(STORE_KEY) || "{}") || {}; } catch { raw = {}; }
   const s = { ...defaults(), ...raw };
-  // migrations from the first build
   const oldMoods = { ruhig: "calm", gut: "good", energiegeladen: "energetic" };
   s.mood = Object.fromEntries(Object.entries(s.mood || {}).map(([k, v]) => [k, oldMoods[v] || v]));
-  if (!Array.isArray(s.reviewLog) || !raw.reviewLog) {
-    s.reviewLog = Array.isArray(raw.reviewLog) ? raw.reviewLog : Object.entries(raw.ratings || {}).map(([club, rating]) => ({ key: club + ":legacy", club: +club, night: "legacy", rating, text: (raw.reviewTexts || {})[club] || "" }));
-  }
+  if (!Array.isArray(raw.reviewLog)) s.reviewLog = Object.entries(raw.ratings || {}).map(([club, rating]) => ({ key: club + ":legacy", club: +club, night: "legacy", rating, text: (raw.reviewTexts || {})[club] || "" }));
   if (!Array.isArray(s.chats)) s.chats = freshChats();
   s.chats.forEach(c => { c.members = c.members || []; c.messages = c.messages || []; });
+  if (!s.tab || !Array.isArray(s.tab.items)) s.tab = { night: "", items: [] };
   ["paired", "pulse", "color", "hue", "wheelRadius", "ratings", "reviewTexts", "group"].forEach(k => delete s[k]);
-  s.schema = 2;
+  s.schema = 3;
   return s;
 }
 function save() { try { localStorage.setItem(STORE_KEY, JSON.stringify(state)); } catch {} }
@@ -589,9 +863,10 @@ function prizeTerms(r) {
 const rewardWhere = r => (r.club == null ? "Any participating event" : esc(clubById(r.club)?.name || "Club") + " · next event");
 const expired = r => Date.now() - r.issued > VOUCHER_DAYS * 864e5;
 
-/* ---------- streak ---------- */
+/* ---------- streak + tonight ---------- */
 const berlinDay = (d = new Date()) => new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Berlin", year: "numeric", month: "2-digit", day: "2-digit" }).format(d);
 const shiftDay = (day, n) => { const d = new Date(day + "T12:00:00Z"); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); };
+const tonightKey = () => berlinDay(new Date(Date.now() - 8 * 3600e3)); // a night out runs until 8 am
 function streak() {
   const set = new Set(state.reviewActivityDays), today = berlinDay();
   let cur = 0, c = set.has(today) ? today : shiftDay(today, -1);
@@ -601,13 +876,20 @@ function streak() {
   return { cur, best, done: set.has(today), set, today };
 }
 function markReviewDay() { const t = berlinDay(); if (!state.reviewActivityDays.includes(t)) state.reviewActivityDays.push(t); }
+function tab() { if (state.tab.night !== tonightKey()) state.tab = { night: tonightKey(), items: [] }; return state.tab; }
+function tabStats() {
+  const t = tab(), items = t.items.map(x => ({ ...x, d: drinkById(x.id) })).filter(x => x.d);
+  const alc = items.filter(x => x.d.alc).length, water = items.filter(x => x.id === "water").length;
+  let sinceWater = 0; for (const x of items) { if (x.id === "water") sinceWater = 0; else if (x.d.alc) sinceWater++; }
+  return { items, alc, water, total: items.reduce((s, x) => s + x.price, 0), sinceWater };
+}
 
 /* boot-time bookkeeping */
 unlockMilestones(null); creditReviews(); save();
 
 /* ---------- ui helpers ---------- */
 const modal = $("#modal");
-function toast(msg) { const t = $("#toast"); t.textContent = msg; t.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(() => (t.hidden = true), 3200); }
+function toast(msg, icon = "i-check") { const t = $("#toast"); t.innerHTML = ic(icon) + `<span>${esc(msg)}</span>`; t.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(() => (t.hidden = true), 3200); }
 function openDialog(html) { modal.innerHTML = html; if (!modal.open) modal.showModal(); const f = $("[autofocus]", modal); if (f) f.focus(); }
 function closeDialog() { if (modal.open) modal.close(); }
 modal.addEventListener("click", e => { if (e.target === modal) closeDialog(); });
@@ -615,9 +897,24 @@ function head(eyebrow, h, sub) { return `<div class="page-head"><p class="eyebro
 function toggle(key, label, note) { return `<div class="setting"><div><strong>${label}</strong><small>${note}</small></div><button class="switch" role="switch" aria-checked="${!!state[key]}" aria-label="${label}" data-act="toggle" data-arg="${key}"></button></div>`; }
 function stars(n) { return "★".repeat(Math.round(n)) + "☆".repeat(5 - Math.round(n)); }
 const norm = v => String(v).toLocaleLowerCase("de").replace(/ä/g, "ae").replace(/ö/g, "oe").replace(/ü/g, "ue").replace(/ß/g, "ss").normalize("NFD").replace(/[̀-ͯ]/g, "");
+const eqBars = (n, cls = "eq") => `<div class="${cls}" aria-hidden="true">${Array.from({ length: n }, (_, i) => `<i style="--d:${((i * 37) % 11) / 10}"></i>`).join("")}</div>`;
+
+/* confetti */
+function confetti(colors = ["#ff1493", "#35e6ff", "#ffc45c", "#a06bff", "#ffffff"]) {
+  if (reduceMotion()) return;
+  const cv = $("#confetti"), ctx = cv.getContext("2d"), dpr = Math.min(2, devicePixelRatio || 1);
+  cv.hidden = false; cv.width = innerWidth * dpr; cv.height = innerHeight * dpr; ctx.scale(dpr, dpr);
+  const P = Array.from({ length: 140 }, () => ({ x: innerWidth / 2 + (Math.random() - .5) * 120, y: innerHeight * .42, vx: (Math.random() - .5) * 13, vy: -Math.random() * 13 - 4, r: Math.random() * 6 + 3, a: Math.random() * 6, va: (Math.random() - .5) * .3, c: colors[(Math.random() * colors.length) | 0], s: Math.random() < .5 }));
+  const t0 = performance.now();
+  (function frame(now) {
+    const k = now - t0; ctx.clearRect(0, 0, innerWidth, innerHeight);
+    P.forEach(p => { p.vy += .32; p.vx *= .99; p.x += p.vx; p.y += p.vy; p.a += p.va; ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.a); ctx.globalAlpha = Math.max(0, 1 - k / 2200); ctx.fillStyle = p.c; if (p.s) ctx.fillRect(-p.r / 2, -p.r, p.r, p.r * 2); else { ctx.beginPath(); ctx.arc(0, 0, p.r / 2, 0, 7); ctx.fill(); } ctx.restore(); });
+    if (k < 2200) requestAnimationFrame(frame); else { ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, cv.width, cv.height); cv.hidden = true; }
+  })(t0);
+}
 
 /* ---------- navigation ---------- */
-const TABS = [["discover", "Discover"], ["map", "Map"], ["tickets", "Tickets"], ["drinks", "Drinks"], ["chats", "Chats"], ["rewards", "Rewards"], ["profile", "Profile"]];
+const TABS = [["discover", "Discover", "i-discover"], ["map", "Map", "i-map"], ["tickets", "Tickets", "i-tickets"], ["drinks", "Drinks", "i-drinks"], ["chats", "Chats", "i-chats"], ["rewards", "Rewards", "i-rewards"], ["profile", "Profile", "i-profile"]];
 function route() {
   const h = decodeURIComponent(location.hash.slice(1));
   let m;
@@ -629,17 +926,20 @@ function route() {
 function go(hash) { if (location.hash.slice(1) === hash) render(); else location.hash = hash; window.scrollTo({ top: 0 }); }
 function drawNav(page) {
   const active = page === "club" ? "discover" : page === "credits" ? "rewards" : page === "connect" ? "chats" : page;
-  const btn = ([id, label]) => `<button data-act="go" data-arg="${id}" ${active === id ? 'aria-current="page"' : ""}>${I[id]}<span>${label}</span></button>`;
+  const btn = ([id, label, icon]) => `<button data-act="go" data-arg="${id}" ${active === id ? 'aria-current="page"' : ""}>${ic(icon)}<span>${label}</span></button>`;
   $("#sidenav").innerHTML = TABS.map(btn).join("");
   $("#tabbar").innerHTML = TABS.filter(t => t[0] !== "profile").map(btn).join("");
 }
+let lastPage = "";
 function render() {
   Map2.destroy();
-  const r = route();
+  const r = route(), v = $("#view");
   drawNav(r.page);
   const views = { discover, map: mapPage, tickets, drinks, chats, rewards, credits, profile, club: () => clubPage(r.club), connect: () => connectPage(r.handle) };
-  $("#view").innerHTML = views[r.page]();
-  $("#credit-num").textContent = creditLabel() + " credits";
+  v.innerHTML = views[r.page]();
+  const key = r.page + (r.club?.id ?? "");
+  if (key !== lastPage) { v.classList.remove("enter"); void v.offsetWidth; v.classList.add("enter"); lastPage = key; }
+  $("#credit-num").textContent = creditLabel();
   $("#avatar").textContent = (state.name.trim()[0] || "A").toUpperCase();
   document.title = "C-Insight";
   if (r.page === "map") Map2.init();
@@ -656,12 +956,15 @@ function meter(c, large = false) {
   <div class="bars-axis"><span>Earlier tonight</span><span>Now</span></div></div>`;
 }
 function clubCard(c) {
-  const fav = state.favorites.includes(c.id);
+  const fav = state.favorites.includes(c.id), has = state.tickets.some(t => t.club === c.id);
   return `<article class="club-card">
-    <div class="cover tone-${c.tone}"><span class="pill" style="align-self:flex-start;background:#0007">${esc(c.genre)}</span><span class="club-name">${esc(c.name)}</span>
-      <button class="fav" data-act="fav" data-arg="${c.id}" aria-pressed="${fav}" aria-label="${fav ? "Remove " + esc(c.name) + " from favourites" : "Save " + esc(c.name) + " as favourite"}">${fav ? "♥" : "♡"}</button></div>
+    <div class="cover tone-${c.tone}"><svg class="genre-art" viewBox="0 0 64 64" aria-hidden="true"><use href="#${c.art}"/></svg>
+      <span class="pill" style="align-self:flex-start;background:#0007">${esc(c.genre)}</span>
+      <div class="cover-bottom"><span class="club-name">${esc(c.name)}</span>${eqBars(5, "mini-eq")}</div>
+      <button class="fav" data-act="fav" data-arg="${c.id}" aria-pressed="${fav}" aria-label="${fav ? "Remove " + esc(c.name) + " from favourites" : "Save " + esc(c.name) + " as favourite"}">${ic("i-heart")}</button></div>
     <div class="card-body">
-      <div class="row"><span class="sub">${esc(c.city)}</span><span class="pill num">★ ${c.rating.toFixed(1)} · demo</span></div>
+      <div class="row"><span class="sub">${ic("i-map")} ${esc(c.city)}</span><span class="pill num">${ic("i-star")} ${c.rating.toFixed(1)} · demo</span></div>
+      <div class="event-line">${ic("i-calendar")}<span><b>${esc(c.event)}</b> · ${c.start.toLocaleDateString("en-GB", { weekday: "short" })} ${c.time}</span>${has ? `<span class="pill ok">${ic("i-tickets")}Ticket</span>` : ""}</div>
       ${c.info ? `<p class="desc">${esc(c.info.description)}</p><span class="source-tag">Info from the official club website</span>` : `<p class="desc">${esc(c.event)} · ${esc(c.genre)}. A fictional club used to show the app.</p><span class="source-tag">Fictional demo club</span>`}
       ${meter(c)}
       <button class="btn ghost full" data-act="go" data-arg="club-${c.id}">Explore ${esc(c.name)}</button>
@@ -672,9 +975,17 @@ function clubList() {
   let list = CLUBS.filter(c => (ui.filter === "All" || c.city === ui.filter || (ui.filter === "Favourites" && state.favorites.includes(c.id))) && norm(`${c.name} ${c.city} ${c.genre} ${c.event}`).includes(q));
   if (ui.sort === "rating") list.sort((a, b) => b.rating - a.rating);
   if (ui.sort === "busy") list.sort((a, b) => LEVEL_RANK[b.level] - LEVEL_RANK[a.level]);
-  if (ui.sort === "date") list.sort((a, b) => a.dateObj - b.dateObj || a.time.localeCompare(b.time));
+  if (ui.sort === "date") list.sort((a, b) => a.start - b.start);
   if (ui.sort === "picks") list.sort((a, b) => (state.favorites.includes(b.id) - state.favorites.includes(a.id)) || b.mood - a.mood);
   return list.length ? list.map(clubCard).join("") : `<div class="empty"><h3>No clubs match.</h3><p class="sub">${ui.filter === "Favourites" ? "Tap the heart on a club to save it here." : "Try another name, city or genre."}</p><button class="btn ghost" data-act="clear-search">Show all clubs</button></div>`;
+}
+function nextUp() {
+  const mine = state.tickets.map(t => clubById(t.club)).filter(Boolean).sort((a, b) => a.start - b.start)[0];
+  const c = mine || [...CLUBS].sort((a, b) => (state.favorites.includes(b.id) - state.favorites.includes(a.id)) || a.start - b.start)[0];
+  return `<section class="next-up" aria-label="Next up">
+    <div class="when"><span>${c.start.toLocaleDateString("en-GB", { weekday: "short" }).toUpperCase()}</span><b>${c.start.getDate()}</b></div>
+    <div style="min-width:0"><p class="eyebrow ${mine ? "" : "cyan"}">${mine ? "Your next night" : "Coming up"}</p><strong>${esc(c.event)} · ${esc(c.name)}</strong><div class="countdown num" data-countdown="${+c.start}">${untilText(c.start)}</div></div>
+    <button class="btn ${mine ? "ghost" : ""}" data-act="go" data-arg="${mine ? "tickets" : "club-" + c.id}">${mine ? ic("i-tickets") + "Show ticket" : "See event"}</button></section>`;
 }
 function discover() {
   const cities = ["All", ...new Set(CLUBS.map(c => c.city)), "Favourites"];
@@ -685,55 +996,64 @@ function discover() {
       <p class="eyebrow cyan">Good nights · new connections</p>
       <h2>The night ends.<br>The connection doesn’t.</h2>
       <div class="hero-stats num"><div><b>${CLUBS.length}</b><span>clubs in ${new Set(CLUBS.map(c => c.city)).size} cities</span></div><div><b>${state.tickets.length}</b><span>${state.tickets.length === 1 ? "ticket" : "tickets"} saved</span></div><div><b>${s.cur}</b><span>day review streak</span></div></div>
-      <div class="row" style="justify-content:flex-start"><button class="btn" data-act="scroll" data-arg="clubgrid">Explore clubs</button><button class="btn ghost" data-act="go" data-arg="map">Open the night map</button></div>
+      <div class="row start"><button class="btn" data-act="scroll" data-arg="clubgrid">Explore clubs</button><button class="btn ghost" data-act="go" data-arg="map">${ic("i-map")}Night map</button></div>
     </div>
     <img class="hero-logo" src="${LOGO}" alt="C-Insight neon logo" width="180" height="180">
+    ${eqBars(48)}
   </section>
+  ${nextUp()}
   <section class="stack" style="gap:18px">
     <div class="section-head"><h2>Your next dance floor</h2><span class="pill">Demo preview</span></div>
     <div class="disc-tools">
       <label class="field">Search<input type="search" id="search" placeholder="Club, city, genre or event" value="${esc(ui.search)}" autocomplete="off"></label>
       <label class="field sort">Sort<select id="sort">${[["picks", "Your picks"], ["date", "Next event"], ["rating", "Top rated"], ["busy", "Busiest now"]].map(([v, l]) => `<option value="${v}" ${ui.sort === v ? "selected" : ""}>${l}</option>`).join("")}</select></label>
     </div>
-    <div class="chips" role="group" aria-label="Filter by city">${cities.map(f => `<button class="chip" data-act="filter" data-arg="${f}" aria-pressed="${f === ui.filter}">${f === "Favourites" ? `♥ Favourites (${state.favorites.length})` : f}</button>`).join("")}</div>
+    <div class="chips" role="group" aria-label="Filter by city">${cities.map(f => `<button class="chip" data-act="filter" data-arg="${f}" aria-pressed="${f === ui.filter}">${f === "Favourites" ? `${ic("i-heart")} Favourites (${state.favorites.length})` : f}</button>`).join("")}</div>
     <div class="club-grid" id="clubgrid">${clubList()}</div>
-  </section>`;
+  </section>
+  ${safeCard()}`;
+}
+function safeCard() {
+  return `<section class="panel safe-card"><div class="shield">${ic("i-shield")}</div><div class="stack" style="gap:4px"><p class="eyebrow" style="color:var(--ok)">Safe night</p><h3>Look after yourself and your crew.</h3><p class="sub">Emergency numbers, “Ist Luisa hier?”, a water check and a home-safe message to your crew.</p></div><button class="btn ok" data-act="safe">${ic("i-shield")}Open Safe night</button></section>`;
 }
 function clubPage(c) {
   const i = c.info, myMood = state.mood[c.id], has = state.tickets.some(t => t.club === c.id);
   const myReviews = state.reviewLog.filter(r => r.club === c.id);
   const facts = i ? [["Address", i.address], ["Music & floors", i.music], ["Opening hours", i.hours], ["Admission", i.entry], ["Contact", i.contact]] : [];
-  return `<button class="back" data-act="go" data-arg="discover">← All clubs</button>
-  <section class="cover club-hero tone-${c.tone}"><div class="row" style="align-items:flex-start"><span class="pill" style="background:#0007">${esc(c.city)} · ${esc(c.genre)}</span>
-    <button class="btn ghost" style="background:#0007" data-act="fav" data-arg="${c.id}" aria-pressed="${state.favorites.includes(c.id)}">${state.favorites.includes(c.id) ? "♥ Saved" : "♡ Save"}</button></div>
+  const fav = state.favorites.includes(c.id);
+  return `<button class="back" data-act="go" data-arg="discover">${ic("i-back")} All clubs</button>
+  <section class="cover club-hero tone-${c.tone}"><svg class="genre-art" viewBox="0 0 64 64" aria-hidden="true"><use href="#${c.art}"/></svg>
+    <div class="row" style="align-items:flex-start"><span class="pill" style="background:#0007">${esc(c.city)} · ${esc(c.genre)}</span>
+    <button class="btn ghost" style="background:#0007" data-act="fav" data-arg="${c.id}" aria-pressed="${fav}">${fav ? `<svg class="ic" style="fill:var(--pink);color:var(--pink)"><use href="#i-heart"/></svg> Saved` : ic("i-heart") + " Save"}</button></div>
     <div class="stack" style="gap:8px"><span class="club-name">${esc(c.name)}</span><span class="num" style="color:#e9dfe6">★ ${c.rating.toFixed(1)} · ${c.reviews} demo reviews${myReviews.length ? ` · ${plural(myReviews.length, "review")} by you` : ""}</span></div></section>
   ${i ? `<section class="panel stack" aria-label="About ${esc(c.name)}">
       <div class="row"><div><p class="eyebrow">Get to know the club</p><h2>About ${esc(c.name)}</h2></div><span class="pill cyan">Official club information</span></div>
       <p style="max-width:70ch">${esc(i.description)}</p>
       <div class="chips">${i.highlights.map(h => `<span class="pill">${esc(h)}</span>`).join("")}</div>
       <dl class="facts">${facts.map(([k, v]) => `<div><dt>${k}</dt><dd>${esc(v)}</dd></div>`).join("")}</dl>
-      <div class="row" style="justify-content:flex-start"><a class="btn" href="${i.website}" target="_blank" rel="noopener noreferrer">Club website ↗</a><a class="btn ghost" href="${i.eventsUrl}" target="_blank" rel="noopener noreferrer">Real events & tickets ↗</a><button class="btn ghost" data-act="map-club" data-arg="${c.id}">Show on night map</button></div>
+      <div class="row start"><a class="btn" href="${i.website}" target="_blank" rel="noopener noreferrer">Club website ${ic("i-ext")}</a><a class="btn ghost" href="${i.eventsUrl}" target="_blank" rel="noopener noreferrer">Real events & tickets ${ic("i-ext")}</a><button class="btn ghost" data-act="map-club" data-arg="${c.id}">${ic("i-map")}Show on night map</button></div>
       <p class="sources"><span>Sources:</span>${i.sources.map(s => `<a href="${s.url}" target="_blank" rel="noopener noreferrer">${esc(s.label)}</a>`).join("")}<span>Researched 12 October 2026. Check hours and entry rules with the club before you go.</span></p>
     </section>`
-    : `<section class="panel stack"><p class="eyebrow">Demo club</p><p class="sub">${esc(c.name)} is fictional. There is no real address, opening hours or club information.</p><div><button class="btn ghost" data-act="map-club" data-arg="${c.id}">Show example pin on map</button></div></section>`}
+    : `<section class="panel stack"><p class="eyebrow">Demo club</p><p class="sub">${esc(c.name)} is fictional. There is no real address, opening hours or club information.</p><div><button class="btn ghost" data-act="map-club" data-arg="${c.id}">${ic("i-map")}Show example pin on map</button></div></section>`}
   <div class="two">
     <div class="stack" style="gap:22px">
       <section class="panel stack"><div class="row"><h2>The feel of the night</h2><span class="pill pink">Demo</span></div>${meter(c, true)}<p class="note">Illustrative trend from quiet to packed. C-Insight never shows individual guest counts.</p></section>
       <section class="panel stack"><h3>How’s your night feeling?</h3>
-        <div class="mood-row" role="group" aria-label="Your mood">${[["calm", "☁", "Calm"], ["good", "☺", "Good"], ["energetic", "ϟ", "Energetic"]].map(([m, g, l]) => `<button data-act="mood" data-arg="${m}" data-club="${c.id}" aria-pressed="${myMood === m}"><b aria-hidden="true">${g}</b>${l}</button>`).join("")}</div>
-        <button class="btn full" data-act="review" data-arg="${c.id}">${myReviews.length ? "Review another night here" : "Review a night · earn 100 credits"}</button>
-        <button class="btn ghost full" data-act="club-drinks" data-arg="${c.id}">Drink menu & ratings</button>
+        <div class="mood-row" role="group" aria-label="Your mood">${[["calm", "m-calm", "Calm"], ["good", "m-good", "Good"], ["energetic", "m-energetic", "Energetic"]].map(([m, g, l]) => `<button data-act="mood" data-arg="${m}" data-club="${c.id}" aria-pressed="${myMood === m}">${ic(g)}${l}</button>`).join("")}</div>
+        <button class="btn full" data-act="review" data-arg="${c.id}">${ic("i-star")}${myReviews.length ? "Review another night here" : "Review a night · earn 100 credits"}</button>
+        <button class="btn ghost full" data-act="club-drinks" data-arg="${c.id}">${ic("i-drinks")}Drink menu & ratings</button>
       </section>
     </div>
     <section class="panel stack"><p class="eyebrow">Demo event</p><h2>${esc(c.event)}</h2><p class="sub">${esc(c.date)}<br>${esc(c.genre)} · Ages ${c.entryAge || 18}+</p>
+      <div class="countdown num" data-countdown="${+c.start}">${untilText(c.start)}</div>
       <div class="ticket-line"><div><h3 style="margin:0">Regular ticket</h3><p class="sub">Entry for one person</p></div><strong class="num">${eur(c.price)}</strong></div>
-      <button class="btn full" data-act="${has ? "go" : "buy"}" data-arg="${has ? "tickets" : c.id}">${has ? "View your demo ticket" : "Get demo ticket"}</button>
+      <button class="btn full" data-act="${has ? "go" : "buy"}" data-arg="${has ? "tickets" : c.id}">${ic("i-tickets")}${has ? "View your demo ticket" : "Get demo ticket"}</button>
+      <button class="btn cyan full" data-act="plan" data-arg="${c.id}">${ic("i-users")}Plan this night with your crew</button>
       <p class="note">No payment and no valid admission. Event name, date and price are fictional examples.</p>
     </section>
   </div>`;
 }
 function qrSvg(text) {
-  // decorative code pattern seeded from the ticket code (not a scannable QR)
   let h = 2166136261; for (const ch of text) { h ^= ch.charCodeAt(0); h = Math.imul(h, 16777619) >>> 0; }
   const rnd = () => ((h = Math.imul(h ^ (h >>> 15), 2246822507) >>> 0), (h ^= h >>> 13), (h >>> 0) / 4294967296);
   const N = 21, cells = [];
@@ -743,23 +1063,24 @@ function qrSvg(text) {
   return `<svg viewBox="0 0 ${N} ${N}" shape-rendering="crispEdges" aria-hidden="true"><rect width="${N}" height="${N}" fill="#fff"/>${finder(0, 0)}${finder(14, 0)}${finder(0, 14)}<g fill="#000">${cells.join("")}</g></svg>`;
 }
 function tickets() {
-  const list = [...state.tickets].sort((a, b) => clubById(a.club).dateObj - clubById(b.club).dateObj);
+  const list = [...state.tickets].sort((a, b) => clubById(a.club).start - clubById(b.club).start);
   return `${head("Your ticket in", "Your tickets.", "Your night out, ready at the door.")}
   <div class="two"><div class="stack" style="gap:18px">${list.length ? list.map(t => {
     const c = clubById(t.club);
     return `<article class="ticket ${t.checked ? "checked" : ""}"><div class="ticket-main">
-      <div class="row"><span class="eyebrow">Demo ticket</span><span class="pill ${t.checked ? "ok" : "cyan"}">${t.checked ? "● Checked in" : "Ready for the night"}</span></div>
+      <div class="row"><span class="eyebrow">Demo ticket</span><span class="pill ${t.checked ? "ok" : "cyan"}">${t.checked ? ic("i-check") + "Checked in" : ic("i-clock") + "Ready for the night"}</span></div>
       <h2>${esc(c.event)}</h2><p class="sub">${esc(c.name)} · ${esc(c.city)}<br>${esc(c.date)}</p>
-      <div class="row" style="justify-content:flex-start"><button class="btn ${t.checked ? "ghost" : ""}" data-act="check" data-arg="${t.id}">${t.checked ? "Demo check-out" : "Demo check-in"}</button><button class="link" data-act="remove-ticket" data-arg="${t.id}">Remove</button></div>
+      <div class="countdown num" data-countdown="${+c.start}">${untilText(c.start)}</div>
+      <div class="row start"><button class="btn ${t.checked ? "ghost" : ""}" data-act="check" data-arg="${t.id}">${t.checked ? "Demo check-out" : ic("i-check") + "Demo check-in"}</button><button class="btn ghost small" data-act="plan" data-arg="${c.id}">${ic("i-users")}Plan with crew</button><button class="link" data-act="remove-ticket" data-arg="${t.id}">Remove</button></div>
     </div><div class="ticket-stub"><div class="qr">${qrSvg(t.code)}</div><span class="mono" style="font-size:12px">${esc(t.code)}</span><span class="note">Demo pattern, not scannable</span></div></article>`;
-  }).join("") : `<div class="empty"><h2>Your next night out awaits.</h2><p class="sub">Pick an event and save your first demo ticket.</p><button class="btn" data-act="go" data-arg="discover">Explore clubs</button></div>`}</div>
+  }).join("") : `<div class="empty"><svg class="ic lg" style="color:var(--pink)"><use href="#i-tickets"/></svg><h2>Your next night out awaits.</h2><p class="sub">Pick an event and save your first demo ticket.</p><button class="btn" data-act="go" data-arg="discover">Explore clubs</button></div>`}</div>
   <section class="panel"><p class="eyebrow">How it works</p><h2 style="margin:8px 0 6px">One tap and you’re in.</h2>
     <ol class="steps"><li><span>Choose an event and save your ticket.</span></li><li><span>Show the ticket at the door to check in.</span></li><li><span>Review the night to earn credits and unlock spins.</span></li></ol>
     <p class="note">Check-in is simulated. Real ticketing needs a payment and entry system.</p></section></div>`;
 }
 function streakPanel() {
   const s = streak();
-  return `<section class="panel streak"><div class="flame ${s.cur ? "lit" : ""}">${I.flame}</div>
+  return `<section class="panel streak"><div class="flame ${s.cur ? "lit" : ""}">${FLAME}</div>
     <div class="stack" style="gap:6px"><p class="eyebrow">Your review streak</p><h2 class="num">${plural(s.cur, "day")} <span class="sub" style="font-size:16px">on fire</span></h2>
     <p class="sub">${s.done ? "Today counts. Come back tomorrow to keep the flame." : "Rate a club night or a drink today to " + (s.cur ? "keep your flame." : "light your flame.")}</p><p class="note">Best run: ${plural(s.best, "day")} · one step per day, Berlin time · no purchase or drinking required.</p></div>
     <div class="week" aria-label="Last seven days">${Array.from({ length: 7 }, (_, i) => { const d = shiftDay(s.today, i - 6), on = s.set.has(d);
@@ -769,55 +1090,79 @@ function drinkStats(d) {
   const own = state.drinkReviews[ui.drinksClub + ":" + d.id];
   return { own, avg: own ? (d.score * d.count + own.stars) / (d.count + 1) : d.score, count: d.count + (own ? 1 : 0) };
 }
+function drinkArt(d, rank, price) {
+  const bubbles = d.fizz ? Array.from({ length: 6 }, (_, i) => `<i class="bub" style="left:${40 + ((i * 23) % 22)}%;animation-delay:${(i * .43).toFixed(2)}s"></i>`).join("") : "";
+  return `<div class="drink-art" style="--glow:${d.glow}">${rank ? `<span class="rank">${rank}</span>` : ""}${price ? `<span class="price num">${price}</span>` : ""}
+    <svg class="glass" viewBox="0 0 64 64" role="img" aria-label="${esc(d.name)}"><use href="#${d.art}"/></svg>${bubbles}</div>`;
+}
+function tabPanel() {
+  const t = tabStats(), club = clubById(ui.drinksClub);
+  const warn = t.sinceWater >= 2;
+  return `<section class="panel tab-panel" aria-label="Tonight's tab"><div class="stack" style="gap:10px">
+      <div class="row start"><p class="eyebrow cyan">Tonight’s tab</p><span class="pill">${plural(t.items.length, "drink")}</span>${t.items.length ? `<button class="link" data-act="tab-clear">Clear</button>` : ""}</div>
+      ${t.items.length ? `<div class="tab-items">${t.items.map((x, i) => `<span><svg viewBox="0 0 64 64" aria-hidden="true"><use href="#${x.d.art}"/></svg>${esc(x.d.name)}<button class="link" style="padding:0;text-decoration:none" data-act="tab-remove" data-arg="${i}" aria-label="Remove ${esc(x.d.name)}">${ic("i-close")}</button></span>`).join("")}</div>`
+        : `<p class="sub">Tap “Add” on a drink to keep track of tonight. It resets in the morning.</p>`}
+      ${t.alc ? `<div class="hydrate ${warn ? "warn" : ""}">${ic("i-water")}<span>${warn ? `${t.sinceWater} drinks with alcohol since your last water. Time for a glass of water.` : "Nice. You’re pacing yourself with water."}</span>${warn ? `<button class="btn cyan small" data-act="tab-add" data-arg="water">${ic("i-plus")}Water</button>` : ""}</div>` : ""}
+    </div><div class="tab-total num">${eur(t.total)}<small>at ${esc(club.name)} prices · demo</small></div></section>`;
+}
 function drinks() {
   const club = clubById(ui.drinksClub);
   const list = DRINKS.filter(d => ui.drinksCat === "All" || d.category === ui.drinksCat)
     .sort((a, b) => ui.drinksSort === "price" ? a.price - b.price : ui.drinksSort === "name" ? a.name.localeCompare(b.name) : drinkStats(b).avg - drinkStats(a).avg);
   const rated = DRINKS.filter(d => state.drinkReviews[ui.drinksClub + ":" + d.id]).length;
-  return `${head("At the bar", "The menu.<br>The favourites.", "Compare sample prices and ratings, then add your own.")}
+  return `${head("At the bar", "The menu.<br>The favourites.", "Compare sample prices and ratings, keep track of tonight and add your own take.")}
   <div class="drink-tools">
     <label class="field">Club<select id="drinks-club">${CLUBS.map(c => `<option value="${c.id}" ${c.id === ui.drinksClub ? "selected" : ""}>${esc(c.name)} · ${esc(c.city)}</option>`).join("")}</select></label>
     <label class="field">Sort<select id="drinks-sort">${[["rank", "Top rated"], ["price", "Price: low to high"], ["name", "Name"]].map(([v, l]) => `<option value="${v}" ${ui.drinksSort === v ? "selected" : ""}>${l}</option>`).join("")}</select></label>
-    <span class="pill">${rated}/${DRINKS.length} rated by you at ${esc(club.name)}</span>
+    <span class="pill">${ic("i-star")}${rated}/${DRINKS.length} rated by you at ${esc(club.name)}</span>
   </div>
-  <div class="chips" role="group" aria-label="Drink category">${DRINK_CATS.map(c => `<button class="chip" data-act="drink-cat" data-arg="${c}" aria-pressed="${c === ui.drinksCat}">${c}</button>`).join("")}</div>
+  ${tabPanel()}
+  <div class="chips" role="group" aria-label="Drink category">${DRINK_CATS.map(([c, icon]) => `<button class="chip" data-act="drink-cat" data-arg="${c}" aria-pressed="${c === ui.drinksCat}">${ic(icon)}${c}</button>`).join("")}</div>
   <div class="drink-grid">${list.map((d, i) => { const r = drinkStats(d);
-    return `<article class="panel drink"><div class="drink-art"><span class="rank">${ui.drinksSort === "rank" ? "#" + (i + 1) : ""}</span><span class="price num">${eur(d.price + club.drinkDelta)}</span><span class="glyph" aria-hidden="true">${d.icon}</span></div>
-      <div class="row"><span class="eyebrow">${esc(d.category)}</span><span class="sub" style="font-size:12px">${d.size}</span></div>
-      <h3>${esc(d.name)}</h3><p class="sub">${esc(d.description)}</p>
-      <div class="score"><strong class="num">★ ${r.avg.toFixed(1)}</strong><span class="sub num" style="font-size:12px">${r.count} demo ratings</span></div>
+    return `<article class="panel drink">${drinkArt(d, ui.drinksSort === "rank" ? "#" + (i + 1) : "", eur(d.price + club.drinkDelta))}
+      <div class="row"><span class="eyebrow">${esc(d.category)}</span><span class="row" style="gap:6px">${d.alc ? `<span class="pill gold">18+</span>` : `<span class="pill ok">0%</span>`}<span class="sub size" style="font-size:12px">${d.size}</span></span></div>
+      <h3>${esc(d.name)}</h3><p class="sub desc-txt">${esc(d.description)}</p>
+      <div class="score"><strong class="num">${ic("i-star")}${r.avg.toFixed(1)}</strong><span class="sub num" style="font-size:12px">${r.count} demo ratings</span></div>
       ${r.own ? `<p class="own">You: <span class="stars">${stars(r.own.stars)}</span>${r.own.text ? "<br>" + esc(r.own.text) : ""}</p>` : ""}
-      <button class="btn ghost full" data-act="rate-drink" data-arg="${d.id}">${r.own ? "Edit your rating" : "Rate this drink"}</button></article>`; }).join("")}</div>
+      <div class="drink-actions"><button class="btn ghost" data-act="rate-drink" data-arg="${d.id}" aria-label="${r.own ? "Edit rating" : "Rate"} ${esc(d.name)}">${ic("i-star")}<span>${r.own ? "Edit" : "Rate"}</span></button><button class="btn cyan" data-act="tab-add" data-arg="${d.id}" aria-label="Add ${esc(d.name)} to tonight's tab">${ic("i-plus")}Add</button></div></article>`; }).join("")}</div>
   ${streakPanel()}
-  <p class="note">Sample menus, prices and community ratings. No live menu, orders or payment. Your ratings stay on this device.</p>`;
+  <p class="note">Sample menus, prices and community ratings. No live menu, orders or payment. Your ratings and tab stay on this device. Please drink responsibly; alcohol is 18+.</p>`;
+}
+function planCard(m, chatId, idx) {
+  const c = clubById(m.club); if (!c) return "";
+  const going = Object.entries(m.rsvp || {}), yes = going.filter(([, v]) => v === "in");
+  return `<div class="plan-card"><div class="plan-top"><p class="eyebrow">Night plan</p><h3>${esc(c.event)} · ${esc(c.name)}</h3></div>
+    <div class="plan-meta"><span>${ic("i-calendar")}${esc(c.date.split(" · ")[0])}</span><span>${ic("i-clock")}Meet at ${esc(m.time)}</span><span>${ic("i-map")}${esc(m.meet)}</span>${m.note ? `<span>${ic("i-chats")}${esc(m.note)}</span>` : ""}</div>
+    <div class="rsvp"><span class="pill ok">${ic("i-check")}You’re in</span>${going.map(([n, v]) => `<span class="pill ${v === "in" ? "ok" : "gold"}">${esc(n)} · ${v === "in" ? "in" : "maybe"}</span>`).join("")}<span class="pill">${yes.length + 1} going</span><button class="btn ghost small" data-act="go" data-arg="club-${c.id}">Open club</button></div></div>`;
 }
 function chats() {
   const c = state.chats.find(x => x.id === ui.chat);
   const time = at => at ? new Date(at).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" }) : "";
   return `${head("Keep the connection", "Your conversations.", "For the people you arrived with, and the ones you just met.")}
-  <div class="row" style="justify-content:flex-start"><button class="btn" data-act="new-chat">New chat</button><button class="btn ghost" data-act="new-group">New group</button><button class="btn ghost" data-act="share">Share my profile</button></div>
+  <div class="row start"><button class="btn" data-act="new-chat">${ic("i-plus")}New chat</button><button class="btn ghost" data-act="new-group">${ic("i-users")}New group</button><button class="btn ghost" data-act="share">${ic("i-share")}Share my profile</button></div>
   <div class="chat-layout">
-    <section class="panel conv-list" aria-label="Conversations">${state.chats.map(t => `<button class="conv" data-act="chat" data-arg="${t.id}" aria-pressed="${t.id === ui.chat}"><span class="av ${t.group ? "group" : ""}">${t.group ? "♧" : esc(t.name[0].toUpperCase())}</span><span style="min-width:0"><strong>${esc(t.name)}</strong><small>${esc(t.messages.at(-1)?.text || (t.group ? "Group · " + (t.members.length + 1) + " members" : "Say hello"))}</small></span></button>`).join("") || '<p class="sub" style="padding:10px">No conversations yet.</p>'}</section>
+    <section class="panel conv-list" aria-label="Conversations">${state.chats.map(t => `<button class="conv" data-act="chat" data-arg="${t.id}" aria-pressed="${t.id === ui.chat}"><span class="av ${t.group ? "group" : ""}">${t.group ? ic("i-users") : esc(t.name[0].toUpperCase())}</span><span style="min-width:0"><strong>${esc(t.name)}</strong><small>${esc(lastText(t))}</small></span></button>`).join("") || '<p class="sub" style="padding:10px">No conversations yet.</p>'}</section>
     <section class="panel room">${c ? `<div class="row"><div><h2>${esc(c.name)}</h2><p class="sub">${c.group ? "You, " + c.members.map(esc).join(", ") : "Direct message · local demo"}</p></div>
-      <div class="row">${c.group ? '<button class="link" data-act="add-member">Add member</button>' : ""}<button class="link" data-act="delete-chat" data-arg="${c.id}">Delete</button></div></div>
-      <div class="messages" aria-live="polite">${c.messages.map(m => `<div class="bubble ${m.own ? "own" : ""}">${esc(m.text)}<small>${m.own ? "You" : "Sample message"}${m.at ? " · " + time(m.at) : ""}</small></div>`).join("") || '<p class="sub">Your next friendship starts with hello.</p>'}</div>
-      <form class="composer" id="composer"><label class="sr-only" for="msg">Message</label><input id="msg" name="msg" maxlength="2000" autocomplete="off" placeholder="Write a message…" required><button class="btn">Send</button></form>`
+      <div class="row">${c.group ? `<button class="link" data-act="add-member">Add member</button>` : ""}<button class="link" data-act="delete-chat" data-arg="${c.id}">Delete</button></div></div>
+      <div class="messages" aria-live="polite">${c.messages.map((m, i) => m.kind === "plan" ? planCard(m, c.id, i) : m.kind === "sys" ? `<div class="bubble sys">${esc(m.text)}<small>${time(m.at)}</small></div>` : `<div class="bubble ${m.own ? "own" : ""}">${!m.own && c.group && m.from ? `<b class="from">${esc(m.from)}</b>` : ""}${esc(m.text)}<small>${m.own ? "You" : "Sample message"}${m.at ? " · " + time(m.at) : ""}</small></div>`).join("") || '<p class="sub">Your next friendship starts with hello.</p>'}</div>
+      <form class="composer" id="composer"><label class="sr-only" for="msg">Message</label><input id="msg" name="msg" maxlength="2000" autocomplete="off" placeholder="Write a message…" required><button class="btn" aria-label="Send">${ic("i-send")}</button></form>`
       : `<div class="empty"><h2>Your people are out there.</h2><p class="sub">Start a direct chat or create a group.</p></div>`}</section>
   </div>
-  <p class="note">Local demo. Messages stay on this device and are never delivered to anyone.</p>`;
+  <p class="note">Local demo. Messages stay on this device and are never delivered to anyone. Replies from your crew are simulated samples.</p>`;
 }
+function lastText(t) { const m = t.messages.at(-1); if (!m) return t.group ? "Group · " + (t.members.length + 1) + " members" : "Say hello"; return m.kind === "plan" ? "Night plan: " + (clubById(m.club)?.name || "") : m.text; }
 function rewards() {
   const n = reviewCount(), next = nextMilestone(), prev = [0, ...MILESTONES].filter(m => m <= n).at(-1);
   const pct = next ? Math.round(((n - prev) / (next - prev)) * 100) : 100;
   const spins = state.rewards.filter(r => r.type === "spin");
   const wallet = [...state.rewards].sort((a, b) => (b.type === "spin") - (a.type === "spin") || (a.used - b.used) || b.issued - a.issued);
   return `${head("Every night counts", "More reviews.<br>Bigger nights.", "A welcome spin, five milestones and a finale at 20 reviews.")}
-  <section class="panel credit-banner"><div class="stack" style="gap:6px"><p class="eyebrow">Your credits</p><div class="big-num num">${creditLabel()}<span>credits</span></div><p class="sub">${CREDIT_PER_REVIEW} per new club-night review. Spend them on mystery packs.</p></div><button class="btn" data-act="go" data-arg="credits">Open mystery packs</button></section>
+  <section class="panel credit-banner"><div class="stack" style="gap:6px"><p class="eyebrow">Your credits</p><div class="big-num num">${creditLabel()}<span>credits</span></div><p class="sub">${CREDIT_PER_REVIEW} per new club-night review. Spend them on mystery packs.</p></div><button class="btn" data-act="go" data-arg="credits">${ic("i-rewards")}Open mystery packs</button></section>
   <section class="panel stack">
     <div class="row"><div><p class="eyebrow">Your review journey</p><h2 class="num">${plural(n, "review")} completed</h2></div><span class="pill ${next ? "" : "pink"}">${next ? `${next - n} to “${tierName(next)}”` : "Finale unlocked"}</span></div>
     <div class="progress" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${pct}" aria-label="Progress to next milestone"><i style="width:${pct}%"></i></div>
     <div class="ladder">${MILESTONES.map(m => `<div class="rung ${n >= m ? "on" : ""}"><b class="num">${m}</b><small>${n >= m ? "Unlocked" : "reviews"}</small></div>`).join("")}</div>
-    <div class="picker"><label class="field">Which club did you visit?<select id="review-club">${CLUBS.map(c => `<option value="${c.id}">${esc(c.name)} · ${esc(c.city)}</option>`).join("")}</select></label><button class="btn" data-act="review-picked">Review a club night</button></div>
+    <div class="picker"><label class="field">Which club did you visit?<select id="review-club">${CLUBS.map(c => `<option value="${c.id}">${esc(c.name)} · ${esc(c.city)}</option>`).join("")}</select></label><button class="btn" data-act="review-picked">${ic("i-star")}Review a club night</button></div>
     <p class="note">Each club night counts once. Editing a review doesn’t raise your total.</p>
   </section>
   ${streakPanel()}
@@ -825,23 +1170,23 @@ function rewards() {
   <div class="wallet">${wallet.map(r => {
     const isSpin = r.type === "spin", gone = !isSpin && !r.used && expired(r);
     const src = r.source === "credit-pack" ? "Mystery pack · " + esc(r.packName) : r.milestone === 0 ? "Welcome spin" : r.milestone + "-review milestone";
-    return `<article class="panel voucher ${isSpin ? "spin" : ""} ${r.used || gone ? "used" : ""}"><p class="eyebrow ${isSpin ? "cyan" : ""}">${src}</p><h3>${isSpin ? tierName(r.milestone) : prizeTitle(r)}</h3><p class="sub">${rewardWhere(r)}</p>
-      ${isSpin ? `<button class="btn cyan full" data-act="wheel" data-arg="${r.id}">Spin my wheel</button>`
+    return `<article class="panel voucher ${isSpin ? "spin" : ""} ${r.used || gone ? "used" : ""}"><div class="row"><div class="prize-ic">${ic(prizeIcon(r.type))}</div><p class="eyebrow ${isSpin ? "cyan" : ""}" style="text-align:right">${src}</p></div><h3>${isSpin ? tierName(r.milestone) : prizeTitle(r)}</h3><p class="sub">${rewardWhere(r)}</p>
+      ${isSpin ? `<button class="btn cyan full" data-act="wheel" data-arg="${r.id}">${ic("p-spin")}Spin my wheel</button>`
         : `<p class="code">${esc(r.code)}</p><p class="note">${prizeTerms(r)} Valid ${VOUCHER_DAYS} days from ${new Date(r.issued).toLocaleDateString("en-GB", { day: "numeric", month: "short" })}.</p><button class="btn ghost full" data-act="redeem" data-arg="${r.id}" ${r.used || gone ? "disabled" : ""}>${r.used ? "Redeemed" : gone ? "Expired" : "Try demo redemption"}</button>`}</article>`;
   }).join("") || '<div class="empty"><p class="sub">Rewards you unlock appear here.</p></div>'}</div>
   <div class="section-head"><h2>The prize ladder</h2><span class="sub">Each wheel has six equal segments.</span></div>
-  <div class="tiers">${[0, ...MILESTONES].map(m => `<article class="panel tier ${m === 20 ? "final" : ""}"><p class="eyebrow">${m === 0 ? "Welcome" : plural(m, "review")}</p><h3>${tierName(m)}</h3><p class="sub">${[...new Set(TIERS[m].pool.map(p => p.label))].join(" · ")}</p></article>`).join("")}</div>
+  <div class="tiers">${[0, ...MILESTONES].map(m => `<article class="panel tier ${m === 20 ? "final" : ""}"><p class="eyebrow">${m === 0 ? "Welcome" : plural(m, "review")}</p><h3>${tierName(m)}</h3><div class="chips">${[...new Set(TIERS[m].pool.map(p => p.type))].map(t => `<span class="pill">${ic(prizeIcon(t))}</span>`).join("")}</div><p class="sub">${[...new Set(TIERS[m].pool.map(p => p.label))].join(" · ")}</p></article>`).join("")}</div>
   <p class="note">Free spins, no payment or stakes. All rewards are demos, not real club offers. Alcoholic prizes are 18+ with an alcohol-free alternative.</p>
-  <div><button class="btn ghost" data-act="install">Add C-Insight to your home screen</button></div>`;
+  <div><button class="btn ghost" data-act="install">${ic("i-install")}Add C-Insight to your home screen</button></div>`;
 }
 function credits() {
   const bal = creditBalance();
-  return `<button class="back" data-act="go" data-arg="rewards">← Rewards</button>
+  return `<button class="back" data-act="go" data-arg="rewards">${ic("i-back")} Rewards</button>
   ${head("Earn it. Save it. Reveal it.", "Your credits.<br>Your next surprise.", "Trade earned credits for a mystery pack. Bigger packs draw from better prize pools.")}
   <section class="panel credit-banner"><div class="stack" style="gap:6px"><p class="eyebrow">Available</p><div class="big-num num">${creditLabel()}<span>credits</span></div><p class="sub">Credits can’t be bought or cashed out and have no money value.</p></div><button class="btn ghost" data-act="go" data-arg="rewards">Earn more with a review</button></section>
   ${state.unlimitedDemoCredits ? `<div class="callout pink"><strong>Unlimited demo credits are on.</strong><button class="link" data-act="end-unlimited">Return to earned credits</button></div>` : ""}
   <div class="packs">${PACKS.map(p => { const short = Math.max(0, p.cost - bal);
-    return `<article class="panel pack"><div class="pack-art pack-${p.id}" aria-hidden="true">${p.glyph}</div><p class="eyebrow">${p.tag}</p><h2>${p.name}</h2><p class="sub">${p.description}</p>
+    return `<article class="panel pack"><div class="pack-art pack-${p.id}"><svg viewBox="0 0 64 64" aria-hidden="true"><use href="#${p.art}"/></svg></div><p class="eyebrow">${p.tag}</p><h2>${p.name}</h2><p class="sub">${p.description}</p>
       <div class="pack-cost num">${p.cost}<span>credits</span></div>
       <p class="note">${short ? `${short} more · ${plural(Math.ceil(short / CREDIT_PER_REVIEW), "new review")}` : "Ready to open"}</p>
       <button class="btn ${short ? "ghost" : ""} full" data-act="pack" data-arg="${p.id}">${short ? "See prizes" : "See prizes & open"}</button></article>`; }).join("")}</div>
@@ -856,10 +1201,10 @@ function profile() {
     <section class="panel profile-card">
       <div class="row"><h2>${esc(state.name)}</h2><button class="link" data-act="edit" data-arg="name">Edit name</button></div>
       <div class="row"><span class="handle">@${esc(state.handle)}</span><button class="link" data-act="edit" data-arg="handle">Edit username</button></div>
-      <button class="btn full" data-act="share">Share my profile</button>
+      <button class="btn full" data-act="share">${ic("i-share")}Share my profile</button>
       <div class="stack" style="gap:10px;margin-top:6px"><div class="row"><h3 style="margin:0">Your crew</h3><button class="link" data-act="add-friend">Add friend</button></div>
-        <div class="crew">${state.friends.map((f, i) => `<span>${esc(f)}<button data-act="del-friend" data-arg="${i}" aria-label="Remove ${esc(f)}">×</button></span>`).join("") || '<span style="padding-right:12px">No friends added yet</span>'}</div>
-        <p class="note">Your crew appears as demo pins on the night map.</p></div>
+        <div class="crew">${state.friends.map((f, i) => `<span>${esc(f)}<button data-act="del-friend" data-arg="${i}" aria-label="Remove ${esc(f)}">${ic("i-close")}</button></span>`).join("") || '<span style="padding-right:12px">No friends added yet</span>'}</div>
+        <p class="note">Your crew appears as demo pins on the night map and answers your night plans.</p></div>
       ${toggle("private", "Private mode", "Hide your profile from people you haven’t met. Saved for a future account.")}
       ${toggle("demoMapFriends", "Show crew on the map", "Places example pins for your friends. No GPS is used.")}
       <button class="btn ghost full" data-act="reset">Reset demo</button>
@@ -869,14 +1214,17 @@ function profile() {
       <div class="hero-stats num"><div><b>${state.visited.length}</b><span>clubs checked in</span></div><div><b>${reviewCount()}</b><span>reviews</span></div><div><b>${Object.keys(state.drinkReviews).length}</b><span>drinks rated</span></div><div><b>${state.rewards.filter(r => r.type !== "spin").length}</b><span>rewards won</span></div></div>
       ${visited.length ? `<p class="sub">Checked in at ${visited.map(esc).join(", ")}.</p>` : `<p class="sub">Check in with a demo ticket to start your club history.</p>`}
       <p class="note">Payments, live club data, cross-device messaging and partner rewards are not connected in this demo. Everything is stored on this device.</p>
-      <button class="btn ghost" data-act="go" data-arg="rewards">My rewards</button>
+      <div class="row start"><button class="btn ghost" data-act="go" data-arg="rewards">${ic("i-rewards")}My rewards</button><button class="btn ghost" data-act="install">${ic("i-install")}Home screen</button></div>
     </section>
-  </div>`;
+  </div>
+  ${safeCard()}`;
 }
 function connectPage(handle) {
   return `${head("You met on the dance floor", "@" + esc(handle || "unknown"), "Keep the conversation going.")}
-  <section class="panel stack"><h2>Connect on C-Insight</h2><p class="sub">Start a local demo chat with this username.</p><div><button class="btn" data-act="connect" data-arg="${esc(handle)}" ${handle ? "" : "disabled"}>Start conversation</button></div><p class="note">This profile isn’t verified, and nobody is contacted or notified.</p></section>`;
+  <section class="panel stack"><h2>Connect on C-Insight</h2><p class="sub">Start a local demo chat with this username.</p><div><button class="btn" data-act="connect" data-arg="${esc(handle)}" ${handle ? "" : "disabled"}>${ic("i-chats")}Start conversation</button></div><p class="note">This profile isn’t verified, and nobody is contacted or notified.</p></section>`;
 }
+// live countdowns
+setInterval(() => $$("[data-countdown]").forEach(el => (el.textContent = untilText(new Date(+el.dataset.countdown)))), 30000);
 
 /* =========================================================
    Night map · self-drawn SVG, no tile servers needed
@@ -889,8 +1237,8 @@ const REF_CITIES = [["Hamburg",53.55,9.99],["Munich",48.14,11.58],["Cologne",50.
 const Map2 = (() => {
   const K = 100, COS = Math.cos(51 * Math.PI / 180);
   const P = ([lat, lon]) => [(lon - 5.5) * COS * K, (55.4 - lat) * K];
-  const UNIT_KM = 111.32 / K;                       // 1 map unit in km (vertical)
-  let ro = null, svg, frame, vb = null, anim = 0, pins = [], pointers = new Map(), drag = null;
+  const UNIT_KM = 111.32 / K;
+  let ro = null, svg, frame, vb = null, anim = 0, pointers = new Map(), drag = null;
 
   function entries() {
     const list = CLUBS.map(c => ({ key: "club-" + c.id, kind: "club", name: c.name, city: c.city, pt: c.coord, club: c }));
@@ -898,7 +1246,6 @@ const Map2 = (() => {
     return list.filter(e => (ui.mapCity === "All cities" || e.city === ui.mapCity) && (ui.mapLayer === "all" || e.kind === ui.mapLayer));
   }
   function streets() {
-    // deterministic stylised street grid around each club city
     let seed = 7; const r = () => ((seed = (seed * 1664525 + 1013904223) >>> 0) / 4294967296);
     let out = "";
     Object.values(MAP_CITIES).forEach(([la, lo]) => {
@@ -933,7 +1280,7 @@ const Map2 = (() => {
         ${isClub ? `<circle r="20" fill="#ff149322"/><circle class="core" r="13" fill="#1a0712" stroke="#ff1493" stroke-width="2"/><path d="M-6 4v-4m4 6.5V-6m4 9.5V-2.5m4 5.5v-3" stroke="#ff1493" stroke-width="2" stroke-linecap="round" fill="none"/>`
           : `<circle class="core" r="12" fill="#052126" stroke="#35e6ff" stroke-width="2"/><text text-anchor="middle" y="4.5" style="fill:#35e6ff;stroke:none;font-weight:700">${esc(e.name[0].toUpperCase())}</text>`}
         <text text-anchor="middle" y="${isClub ? 34 : 30}">${esc(e.name)}</text></g>`; }).join("");
-    pins = list; scaleMarks();
+    scaleMarks();
   }
   function aspect() { const r = frame.getBoundingClientRect(); return { w: r.width || 600, h: r.height || 400 }; }
   function setVB(v) { vb = v; svg.setAttribute("viewBox", `${v.x} ${v.y} ${v.w} ${v.h}`); scaleMarks(); }
@@ -957,10 +1304,10 @@ const Map2 = (() => {
     if (points.length) { const pr = points.map(P); xs = pr.map(p => p[0]); ys = pr.map(p => p[1]); }
     else { const c = P(MAP_CITIES[ui.mapCity] || [51.2, 10.4]); xs = [c[0]]; ys = [c[1]]; }
     let minx = Math.min(...xs), maxx = Math.max(...xs), miny = Math.min(...ys), maxy = Math.max(...ys);
-    let w = Math.max(maxx - minx, 1.6) * 1.5, h = Math.max(maxy - miny, 1.6) * 1.5;
-    if (ui.mapCity === "All cities" && ui.mapLayer !== "friend") { minx = 15; maxx = 605; miny = 25; maxy = 815; w = (maxx - minx) * 1.04; h = (maxy - miny) * 1.04; }
+    let w = Math.max(maxx - minx, 1.6) * 1.5, h = Math.max(maxy - miny, 1.6) * 1.6;
+    if (ui.mapCity === "All cities" && ui.mapLayer !== "friend") { minx = 15; maxx = 605; miny = 25; maxy = 815; w = (maxx - minx) * 1.04; h = (maxy - miny) * 1.08; }
     if (w / h < ratio) w = h * ratio; else h = w / ratio;
-    const cx = (minx + maxx) / 2, cy = (miny + maxy) / 2;
+    const cx = (minx + maxx) / 2, cy = (miny + maxy) / 2 - h * .03;
     animateTo({ x: cx - w / 2, y: cy - h / 2, w, h }, animate);
   }
   function animateTo(t, animate = true) {
@@ -995,7 +1342,7 @@ const Map2 = (() => {
     svg.addEventListener("pointerup", end); svg.addEventListener("pointercancel", end);
     svg.addEventListener("dblclick", e => zoomAt(0.5, e.clientX, e.clientY));
     svg.addEventListener("keydown", e => { const k = e.target.closest?.(".pin")?.dataset.key; if (k && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); select(k); } });
-    ro?.disconnect(); ro = new ResizeObserver(() => { if (vb) { const { w, h } = aspect(); const nh = vb.w * h / w; setVB({ ...vb, y: vb.y + (vb.h - nh) / 2, h: nh }); } }).observe(frame);
+    ro?.disconnect(); ro = new ResizeObserver(() => { if (vb) { const { w, h } = aspect(); const nh = vb.w * h / w; setVB({ ...vb, y: vb.y + (vb.h - nh) / 2, h: nh }); } }); ro.observe(frame);
   }
   function select(key, zoom = true) {
     ui.mapSel = key;
@@ -1006,7 +1353,7 @@ const Map2 = (() => {
     const c = e.club, q = encodeURIComponent(c?.info ? c.name + " " + c.info.address : e.pt.join(","));
     $("#map-detail").innerHTML = `<div class="stack" style="gap:4px;min-width:0"><p class="eyebrow ${e.kind === "friend" ? "cyan" : ""}">${e.kind === "friend" ? "Your crew · demo location" : c.info ? "Club location" : "Fictional demo club"}</p><h2>${esc(e.name)}</h2>
       <p class="sub">${e.kind === "friend" ? "Example meeting spot in Osnabrück. No real location is shared." : c.info ? esc(c.info.address) + " · now " + c.level.toLowerCase() : "Example pin in " + esc(e.city) + ". Now " + c.level.toLowerCase() + "."}</p></div>
-      <div class="actions">${e.kind === "club" ? `<button class="btn" data-act="go" data-arg="club-${c.id}">Explore club</button><a class="btn ghost" target="_blank" rel="noopener noreferrer" href="https://www.google.com/maps/search/?api=1&query=${q}">Directions in Google Maps ↗</a>` : `<button class="btn cyan" data-act="connect" data-arg="${esc(e.name)}">Message ${esc(e.name)}</button>`}</div>`;
+      <div class="actions">${e.kind === "club" ? `<button class="btn" data-act="go" data-arg="club-${c.id}">Explore club</button><a class="btn ghost" target="_blank" rel="noopener noreferrer" href="https://www.google.com/maps/search/?api=1&query=${q}">${ic("i-route")}Directions</a>` : `<button class="btn cyan" data-act="connect" data-arg="${esc(e.name)}">${ic("i-chats")}Message ${esc(e.name)}</button>`}</div>`;
   }
   function refresh(animate = true) {
     if (!svg) return;
@@ -1026,7 +1373,7 @@ const Map2 = (() => {
   function sidebar() {
     const list = entries();
     return `<section class="panel" id="map-side" aria-label="Places"><p class="eyebrow">On your radar</p><div class="row"><h2>${esc(ui.mapCity)}</h2><span class="pill num">${plural(list.length, "pin")}</span></div>
-      <div class="place-list">${list.map(e => `<button class="place" data-act="map-focus" data-arg="${e.key}" aria-pressed="${ui.mapSel === e.key}"><span class="dot ${e.kind}">${e.kind === "friend" ? esc(e.name[0].toUpperCase()) : I.club}</span><span style="min-width:0"><strong>${esc(e.name)}</strong><small>${esc(e.city)} · ${e.kind === "friend" ? "Demo friend" : esc(e.club.genre) + " · " + e.club.level}</small></span></button>`).join("")
+      <div class="place-list">${list.map(e => `<button class="place" data-act="map-focus" data-arg="${e.key}" aria-pressed="${ui.mapSel === e.key}"><span class="dot ${e.kind}">${e.kind === "friend" ? esc(e.name[0].toUpperCase()) : ic("i-club")}</span><span style="min-width:0"><strong>${esc(e.name)}</strong><small>${esc(e.city)} · ${e.kind === "friend" ? "Demo friend" : esc(e.club.genre) + " · " + e.club.level}</small></span></button>`).join("")
         || `<div class="empty"><p class="sub">${ui.mapLayer === "friend" && !state.demoMapFriends ? "Turn on “Show crew on the map” below." : "Nothing here. Try another city or filter."}</p></div>`}</div>
       ${toggle("demoMapFriends", "Show crew on the map", "Example pins in Osnabrück. No GPS tracking.")}</section>`;
   }
@@ -1036,15 +1383,15 @@ function mapPage() {
   return `${head("Night map", "Your night, mapped.", "Find your next dance floor. Keep your crew in sight.")}
   <div class="map-tools">
     <label class="field">City<select id="map-city">${["All cities", ...Object.keys(MAP_CITIES)].map(c => `<option ${c === ui.mapCity ? "selected" : ""}>${c}</option>`).join("")}</select></label>
-    <div class="chips" role="group" aria-label="Show on map">${[["all", "Everything"], ["club", "Clubs"], ["friend", "Crew"]].map(([v, l]) => `<button class="chip" data-act="map-layer" data-arg="${v}" aria-pressed="${ui.mapLayer === v}">${l}</button>`).join("")}</div>
-    <button class="btn ghost" data-act="map-crew">Find my crew</button>
+    <div class="chips" role="group" aria-label="Show on map">${[["all", "Everything", "i-locate"], ["club", "Clubs", "i-club"], ["friend", "Crew", "i-users"]].map(([v, l, icon]) => `<button class="chip" data-act="map-layer" data-arg="${v}" aria-pressed="${ui.mapLayer === v}">${ic(icon)}${l}</button>`).join("")}</div>
+    <button class="btn ghost" data-act="map-crew">${ic("i-users")}Find my crew</button>
   </div>
   <div class="map-layout">
     <div class="stack" style="gap:14px">
       <div class="map-frame"><svg id="night-map" role="application" aria-label="Night map. Drag to move, scroll or pinch to zoom." xmlns="http://www.w3.org/2000/svg"></svg>
         <div class="map-legend"><span><i style="background:var(--pink)"></i>Clubs</span><span><i style="background:var(--cyan)"></i>Crew · demo</span><span><i style="background:transparent;border:1px dashed var(--pink)"></i>Ring = how full</span></div>
         <div class="map-scale num"></div>
-        <div class="map-zoom"><button data-act="map-zoom" data-arg="in" aria-label="Zoom in">+</button><button data-act="map-zoom" data-arg="out" aria-label="Zoom out">−</button><button data-act="map-zoom" data-arg="fit" aria-label="Recenter">⌖</button></div>
+        <div class="map-zoom"><button data-act="map-zoom" data-arg="in" aria-label="Zoom in">${ic("i-plus")}</button><button data-act="map-zoom" data-arg="out" aria-label="Zoom out">${ic("i-minus")}</button><button data-act="map-zoom" data-arg="fit" aria-label="Recenter">${ic("i-locate")}</button></div>
       </div>
       <section class="panel map-detail" id="map-detail" aria-live="polite"><p class="sub">Tap a pin or pick a place from the list.</p></section>
     </div>
@@ -1062,7 +1409,7 @@ function reviewDialog() {
   const after = reviewCount() + (existing ? 0 : 1), ms = MILESTONES.find(m => m === after);
   openDialog(`<form class="stack" id="review-form"><p class="eyebrow">Review a club night</p><h2 id="dlg-title">${esc(c.name)}</h2>
     <label class="field">Which night?<select id="review-night">${DEMO_NIGHTS.map(n => `<option value="${n}" ${n === r.night ? "selected" : ""}>${new Date(n + "T12:00:00").toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short" })}${state.reviewLog.some(x => x.key === c.id + ":" + n) ? " · reviewed" : ""}</option>`).join("")}</select></label>
-    <div class="star-row" role="radiogroup" aria-label="Star rating">${[1, 2, 3, 4, 5].map(n => `<button type="button" role="radio" class="${n <= r.stars ? "on" : ""}" aria-checked="${n === r.stars}" aria-label="${n} star${n > 1 ? "s" : ""}" data-act="star" data-arg="${n}">★</button>`).join("")}</div>
+    <div class="star-row" role="radiogroup" aria-label="Star rating">${[1, 2, 3, 4, 5].map(n => `<button type="button" role="radio" class="${n <= r.stars ? "on" : ""}" aria-checked="${n === r.stars}" aria-label="${n} star${n > 1 ? "s" : ""}" data-act="star" data-arg="${n}">${ic("i-star")}</button>`).join("")}</div>
     <label class="field">Your experience (optional)<textarea id="review-text" maxlength="1000" rows="3" placeholder="The music, the crowd, the door…">${esc(r.text)}</textarea></label>
     <div class="callout ${ms ? "pink" : ""}"><strong>${existing ? "You already reviewed this night." : ms ? "This review unlocks “" + tierName(ms) + "”." : nextMilestone() ? `${nextMilestone() - after} more after this until your next spin.` : "You’ve reached the finale."}</strong>
       <span class="sub">${existing ? "Edits update your review. Credits and total stay the same." : "+" + CREDIT_PER_REVIEW + " credits for this new review."}</span></div>
@@ -1075,14 +1422,14 @@ function startReview(clubId) {
   reviewDialog();
 }
 function submitReview() {
-  const r = ui.review; if (!r.stars) return toast("Pick a star rating first.");
+  const r = ui.review; if (!r.stars) return toast("Pick a star rating first.", "i-star");
   const key = r.club + ":" + r.night, ex = state.reviewLog.find(x => x.key === key);
   if (ex) { ex.rating = r.stars; ex.text = r.text.trim(); }
   else state.reviewLog.push({ key, club: r.club, night: r.night, rating: r.stars, text: r.text.trim(), at: Date.now() });
   markReviewDay();
   const earned = creditReviews(), unlocked = unlockMilestones(r.club);
   save(); render();
-  if (unlocked.length) { wheelDialog(unlocked.at(-1).id, earned ? `+${earned} credits earned` : ""); return; }
+  if (unlocked.length) { confetti(); wheelDialog(unlocked.at(-1).id, earned ? `+${earned} credits earned` : ""); return; }
   openDialog(`<div class="stack"><p class="eyebrow">${ex ? "Review updated" : "Review saved"}</p><h2 id="dlg-title">${ex ? "Thanks for the update." : "Another night, another step."}</h2>
     <p class="callout pink"><strong>${earned ? "+" + earned + " credits" : "No new credits · already counted"}</strong></p>
     <p class="sub">${plural(reviewCount(), "review")} completed. ${nextMilestone() ? nextMilestone() - reviewCount() + " more to your next spin." : "You reached the 20-review finale."}</p>
@@ -1094,9 +1441,9 @@ function wheelDialog(id, banner = "") {
   const pool = poolFor(r);
   openDialog(`<div class="stack" id="wheel-dlg" data-reward="${r.id}">${banner ? `<p class="callout pink"><strong>${esc(banner)}</strong></p>` : ""}
     <p class="eyebrow cyan">Your free spin is ready</p><h2 id="dlg-title">${tierName(r.milestone)}</h2><p class="sub">${rewardWhere(r)}</p>
-    <div class="wheel-wrap"><span class="wheel-pointer" aria-hidden="true"></span><div class="wheel" id="wheel" aria-hidden="true">${pool.map((p, i) => `<span style="--a:${i * 60 + 30}deg">${esc(p.short)}</span>`).join("")}<span class="wheel-hub" style="background-image:url(${LOGO})"></span></div></div>
+    <div class="wheel-wrap"><span class="wheel-lights" aria-hidden="true"></span><span class="wheel-pointer" aria-hidden="true"></span><div class="wheel" id="wheel" aria-hidden="true">${pool.map((p, i) => `<span style="--a:${i * 60 + 30}deg">${esc(p.short)}</span>`).join("")}<span class="wheel-hub" style="background-image:url(${LOGO})"></span></div></div>
     <p class="sub" id="spin-status" role="status" style="text-align:center">One free spin. Every segment wins.</p>
-    <button class="btn full" data-act="spin" data-arg="${r.id}">Spin the wheel</button>
+    <button class="btn full" data-act="spin" data-arg="${r.id}">${ic("p-spin")}Spin the wheel</button>
     <p class="note">Each segment has a 1-in-6 chance. No payment, no stakes. Demo rewards only.</p>
     <button class="link" data-act="close" style="justify-self:center">Save my spin for later</button></div>`);
 }
@@ -1110,36 +1457,36 @@ function spin(id) {
   $("#spin-status") && ($("#spin-status").textContent = "Spinning… your reward is on its way.");
   const D = reduceMotion() ? 60 : 4200, jitter = (Math.random() - .5) * 36;
   const w = $("#wheel"); if (w) { w.style.transition = `transform ${D}ms cubic-bezier(.12,.7,.1,1)`; w.style.transform = `rotate(${360 * 6 + (360 - (idx * 60 + 30)) + jitter}deg)`; }
-  setTimeout(() => { ui.spinning = false; render(); if (modal.open && $("#wheel-dlg")?.dataset.reward === id) resultDialog(r); else toast("Your reward is saved in Rewards."); }, D + 150);
+  setTimeout(() => { ui.spinning = false; render(); buzz([40, 60, 120]); if (modal.open && $("#wheel-dlg")?.dataset.reward === id) { confetti(); resultDialog(r); } else toast("Your reward is saved in Rewards.", "i-rewards"); }, D + 150);
 }
-function resultDialog(r, banner = "") {
-  openDialog(`<div class="stack" style="text-align:center;justify-items:center">${banner ? `<p class="callout pink"><strong>${esc(banner)}</strong></p>` : ""}<p class="eyebrow">${r.used ? "Your reward" : "You won"}</p>
-    <div class="reveal" aria-hidden="true">✦</div><h2 id="dlg-title">${prizeTitle(r)}</h2><p class="sub">${rewardWhere(r)}</p><p class="code" style="width:100%">${esc(r.code)}</p>
+function resultDialog(r, banner = "", glow = "#ff149366") {
+  openDialog(`<div class="stack" style="text-align:center;justify-items:center">${banner ? `<p class="callout pink" style="width:100%"><strong>${esc(banner)}</strong></p>` : ""}<p class="eyebrow">${r.used ? "Your reward" : "You won"}</p>
+    <div class="reveal" style="--glow:${glow}" aria-hidden="true">${ic(prizeIcon(r.type))}</div><h2 id="dlg-title">${prizeTitle(r)}</h2><p class="sub">${rewardWhere(r)}</p><p class="code" style="width:100%">${esc(r.code)}</p>
     <p class="note">${prizeTerms(r)} Demo voucher only, not redeemable at the club.</p>
     <div class="dlg-actions" style="width:100%"><button class="btn ghost" data-act="close">Done</button><button class="btn" data-act="go-close" data-arg="rewards">Open my wallet</button></div></div>`);
 }
 function packDialog(id) {
   const p = PACKS.find(x => x.id === id); if (!p) return;
   const bal = creditBalance(), short = Math.max(0, p.cost - bal), counts = {};
-  p.pool.forEach(x => (counts[x.label] = (counts[x.label] || 0) + 1));
+  p.pool.forEach(x => { counts[x.label] = counts[x.label] || { n: 0, type: x.type }; counts[x.label].n++; });
   openDialog(`<div class="stack"><p class="eyebrow">${p.tag} · mystery pack</p><h2 id="dlg-title">${p.name}</h2>
-    <div class="pack-art pack-${p.id}" aria-hidden="true">${p.glyph}</div>
+    <div class="pack-art pack-${p.id}"><svg viewBox="0 0 64 64" aria-hidden="true"><use href="#${p.art}"/></svg></div>
     <p class="num">${p.cost} credits · you have ${creditLabel()}</p>
-    <ul class="odds">${Object.entries(counts).map(([l, n]) => `<li><span>${esc(l)}</span><span class="num">${n} in 6</span></li>`).join("")}</ul>
+    <ul class="odds">${Object.entries(counts).map(([l, o]) => `<li><span>${ic(prizeIcon(o.type))}${esc(l)}</span><span class="num">${o.n} in 6</span></li>`).join("")}</ul>
     <p class="note">One random demo voucher. No real offer or money value. Alcoholic prizes are 18+ with an alcohol-free alternative.</p>
     <div class="dlg-actions"><button class="btn ghost" data-act="close">Keep my credits</button><button class="btn" data-act="buy-pack" data-arg="${p.id}" ${short ? "disabled" : ""}>${short ? short + " more credits needed" : "Spend " + p.cost + " & reveal"}</button></div></div>`);
 }
 function buyPack(id) {
   const p = PACKS.find(x => x.id === id); if (!p || ui.spinning) return;
-  if (creditBalance() < p.cost) return toast("Not enough credits yet. Each new review earns 100.");
+  if (creditBalance() < p.cost) return toast("Not enough credits yet. Each new review earns 100.", "i-coin");
   ui.spinning = true;
   const prize = p.pool[fairIndex(p.pool.length)];
   const r = { id: uid(), club: null, source: "credit-pack", packName: p.name, packId: p.id, cost: p.cost, type: prize.type, label: prize.label, amount: prize.amount || null, used: false, issued: Date.now(), code: "CI-" + uid().slice(0, 8).toUpperCase() };
   state.creditLedger.push({ id: uid(), kind: "spend", delta: state.unlimitedDemoCredits ? 0 : -p.cost, label: p.name + " pack", at: Date.now(), rewardId: r.id });
   state.rewards.push(r); save();
   openDialog(`<div class="stack" style="text-align:center" id="pack-open" data-reward="${r.id}"><p class="eyebrow">${esc(p.name)} · opening</p><h2 id="dlg-title">Your night is unfolding…</h2>
-    <div class="reveal pack-${p.id}" aria-hidden="true">${p.glyph}</div><p class="sub" role="status">${p.cost} credits spent. Your prize is already saved.</p></div>`);
-  setTimeout(() => { ui.spinning = false; render(); if (modal.open && $("#pack-open")?.dataset.reward === r.id) resultDialog(r, p.name + " pack opened"); }, reduceMotion() ? 60 : 1900);
+    <div class="reveal" style="--glow:${p.glow}66" aria-hidden="true"><svg viewBox="0 0 64 64"><use href="#${p.art}"/></svg></div><p class="sub" role="status">${p.cost} credits spent. Your prize is already saved.</p></div>`);
+  setTimeout(() => { ui.spinning = false; render(); buzz([30, 50, 90]); if (modal.open && $("#pack-open")?.dataset.reward === r.id) { confetti(); resultDialog(r, p.name + " pack opened", p.glow + "66"); } }, reduceMotion() ? 60 : 1900);
 }
 function textDialog(kind, label, value, max = 32) {
   openDialog(`<form class="stack" id="text-form" data-kind="${kind}"><h2 id="dlg-title">${label}</h2><label class="field">${label}<input id="text-entry" name="entry" required maxlength="${max}" value="${esc(value)}" autofocus autocomplete="off"></label>
@@ -1154,7 +1501,46 @@ function shareDialog() {
   openDialog(`<div class="stack"><p class="eyebrow">Keep in touch</p><h2 id="dlg-title">Share your C-Insight</h2><p class="handle">@${esc(state.handle)}</p>
     <label class="field">Your profile link<input id="profile-link" readonly value="${esc(u.href)}"></label>
     <p class="note">Opens a demo connect screen. Finding real accounts needs a server.</p>
-    <div class="dlg-actions"><button class="btn ghost" data-act="close">Done</button><button class="btn" data-act="copy-link">Copy link</button></div></div>`);
+    <div class="dlg-actions"><button class="btn ghost" data-act="close">Done</button><button class="btn" data-act="copy-link">${ic("i-copy")}Copy link</button></div></div>`);
+}
+function safeDialog() {
+  const t = tabStats();
+  openDialog(`<div class="stack"><p class="eyebrow" style="color:var(--ok)">Safe night</p><h2 id="dlg-title">Look after yourself.</h2>
+    <div class="sos"><a href="tel:112">${ic("i-phone")}<b>112</b><span>Ambulance & fire</span></a><a href="tel:110">${ic("i-phone")}<b>110</b><span>Police</span></a></div>
+    <p class="note">Emergency numbers in Germany, free from any phone. If the button doesn’t open your phone app, dial the number yourself.</p>
+    <ul class="safe-list">
+      <li>${ic("i-chat-help")}<div><strong>“Ist Luisa hier?”</strong><p class="sub">In clubs and bars that take part in the campaign, asking staff this question quietly gets you help, for example if someone is bothering you.</p></div></li>
+      <li>${ic("i-water")}<div><strong>Water check</strong><p class="sub">${t.alc ? `${plural(t.alc, "drink")} with alcohol and ${plural(t.water, "water")} on tonight’s tab.` : "Nothing with alcohol on tonight’s tab."} Alternate with water and eat something before you go out.</p></div></li>
+      <li>${ic("i-users")}<div><strong>Stick with your crew</strong><p class="sub">Agree on a meeting point and a time to leave. Never leave a friend behind alone.</p></div></li>
+    </ul>
+    <div class="dlg-actions"><a class="btn ghost" href="https://www.google.com/maps/search/?api=1&query=taxi" target="_blank" rel="noopener noreferrer">${ic("i-car")}Find a taxi</a><button class="btn ok" data-act="home-safe">${ic("i-home")}I’m home safe</button></div>
+    <p class="note">“I’m home safe” posts a message in your crew group on this device (demo, nothing is sent).</p></div>`);
+}
+function planDialog(clubId) {
+  const c = clubById(clubId), groups = state.chats.filter(x => x.group);
+  if (!groups.length) state.chats.unshift({ id: "crew", name: "The Night Crew", group: true, members: [...state.friends], messages: [] });
+  const opts = state.chats.filter(x => x.group);
+  openDialog(`<form class="stack" id="plan-form" data-club="${c.id}"><p class="eyebrow cyan">Plan the night</p><h2 id="dlg-title">${esc(c.event)} · ${esc(c.name)}</h2><p class="sub">${esc(c.date)}</p>
+    <label class="field">Send to<select name="chat">${opts.map(g => `<option value="${g.id}">${esc(g.name)}</option>`).join("")}</select></label>
+    <label class="field">Meet at<input type="time" name="time" value="${(() => { const [h, m] = c.time.split(":").map(Number); return String((h + 23) % 24).padStart(2, "0") + ":" + String(m).padStart(2, "0"); })()}" required></label>
+    <label class="field">Meeting point<select name="meet">${["Club entrance", "Main station", "Pre-drinks at mine", "The kiosk around the corner"].map(o => `<option>${o}</option>`).join("")}</select></label>
+    <label class="field">Note (optional)<input name="note" maxlength="80" placeholder="Bring ID, dress code: black…" autocomplete="off"></label>
+    <div class="dlg-actions"><button type="button" class="btn ghost" data-act="close">Cancel</button><button class="btn cyan">${ic("i-send")}Send plan</button></div>
+    <p class="note">Your crew’s answers are simulated samples. Nothing leaves this device.</p></form>`);
+}
+const REPLIES_IN = ["I’m in! 🔥", "Count me in", "Yesss, finally", "Bin dabei!", "See you there"];
+const REPLIES_MAYBE = ["Maybe, depends on work", "I’ll try to make it", "Probably later"];
+function simulateCrew(chatId, msgId) {
+  const c = state.chats.find(x => x.id === chatId); if (!c) return;
+  const people = (c.members.length ? c.members : state.friends).slice(0, 4);
+  people.forEach((name, i) => setTimeout(() => {
+    const chat = state.chats.find(x => x.id === chatId), plan = chat?.messages.find(m => m.id === msgId); if (!plan) return;
+    const yes = Math.random() < .72, pool = yes ? REPLIES_IN : REPLIES_MAYBE;
+    plan.rsvp = plan.rsvp || {}; plan.rsvp[name] = yes ? "in" : "maybe";
+    chat.messages.push({ text: pool[(Math.random() * pool.length) | 0], own: false, from: name, at: Date.now() });
+    save();
+    if (route().page === "chats" && ui.chat === chatId) { render(); } else toast(`${name}: ${yes ? "I’m in" : "maybe"}`, "i-chats");
+  }, 1400 + i * 1500));
 }
 
 /* =========================================================
@@ -1165,28 +1551,32 @@ const A = {
   scroll: a => document.getElementById(a)?.scrollIntoView({ behavior: reduceMotion() ? "auto" : "smooth" }),
   filter: a => { ui.filter = a; render(); },
   "clear-search": () => { ui.search = ""; ui.filter = "All"; render(); },
-  fav: a => { const id = +a; state.favorites = state.favorites.includes(id) ? state.favorites.filter(x => x !== id) : [...state.favorites, id]; save(); render(); toast(state.favorites.includes(id) ? "Saved to favourites." : "Removed from favourites."); },
+  fav: a => { const id = +a; state.favorites = state.favorites.includes(id) ? state.favorites.filter(x => x !== id) : [...state.favorites, id]; save(); render(); buzz(15); toast(state.favorites.includes(id) ? "Saved to favourites." : "Removed from favourites.", "i-heart"); },
   toggle: a => { state[a] = !state[a]; save(); if (a === "demoMapFriends" && route().page === "map") Map2.refresh(); else render(); toast("Setting saved."); },
-  mood: (a, el) => { state.mood[el.dataset.club] = a; save(); render(); toast("Thanks. Your vibe check is saved."); },
+  mood: (a, el) => { state.mood[el.dataset.club] = a; save(); render(); buzz(15); toast("Thanks. Your vibe check is saved.", { calm: "m-calm", good: "m-good", energetic: "m-energetic" }[a]); },
   buy: a => { const c = clubById(a);
-    openDialog(`<div class="stack"><p class="eyebrow">Demo checkout</p><h2 id="dlg-title">${esc(c.event)}</h2><p class="sub">${esc(c.name)} · ${esc(c.date)}</p><div class="ticket-line"><span>1 × Regular ticket</span><strong class="num">${eur(c.price)}</strong></div><p class="note">You’re trying the ticket flow. Nothing is charged and the ticket isn’t valid for entry.</p><div class="dlg-actions"><button class="btn ghost" data-act="close">Cancel</button><button class="btn" data-act="confirm-buy" data-arg="${c.id}">Confirm demo ticket</button></div></div>`); },
-  "confirm-buy": a => { const id = +a; if (!state.tickets.some(t => t.club === id)) state.tickets.push({ id: Date.now(), club: id, code: "CI-" + Math.random().toString(36).slice(2, 8).toUpperCase(), checked: false }); save(); closeDialog(); go("tickets"); toast("Your demo ticket is ready."); },
-  check: a => { const t = state.tickets.find(x => x.id === +a); if (!t) return; t.checked = !t.checked; if (t.checked && !state.visited.includes(t.club)) state.visited.push(t.club); save(); render(); toast(t.checked ? "Checked in. Have a great night!" : "Checked out."); },
+    openDialog(`<div class="stack"><p class="eyebrow">Demo checkout</p><h2 id="dlg-title">${esc(c.event)}</h2><p class="sub">${esc(c.name)} · ${esc(c.date)}</p><div class="ticket-line"><span>1 × Regular ticket</span><strong class="num">${eur(c.price)}</strong></div><p class="note">You’re trying the ticket flow. Nothing is charged and the ticket isn’t valid for entry.</p><div class="dlg-actions"><button class="btn ghost" data-act="close">Cancel</button><button class="btn" data-act="confirm-buy" data-arg="${c.id}">${ic("i-tickets")}Confirm demo ticket</button></div></div>`); },
+  "confirm-buy": a => { const id = +a; if (!state.tickets.some(t => t.club === id)) state.tickets.push({ id: Date.now(), club: id, code: "CI-" + Math.random().toString(36).slice(2, 8).toUpperCase(), checked: false }); save(); closeDialog(); go("tickets"); confetti(["#ff1493", "#35e6ff", "#ffffff"]); toast("Your demo ticket is ready.", "i-tickets"); },
+  check: a => { const t = state.tickets.find(x => x.id === +a); if (!t) return; t.checked = !t.checked; if (t.checked && !state.visited.includes(t.club)) state.visited.push(t.club); save(); render(); buzz(30); toast(t.checked ? "Checked in. Have a great night!" : "Checked out."); },
   "remove-ticket": a => confirmDialog("Remove this ticket?", "You can get it again from the club page.", "confirm-remove", a, "Remove ticket"),
-  "confirm-remove": a => { state.tickets = state.tickets.filter(t => t.id !== +a); save(); closeDialog(); render(); toast("Ticket removed."); },
+  "confirm-remove": a => { state.tickets = state.tickets.filter(t => t.id !== +a); save(); closeDialog(); render(); toast("Ticket removed.", "i-trash"); },
   review: a => startReview(a),
   "review-picked": () => startReview($("#review-club").value),
   star: a => { ui.review.stars = +a; ui.review.text = $("#review-text")?.value ?? ui.review.text; reviewDialog(); },
   "club-drinks": a => { ui.drinksClub = +a; ui.drinksCat = "All"; go("drinks"); },
   "map-club": a => { const c = clubById(a); ui.mapCity = c.city; ui.mapLayer = "all"; ui.mapSel = "club-" + c.id; go("map"); },
   "drink-cat": a => { ui.drinksCat = a; render(); },
-  "rate-drink": a => { const d = DRINKS.find(x => x.id === a), own = state.drinkReviews[ui.drinksClub + ":" + a];
-    openDialog(`<form class="stack" id="drink-form" data-drink="${a}"><p class="eyebrow">${esc(clubById(ui.drinksClub).name)} · drink review</p><h2 id="dlg-title">${esc(d.name)}</h2>
-      <fieldset style="border:0;padding:0;margin:0"><legend class="field" style="margin-bottom:6px">Your rating</legend><div class="star-row">${[1, 2, 3, 4, 5].map(n => `<label style="flex:1"><input class="sr-only" type="radio" name="stars" value="${n}" required ${own?.stars === n ? "checked" : ""}><span class="btn ghost full" style="font-size:16px">${n} ★</span></label>`).join("")}</div></fieldset>
+  "rate-drink": a => { const d = drinkById(a), own = state.drinkReviews[ui.drinksClub + ":" + a];
+    openDialog(`<form class="stack" id="drink-form" data-drink="${a}"><div style="height:140px">${drinkArt(d)}</div><p class="eyebrow">${esc(clubById(ui.drinksClub).name)} · drink review</p><h2 id="dlg-title">${esc(d.name)}</h2>
+      <fieldset style="border:0;padding:0;margin:0"><legend class="field" style="margin-bottom:6px">Your rating</legend><div class="star-row">${[1, 2, 3, 4, 5].map(n => `<label><input class="sr-only" type="radio" name="stars" value="${n}" required ${own?.stars === n ? "checked" : ""}><span class="star-opt" aria-hidden="true">${ic("i-star")}</span><span class="sr-only">${n} star${n > 1 ? "s" : ""}</span></label>`).join("")}</div></fieldset>
       <label class="field">Your thoughts (optional)<textarea name="thoughts" maxlength="500" rows="3" placeholder="Taste, presentation, value…">${esc(own?.text || "")}</textarea></label>
       <p class="note">Counts toward your daily streak. Drink ratings don’t earn credits.</p>
       <div class="dlg-actions"><button type="button" class="btn ghost" data-act="close">Cancel</button><button class="btn">Save rating</button></div></form>`);
     syncDrinkStars(); },
+  "tab-add": a => { const d = drinkById(a); tab().items.push({ id: a, club: ui.drinksClub, price: d.price + clubById(ui.drinksClub).drinkDelta, at: Date.now() }); save(); render(); buzz(12); const st = tabStats(); toast(a === "water" ? "Water added. Good call." : st.sinceWater >= 2 ? "Added. Maybe a water next?" : d.name + " added to tonight.", a === "water" ? "i-water" : "i-plus"); },
+  "tab-remove": a => { tab().items.splice(+a, 1); save(); render(); },
+  "tab-clear": () => confirmDialog("Clear tonight’s tab?", "Removes all drinks you added tonight.", "confirm-tab-clear", "", "Clear tab"),
+  "confirm-tab-clear": () => { state.tab = { night: tonightKey(), items: [] }; save(); closeDialog(); render(); },
   chat: a => { ui.chat = a; render(); $("#msg")?.focus(); },
   "new-chat": () => openDialog(`<form class="stack" id="conv-form" data-group="false"><h2 id="dlg-title">Start a conversation</h2><label class="field">Username or name<input id="conv-name" name="name" maxlength="40" required autofocus autocomplete="off"></label><p class="note">Local demo. Nobody is invited or notified.</p><div class="dlg-actions"><button type="button" class="btn ghost" data-act="close">Cancel</button><button class="btn">Start chat</button></div></form>`),
   "new-group": () => openDialog(`<form class="stack" id="conv-form" data-group="true"><h2 id="dlg-title">Create a group</h2><label class="field">Group name<input id="conv-name" name="name" maxlength="40" required autofocus autocomplete="off"></label><label class="field">Members, separated by commas<input id="conv-members" name="members" maxlength="200" required value="${esc(state.friends.join(", "))}"></label><div class="dlg-actions"><button type="button" class="btn ghost" data-act="close">Cancel</button><button class="btn">Create group</button></div></form>`),
@@ -1195,29 +1585,41 @@ const A = {
   "confirm-delete-chat": a => { state.chats = state.chats.filter(c => c.id !== a); ui.chat = state.chats[0]?.id || ""; save(); closeDialog(); render(); },
   connect: a => { if (!a) return; let c = state.chats.find(x => !x.group && x.name === a); if (!c) { c = { id: uid(), name: a, group: false, members: [], messages: [] }; state.chats.push(c); save(); } ui.chat = c.id; go("chats"); },
   share: () => shareDialog(),
-  "copy-link": async () => { const i = $("#profile-link"); try { await navigator.clipboard.writeText(i.value); toast("Link copied."); } catch { i.select(); toast("Select the link and copy it."); } },
+  "copy-link": async () => { const i = $("#profile-link"); try { await navigator.clipboard.writeText(i.value); toast("Link copied.", "i-copy"); } catch { i.select(); toast("Select the link and copy it.", "i-copy"); } },
   wheel: a => wheelDialog(a), spin: a => spin(a),
   redeem: a => confirmDialog("Try demo redemption?", "This marks the voucher as used on this device. The club doesn’t issue anything.", "confirm-redeem", a, "Redeem voucher"),
-  "confirm-redeem": a => { const r = state.rewards.find(x => x.id === a); if (r && !r.used && !expired(r)) { r.used = true; save(); toast("Voucher redeemed."); } closeDialog(); render(); },
+  "confirm-redeem": a => { const r = state.rewards.find(x => x.id === a); if (r && !r.used && !expired(r)) { r.used = true; save(); toast("Voucher redeemed.", "i-rewards"); } closeDialog(); render(); },
   pack: a => packDialog(a), "buy-pack": a => buyPack(a),
   "end-unlimited": () => { state.unlimitedDemoCredits = false; save(); render(); },
-  install: () => openDialog(`<div class="stack"><h2 id="dlg-title">Take C-Insight with you</h2><p>On iPhone or iPad: open the page in Safari, tap Share, then Add to Home Screen.</p><p>On Android or desktop: open the browser menu and choose Install app or Add to Home Screen.</p><p class="note">Your progress is stored in this browser. An installed copy may keep separate data on some devices.</p><button class="btn full" data-act="close">Got it</button></div>`),
+  install: () => openDialog(`<div class="stack"><h2 id="dlg-title">Take C-Insight with you</h2><ol class="steps"><li><span><b>iPhone / iPad:</b> open the page in Safari, tap Share, then “Add to Home Screen”.</span></li><li><span><b>Android:</b> open it in Chrome, tap the menu ⋮, then “Install app”.</span></li></ol><p class="note">The C-Insight logo becomes the app icon, and the app opens without the browser bar. Progress is stored in this browser.</p><button class="btn full" data-act="close">Got it</button></div>`),
   edit: a => textDialog(a, a === "name" ? "Your name" : "Your username", state[a] || "", a === "handle" ? 30 : 32),
-  "add-friend": () => state.friends.length >= 12 ? toast("Your crew can have up to 12 demo friends.") : textDialog("friend", "Add a friend", "", 32),
+  "add-friend": () => state.friends.length >= 12 ? toast("Your crew can have up to 12 demo friends.", "i-users") : textDialog("friend", "Add a friend", "", 32),
   "del-friend": a => { state.friends.splice(+a, 1); save(); render(); },
   reset: () => confirmDialog("Reset the demo?", "Removes all tickets, reviews, chats, credits and rewards saved on this device.", "confirm-reset", "", "Reset everything"),
   "confirm-reset": () => { state = defaults(); unlockMilestones(null); save(); ui.chat = state.chats[0].id; closeDialog(); go("discover"); toast("Demo reset."); },
   "map-layer": a => { ui.mapLayer = a; if (a === "friend") { state.demoMapFriends = true; ui.mapCity = "Osnabrück"; save(); $("#map-city").value = ui.mapCity; } $$('[data-act="map-layer"]').forEach(b => b.setAttribute("aria-pressed", b.dataset.arg === a)); Map2.refresh(); },
   "map-crew": () => A["map-layer"]("friend"),
   "map-focus": a => Map2.select(a),
-  "map-zoom": a => a === "in" ? Map2.zoomIn() : a === "out" ? Map2.zoomOut() : Map2.recenter()
+  "map-zoom": a => a === "in" ? Map2.zoomIn() : a === "out" ? Map2.zoomOut() : Map2.recenter(),
+  safe: () => safeDialog(),
+  "home-safe": () => {
+    let g = state.chats.find(x => x.group); if (!g) { g = { id: "crew", name: "The Night Crew", group: true, members: [...state.friends], messages: [] }; state.chats.unshift(g); }
+    g.messages.push({ kind: "sys", text: `${state.name} is home safe. Good night!`, at: Date.now() });
+    save(); closeDialog(); buzz(40); toast("Your crew knows you’re home. Sleep well!", "i-home");
+    const name = g.members[0] || state.friends[0];
+    if (name) setTimeout(() => { g.messages.push({ text: "Glad you’re home! 💖", own: false, from: name, at: Date.now() }); save(); if (route().page === "chats") render(); }, 1800);
+  },
+  plan: a => planDialog(a)
 };
 document.addEventListener("click", e => {
   const el = e.target.closest("[data-act]"); if (!el || el.disabled) return;
-  if (el.closest("svg#night-map")) return; // pins handled by the map itself
+  if (el.closest("svg#night-map")) return;
   const fn = A[el.dataset.act]; if (fn) { e.preventDefault(); fn(el.dataset.arg, el, e); }
 });
-function syncDrinkStars() { $$("#drink-form .star-row label").forEach(l => { const on = $("input", l).checked; $("span", l).style.cssText = "font-size:16px;" + (on ? "color:var(--gold);border-color:#ffc45c88;background:#ffc45c14" : ""); }); }
+function syncDrinkStars() {
+  const checked = +($('#drink-form input[name="stars"]:checked')?.value || 0);
+  $$("#drink-form .star-opt").forEach((s, i) => s.classList.toggle("on", i < checked));
+}
 document.addEventListener("change", e => {
   const t = e.target;
   if (t.id === "sort") { ui.sort = t.value; $("#clubgrid").innerHTML = clubList(); }
@@ -1234,26 +1636,33 @@ document.addEventListener("input", e => {
 });
 document.addEventListener("submit", e => {
   const f = e.target; e.preventDefault();
+  const val = n => f.elements.namedItem(n)?.value ?? "";
   if (f.id === "review-form") submitReview();
   if (f.id === "composer") {
-    const text = f.msg.value.trim(), c = state.chats.find(x => x.id === ui.chat); if (!text || !c) return;
+    const text = val("msg").trim(), c = state.chats.find(x => x.id === ui.chat); if (!text || !c) return;
     c.messages.push({ text, own: true, at: Date.now() }); save(); render(); $("#msg")?.focus();
   }
   if (f.id === "conv-form") {
-    const name = f.elements.namedItem("name").value.trim(), group = f.dataset.group === "true";
-    const members = group ? f.elements.namedItem("members").value.split(",").map(x => x.trim()).filter(Boolean) : [];
-    if (!name) return; if (group && !members.length) return toast("Add at least one member.");
+    const name = val("name").trim(), group = f.dataset.group === "true";
+    const members = group ? val("members").split(",").map(x => x.trim()).filter(Boolean) : [];
+    if (!name) return; if (group && !members.length) return toast("Add at least one member.", "i-users");
     const c = { id: uid(), name, group, members, messages: [] }; state.chats.unshift(c); ui.chat = c.id; save(); closeDialog(); go("chats");
   }
+  if (f.id === "plan-form") {
+    const chatId = val("chat"), c = state.chats.find(x => x.id === chatId); if (!c) return;
+    const msg = { id: uid(), kind: "plan", own: true, club: +f.dataset.club, time: val("time"), meet: val("meet"), note: val("note").trim(), rsvp: {}, at: Date.now() };
+    c.messages.push(msg); ui.chat = chatId; save(); closeDialog(); go("chats"); buzz(20); toast("Plan sent to " + c.name + ".", "i-send");
+    simulateCrew(chatId, msg.id);
+  }
   if (f.id === "drink-form") {
-    const stars = +new FormData(f).get("stars"); if (!(stars >= 1 && stars <= 5)) return toast("Pick a star rating first.");
-    state.drinkReviews[ui.drinksClub + ":" + f.dataset.drink] = { stars, text: String(f.thoughts.value || "").trim().slice(0, 500), at: Date.now() };
-    markReviewDay(); save(); closeDialog(); render(); toast("Drink rating saved. Your streak is up to date.");
+    const stars = +new FormData(f).get("stars"); if (!(stars >= 1 && stars <= 5)) return toast("Pick a star rating first.", "i-star");
+    state.drinkReviews[ui.drinksClub + ":" + f.dataset.drink] = { stars, text: String(val("thoughts")).trim().slice(0, 500), at: Date.now() };
+    markReviewDay(); save(); closeDialog(); render(); toast("Drink rating saved. Your streak is up to date.", "i-star");
   }
   if (f.id === "text-form") {
-    const v = f.entry.value.trim(), kind = f.dataset.kind; if (!v) return;
-    if (kind === "handle" && !/^[a-zA-Z0-9._-]{3,30}$/.test(v)) return toast("Use 3–30 letters, numbers, dots, dashes or underscores.");
-    if (kind === "friend") { if (state.friends.some(x => x.toLowerCase() === v.toLowerCase())) return toast(v + " is already in your crew."); state.friends.push(v); }
+    const v = val("entry").trim(), kind = f.dataset.kind; if (!v) return;
+    if (kind === "handle" && !/^[a-zA-Z0-9._-]{3,30}$/.test(v)) return toast("Use 3–30 letters, numbers, dots, dashes or underscores.", "i-edit");
+    if (kind === "friend") { if (state.friends.some(x => x.toLowerCase() === v.toLowerCase())) return toast(v + " is already in your crew.", "i-users"); state.friends.push(v); }
     else if (kind === "member") { const c = state.chats.find(x => x.id === ui.chat); if (c?.group && !c.members.includes(v)) c.members.push(v); }
     else state[kind] = v;
     save(); closeDialog(); render(); toast("Saved.");
@@ -1264,7 +1673,11 @@ render();
 </script>
 
 <script>
-if ("serviceWorker" in navigator) window.addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));
+if ("serviceWorker" in navigator) window.addEventListener("load", () => {
+  const had = !!navigator.serviceWorker.controller;
+  navigator.serviceWorker.register("sw.js").catch(() => {});
+  navigator.serviceWorker.addEventListener("controllerchange", () => { if (had) toast("C-Insight was updated.", "i-spark"); });
+});
 </script>
 </body>
 </html>

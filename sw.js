@@ -1,5 +1,5 @@
 // C-Insight service worker: app opens offline after the first visit.
-const CACHE = "c-insight-v1";
+const CACHE = "c-insight-v2";
 const FILES = ["./", "index.html", "manifest.webmanifest", "logo.webp", "icon-192.png", "icon-512.png", "apple-touch-icon.png", "favicon-64.png"];
 
 self.addEventListener("install", e => {
