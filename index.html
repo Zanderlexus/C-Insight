@@ -1006,7 +1006,7 @@ const Cloud = (() => {
     return true;
   }
 
-  /* ---- sign in with a 6-digit email code ---- */
+  /* ---- sign in with the numeric code from the email (6–10 digits, set in Supabase) ---- */
   async function sendCode(addr) {
     const c = await client();
     const { error } = await c.auth.signInWithOtp({ email: addr, options: { shouldCreateUser: true, emailRedirectTo: location.origin + location.pathname } });
@@ -1991,13 +1991,13 @@ function buyPack(id) {
   setTimeout(() => { ui.spinning = false; render(); buzz([30, 50, 90]); if (modal.open && $("#pack-open")?.dataset.reward === r.id) { confetti(); resultDialog(r, p.name + " pack opened", p.glow + "66"); } }, reduceMotion() ? 60 : 1900);
 }
 function signinDialog(addr = "", step = "email", note = "") {
-  if (step === "email") return openDialog(`<form class="stack" id="signin-form"><p class="eyebrow cyan">Sign in · no password</p><h2 id="dlg-title">Save your nights.</h2><p class="sub">We email you a 6-digit code. New here? The same code creates your account.</p>
+  if (step === "email") return openDialog(`<form class="stack" id="signin-form"><p class="eyebrow cyan">Sign in · no password</p><h2 id="dlg-title">Save your nights.</h2><p class="sub">We email you a sign-in code. New here? The same code creates your account.</p>
     <label class="field">Email<input id="signin-email" name="email" type="email" inputmode="email" autocomplete="email" required autofocus value="${esc(addr)}" placeholder="you@example.com"></label>
     ${note ? `<p class="callout pink">${esc(note)}</p>` : ""}
     <div class="dlg-actions"><button type="button" class="btn ghost" data-act="close">Cancel</button><button class="btn cyan" id="signin-send">${ic("i-send")}Send code</button></div>
     <p class="note">By signing in you agree that we store your account data in the EU (Supabase, Ireland). You can delete your account any time in your profile.</p></form>`);
-  openDialog(`<form class="stack" id="code-form" data-email="${esc(addr)}"><p class="eyebrow cyan">Check your inbox</p><h2 id="dlg-title">Enter your code</h2><p class="sub">We sent a 6-digit code to <b>${esc(addr)}</b>. It can take a minute; check spam too.</p>
-    <label class="field">Code<input id="signin-code" name="code" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" required autofocus class="mono" style="font-size:24px;letter-spacing:.4em;text-align:center"></label>
+  openDialog(`<form class="stack" id="code-form" data-email="${esc(addr)}"><p class="eyebrow cyan">Check your inbox</p><h2 id="dlg-title">Enter your code</h2><p class="sub">We sent a code to <b>${esc(addr)}</b>. Type it in here instead of tapping a link. It can take a minute; check spam too.</p>
+    <label class="field">Code<input id="signin-code" name="code" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6,10}" maxlength="10" required autofocus class="mono" style="font-size:24px;letter-spacing:.3em;text-align:center"></label>
     ${note ? `<p class="callout pink">${esc(note)}</p>` : ""}
     <div class="dlg-actions"><button type="button" class="btn ghost" data-act="signin">Use another email</button><button class="btn cyan" id="code-verify">${ic("i-check")}Sign in</button></div></form>`);
 }
@@ -2218,7 +2218,7 @@ document.addEventListener("submit", e => {
   }
   if (f.id === "code-form") {
     const addr = f.dataset.email, code = val("code").replace(/\D/g, ""), b = $("#code-verify");
-    if (code.length !== 6) return toast("The code has 6 digits.", "i-check");
+    if (code.length < 6 || code.length > 10) return toast("Enter the full code from the email.", "i-check");
     if (b) { b.disabled = true; b.lastChild.textContent = "Signing in…"; }
     Cloud.verify(addr, code).then(() => { closeDialog(); confetti(["#35e6ff", "#5fe0a0", "#ffffff"]); toast("You’re in. Your nights are now saved.", "i-check"); go("profile"); })
       .catch(err => signinDialog(addr, "code", authMessage(err)));
