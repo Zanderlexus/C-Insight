@@ -1,5 +1,5 @@
 // C-Insight service worker: app opens offline after the first visit.
-const CACHE = "c-insight-v2";
+const CACHE = "c-insight-v3";
 const FILES = ["./", "index.html", "manifest.webmanifest", "logo.webp", "icon-192.png", "icon-512.png", "apple-touch-icon.png", "favicon-64.png"];
 
 self.addEventListener("install", e => {
@@ -19,6 +19,7 @@ self.addEventListener("fetch", e => {
     return;
   }
   if (url.origin === location.origin || url.hostname.endsWith("fonts.gstatic.com") || url.hostname.endsWith("fonts.googleapis.com")) {
-    e.respondWith(caches.match(req).then(hit => hit || fetch(req).then(r => { if (r.ok || r.type === "opaque") { const copy = r.clone(); caches.open(CACHE).then(c => c.put(req, copy)); } return r; })));
+    e.respondWith(caches.match(req).then(hit => hit || fetch(req).then(r => { if (r.ok || r.type === "opaque") { const copy = r.clone(); caches.open(CACHE).then(c => c.put(req, copy)); } return r; })
+      .catch(() => url.hostname.endsWith("fonts.googleapis.com") ? new Response("/* offline: system fonts */", { headers: { "Content-Type": "text/css" } }) : Response.error())));
   }
 });

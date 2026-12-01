@@ -164,7 +164,7 @@ textarea{resize:vertical}
 .eq{position:absolute;left:0;right:0;bottom:0;height:40px;display:flex;align-items:flex-end;gap:3px;padding:0 36px;opacity:.55;z-index:-1}
 .eq i{flex:1;background:linear-gradient(0deg,var(--pink),var(--cyan));border-radius:3px 3px 0 0;height:20%;animation:eq 1.1s ease-in-out infinite alternate;animation-delay:calc(var(--d) * -1s)}
 @keyframes eq{to{height:100%}}
-.hero-stats{display:flex;gap:26px;flex-wrap:wrap;margin-top:4px}
+.hero-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(92px,max-content));gap:16px 26px;margin-top:4px}
 .hero-stats div{display:grid}
 .hero-stats b{font:700 26px var(--f-display);letter-spacing:-.03em}
 .hero-stats span{font-size:12px;color:var(--muted)}
@@ -192,6 +192,9 @@ textarea{resize:vertical}
 .tone-cyan{--cover:linear-gradient(130deg,#062d36,#070b10 70%);--beam:#35e6ff}
 .tone-violet{--cover:linear-gradient(130deg,#24104a,#08070f 70%);--beam:#a06bff}
 .tone-gold{--cover:linear-gradient(130deg,#3a2408,#0c0906 70%);--beam:#ffc45c}
+.club-card.suggest{border-style:dashed;border-color:#35e6ff44;background:radial-gradient(90% 60% at 50% 0%,#06303a,transparent 70%),var(--panel)}
+.suggest-art{height:150px;display:grid;place-items:center;color:var(--cyan)}
+.suggest-art svg{width:90px;height:90px;filter:drop-shadow(0 0 12px #35e6ff88)}
 .card-body{padding:18px;display:grid;gap:14px;flex:1;align-content:start}
 .card-body .desc{font-size:13.5px;color:#d1c7ce;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
 .card-body .btn{margin-top:auto}
@@ -215,8 +218,8 @@ textarea{resize:vertical}
 .club-hero{border-radius:24px;height:auto;min-height:220px;padding:28px;gap:20px}
 .club-hero .genre-art{width:220px;height:220px;right:-10px;bottom:-30px}
 .club-hero .club-name{font-size:clamp(40px,6vw,72px)}
-.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:12px;overflow:hidden;margin:0}
-.facts div{background:var(--panel);padding:14px 16px;display:grid;gap:4px;min-width:0}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:0;border:1px solid var(--line);border-radius:12px;overflow:hidden;margin:0}
+.facts div{background:var(--panel);padding:14px 16px;display:grid;gap:4px;align-content:start;min-width:0;box-shadow:1px 0 0 var(--line),0 1px 0 var(--line)}
 .facts dt{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
 .facts dd{margin:0;font-size:14px;overflow-wrap:anywhere}
 .sources{font-size:12px;color:var(--muted);display:flex;flex-wrap:wrap;gap:6px 12px}
@@ -353,6 +356,9 @@ textarea{resize:vertical}
 .progress i{display:block;height:100%;background:linear-gradient(90deg,var(--pink),var(--cyan));border-radius:99px}
 .tiers{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px}
 .tier{display:grid;gap:8px;align-content:start}
+.tier-icons{display:flex;gap:6px}
+.tier-icons span{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;background:var(--pink-soft);border:1px solid var(--pink-line);color:var(--pink)}
+.tier.final .tier-icons span{background:#ffc45c14;border-color:#ffc45c66;color:var(--gold)}
 .tier.final{border-color:var(--gold);background:radial-gradient(100% 120% at 100% 0%,#3a2408,transparent 60%),var(--panel)}
 .tier.final .eyebrow{color:var(--gold)}
 .wallet{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px}
@@ -398,7 +404,7 @@ textarea{resize:vertical}
 
 /* profile + safe night */
 .profile-card{display:grid;gap:14px}
-.handle{font:500 15px var(--f-mono);color:var(--cyan)}
+.handle{font:500 15px var(--f-mono);color:var(--cyan);overflow-wrap:anywhere}
 .crew{display:flex;flex-wrap:wrap;gap:8px}
 .crew span{display:inline-flex;align-items:center;gap:6px;padding:6px 6px 6px 12px;border-radius:99px;border:1px solid #35e6ff44;background:var(--cyan-soft);font-size:14px}
 .crew button{width:26px;height:26px;border-radius:50%;border:0;background:#0006;color:var(--fg);display:grid;place-items:center;padding:0}
@@ -457,7 +463,8 @@ dialog .stack{gap:14px}
   .hero-logo{display:none}
   .chat-layout{grid-template-columns:minmax(0,1fr);min-height:0}
   .conv-list{display:flex;overflow-x:auto;gap:8px}
-  .conv{grid-template-columns:36px auto;flex:none;max-width:220px}
+  .conv{grid-template-columns:36px auto;flex:none;max-width:240px;padding:6px 12px 6px 6px;border:1px solid var(--line)}
+  .conv small{display:none}
   .conv .av{width:36px;height:36px}
   .room{min-height:420px}
   .streak{grid-template-columns:auto minmax(0,1fr)}
@@ -977,7 +984,12 @@ function clubList() {
   if (ui.sort === "busy") list.sort((a, b) => LEVEL_RANK[b.level] - LEVEL_RANK[a.level]);
   if (ui.sort === "date") list.sort((a, b) => a.start - b.start);
   if (ui.sort === "picks") list.sort((a, b) => (state.favorites.includes(b.id) - state.favorites.includes(a.id)) || b.mood - a.mood);
+  if (list.length && ui.filter === "All" && !q) return list.map(clubCard).join("") + suggestCard();
   return list.length ? list.map(clubCard).join("") : `<div class="empty"><h3>No clubs match.</h3><p class="sub">${ui.filter === "Favourites" ? "Tap the heart on a club to save it here." : "Try another name, city or genre."}</p><button class="btn ghost" data-act="clear-search">Show all clubs</button></div>`;
+}
+function suggestCard() {
+  const n = (state.suggestions || []).length;
+  return `<article class="club-card suggest"><div class="suggest-art">${art("g-house")}</div><div class="card-body"><p class="eyebrow cyan">Your city’s missing?</p><h3>Suggest a club</h3><p class="sub">Tell us which dance floor C-Insight should add next.${n ? ` You suggested ${plural(n, "club")} so far.` : ""}</p><button class="btn cyan full" data-act="suggest">${ic("i-plus")}Suggest a club</button></div></article>`;
 }
 function nextUp() {
   const mine = state.tickets.map(t => clubById(t.club)).filter(Boolean).sort((a, b) => a.start - b.start)[0];
@@ -1025,7 +1037,7 @@ function clubPage(c) {
   <section class="cover club-hero tone-${c.tone}"><svg class="genre-art" viewBox="0 0 64 64" aria-hidden="true"><use href="#${c.art}"/></svg>
     <div class="row" style="align-items:flex-start"><span class="pill" style="background:#0007">${esc(c.city)} · ${esc(c.genre)}</span>
     <button class="btn ghost" style="background:#0007" data-act="fav" data-arg="${c.id}" aria-pressed="${fav}">${fav ? `<svg class="ic" style="fill:var(--pink);color:var(--pink)"><use href="#i-heart"/></svg> Saved` : ic("i-heart") + " Save"}</button></div>
-    <div class="stack" style="gap:8px"><span class="club-name">${esc(c.name)}</span><span class="num" style="color:#e9dfe6">★ ${c.rating.toFixed(1)} · ${c.reviews} demo reviews${myReviews.length ? ` · ${plural(myReviews.length, "review")} by you` : ""}</span></div></section>
+    <div class="stack" style="gap:8px"><h1 class="club-name">${esc(c.name)}</h1><span class="num" style="color:#e9dfe6">★ ${c.rating.toFixed(1)} · ${c.reviews} demo reviews${myReviews.length ? ` · ${plural(myReviews.length, "review")} by you` : ""}</span></div></section>
   ${i ? `<section class="panel stack" aria-label="About ${esc(c.name)}">
       <div class="row"><div><p class="eyebrow">Get to know the club</p><h2>About ${esc(c.name)}</h2></div><span class="pill cyan">Official club information</span></div>
       <p style="max-width:70ch">${esc(i.description)}</p>
@@ -1117,6 +1129,7 @@ function drinks() {
     <span class="pill">${ic("i-star")}${rated}/${DRINKS.length} rated by you at ${esc(club.name)}</span>
   </div>
   ${tabPanel()}
+  <div class="section-head"><h2>Menu at ${esc(club.name)}</h2><span class="pill">${plural(list.length, "drink")}</span></div>
   <div class="chips" role="group" aria-label="Drink category">${DRINK_CATS.map(([c, icon]) => `<button class="chip" data-act="drink-cat" data-arg="${c}" aria-pressed="${c === ui.drinksCat}">${ic(icon)}${c}</button>`).join("")}</div>
   <div class="drink-grid">${list.map((d, i) => { const r = drinkStats(d);
     return `<article class="panel drink">${drinkArt(d, ui.drinksSort === "rank" ? "#" + (i + 1) : "", eur(d.price + club.drinkDelta))}
@@ -1175,7 +1188,7 @@ function rewards() {
         : `<p class="code">${esc(r.code)}</p><p class="note">${prizeTerms(r)} Valid ${VOUCHER_DAYS} days from ${new Date(r.issued).toLocaleDateString("en-GB", { day: "numeric", month: "short" })}.</p><button class="btn ghost full" data-act="redeem" data-arg="${r.id}" ${r.used || gone ? "disabled" : ""}>${r.used ? "Redeemed" : gone ? "Expired" : "Try demo redemption"}</button>`}</article>`;
   }).join("") || '<div class="empty"><p class="sub">Rewards you unlock appear here.</p></div>'}</div>
   <div class="section-head"><h2>The prize ladder</h2><span class="sub">Each wheel has six equal segments.</span></div>
-  <div class="tiers">${[0, ...MILESTONES].map(m => `<article class="panel tier ${m === 20 ? "final" : ""}"><p class="eyebrow">${m === 0 ? "Welcome" : plural(m, "review")}</p><h3>${tierName(m)}</h3><div class="chips">${[...new Set(TIERS[m].pool.map(p => p.type))].map(t => `<span class="pill">${ic(prizeIcon(t))}</span>`).join("")}</div><p class="sub">${[...new Set(TIERS[m].pool.map(p => p.label))].join(" · ")}</p></article>`).join("")}</div>
+  <div class="tiers">${[0, ...MILESTONES].map(m => `<article class="panel tier ${m === 20 ? "final" : ""}"><p class="eyebrow">${m === 0 ? "Welcome" : plural(m, "review")}</p><h3>${tierName(m)}</h3><div class="tier-icons">${[...new Set(TIERS[m].pool.map(p => p.type))].map(t => `<span title="${t}">${ic(prizeIcon(t))}</span>`).join("")}</div><p class="sub">${[...new Set(TIERS[m].pool.map(p => p.label))].join(" · ")}</p></article>`).join("")}</div>
   <p class="note">Free spins, no payment or stakes. All rewards are demos, not real club offers. Alcoholic prizes are 18+ with an alcohol-free alternative.</p>
   <div><button class="btn ghost" data-act="install">${ic("i-install")}Add C-Insight to your home screen</button></div>`;
 }
@@ -1240,9 +1253,10 @@ const Map2 = (() => {
   const UNIT_KM = 111.32 / K;
   let ro = null, svg, frame, vb = null, anim = 0, pointers = new Map(), drag = null;
 
+  function friendPoint(i) { const a = -2.2 + i * 1.15, r = 0.0062 + (i % 3) * 0.0016; return [52.2735 + Math.sin(a) * r, 8.052 + Math.cos(a) * r * 1.6]; }
   function entries() {
     const list = CLUBS.map(c => ({ key: "club-" + c.id, kind: "club", name: c.name, city: c.city, pt: c.coord, club: c }));
-    if (state.demoMapFriends) state.friends.forEach((name, i) => list.push({ key: "friend-" + i, kind: "friend", name, city: "Osnabrück", pt: [52.2788 + Math.floor(i / 4) * 0.0014, 8.0420 + (i % 4) * 0.0022] }));
+    if (state.demoMapFriends) state.friends.forEach((name, i) => list.push({ key: "friend-" + i, kind: "friend", name, city: "Osnabrück", pt: friendPoint(i) }));
     return list.filter(e => (ui.mapCity === "All cities" || e.city === ui.mapCity) && (ui.mapLayer === "all" || e.kind === ui.mapLayer));
   }
   function streets() {
@@ -1609,7 +1623,8 @@ const A = {
     const name = g.members[0] || state.friends[0];
     if (name) setTimeout(() => { g.messages.push({ text: "Glad you’re home! 💖", own: false, from: name, at: Date.now() }); save(); if (route().page === "chats") render(); }, 1800);
   },
-  plan: a => planDialog(a)
+  plan: a => planDialog(a),
+  suggest: () => openDialog(`<form class="stack" id="suggest-form"><p class="eyebrow cyan">Suggest a club</p><h2 id="dlg-title">Which club should we add?</h2><label class="field">Club name<input name="club" maxlength="40" required autofocus autocomplete="off"></label><label class="field">City<input name="city" maxlength="40" required autocomplete="off"></label><label class="field">Why you love it (optional)<textarea name="why" maxlength="300" rows="3" placeholder="Sound, crowd, the terrace…"></textarea></label><p class="note">Saved on this device as a demo. Nothing is sent.</p><div class="dlg-actions"><button type="button" class="btn ghost" data-act="close">Cancel</button><button class="btn cyan">${ic("i-send")}Send suggestion</button></div></form>`)
 };
 document.addEventListener("click", e => {
   const el = e.target.closest("[data-act]"); if (!el || el.disabled) return;
@@ -1653,6 +1668,10 @@ document.addEventListener("submit", e => {
     const msg = { id: uid(), kind: "plan", own: true, club: +f.dataset.club, time: val("time"), meet: val("meet"), note: val("note").trim(), rsvp: {}, at: Date.now() };
     c.messages.push(msg); ui.chat = chatId; save(); closeDialog(); go("chats"); buzz(20); toast("Plan sent to " + c.name + ".", "i-send");
     simulateCrew(chatId, msg.id);
+  }
+  if (f.id === "suggest-form") {
+    state.suggestions = state.suggestions || []; state.suggestions.push({ club: val("club").trim(), city: val("city").trim(), why: val("why").trim(), at: Date.now() });
+    save(); closeDialog(); render(); confetti(["#35e6ff", "#ffffff", "#a06bff"]); toast("Thanks! Your suggestion is saved.", "i-send");
   }
   if (f.id === "drink-form") {
     const stars = +new FormData(f).get("stars"); if (!(stars >= 1 && stars <= 5)) return toast("Pick a star rating first.", "i-star");
