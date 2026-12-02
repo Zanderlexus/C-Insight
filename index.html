@@ -1058,6 +1058,13 @@ const Cloud = (() => {
     user = data.user; email = user?.email || addr;
     await pull();
   }
+  async function passwordSignIn(addr, pw) {
+    const c = await client();
+    const { data, error } = await c.auth.signInWithPassword({ email: addr, password: pw });
+    if (error) throw error;
+    user = data.user; email = user?.email || addr;
+    await pull();
+  }
   async function loadRoles(c) {
     try {
       const [{ data: staff }, { data: adm }] = await Promise.all([
@@ -1141,7 +1148,7 @@ const Cloud = (() => {
   document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible" && user && Date.now() - lastSync > 60e3) pull(); else if (document.visibilityState === "hidden" && user) push(true); });
 
   return {
-    boot, pull, review, profile, sendCode, verify, signOut, deleteAccount, applyCachedCatalog, _client: client,
+    boot, pull, review, profile, sendCode, verify, passwordSignIn, signOut, deleteAccount, applyCachedCatalog, _client: client,
     queue: () => { if (user) push(false); },
     signedIn: () => !!user, email: () => email, status: () => status, lastSync: () => lastSync,
     isAdmin: () => admin, canManage: cid => !!user && (admin || myClubs.includes(+cid)),
@@ -2195,7 +2202,13 @@ function signinDialog(addr = "", step = "email", note = "") {
     <label class="field">Email<input id="signin-email" name="email" type="email" inputmode="email" autocomplete="email" required autofocus value="${esc(addr)}" placeholder="you@example.com"></label>
     ${note ? `<p class="callout pink">${esc(note)}</p>` : ""}
     <div class="dlg-actions"><button type="button" class="btn ghost" data-act="close">Cancel</button><button class="btn cyan" id="signin-send">${ic("i-send")}Send code</button></div>
-    <p class="note">By signing in you agree that we store your account data in the EU (Supabase, Ireland). You can delete your account any time in your profile.</p></form>`);
+    <p class="note">By signing in you agree that we store your account data in the EU (Supabase, Ireland). You can delete your account any time in your profile.</p>
+    <button type="button" class="link" style="align-self:center" data-act="signin-pw">Have a test account? Sign in with password</button></form>`);
+  if (step === "password") return openDialog(`<form class="stack" id="pw-form"><p class="eyebrow cyan">Test account</p><h2 id="dlg-title">Sign in with password</h2>
+    <label class="field">Email<input id="pw-email" name="email" type="email" inputmode="email" autocomplete="username" required autofocus value="${esc(addr)}"></label>
+    <label class="field">Password<input id="pw-password" name="password" type="password" autocomplete="current-password" required></label>
+    ${note ? `<p class="callout pink">${esc(note)}</p>` : ""}
+    <div class="dlg-actions"><button type="button" class="btn ghost" data-act="signin">Back</button><button class="btn cyan" id="pw-go">${ic("i-check")}Sign in</button></div></form>`);
   openDialog(`<form class="stack" id="code-form" data-email="${esc(addr)}"><p class="eyebrow cyan">Check your inbox</p><h2 id="dlg-title">Enter your code</h2><p class="sub">We sent a code to <b>${esc(addr)}</b>. Type it in here instead of tapping a link. It can take a minute; check spam too.</p>
     <label class="field">Code<input id="signin-code" name="code" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6,10}" maxlength="10" required autofocus class="mono" style="font-size:24px;letter-spacing:.3em;text-align:center"></label>
     ${note ? `<p class="callout pink">${esc(note)}</p>` : ""}
@@ -2206,6 +2219,7 @@ function authMessage(err) {
   if (code === "email_address_invalid" || code === "validation_failed") return "That email address doesn’t look right. Check it and try again.";
   if (code === "email_address_not_authorized" || /not authorized/i.test(msg)) return "Sign-in emails can only go to the C-Insight team right now. Public sign-up opens at launch.";
   if (code === "over_email_send_rate_limit" || err?.status === 429 || /rate limit/i.test(msg)) return "Too many emails just now. Wait a few minutes and try again.";
+  if (code === "invalid_credentials" || /invalid login/i.test(msg)) return "Email or password is wrong. Check both and try again.";
   if (code === "otp_expired" || code === "otp_invalid" || /token has expired|is invalid|expired/i.test(msg)) return "That code is wrong or expired. Check it or ask for a new one.";
   if (!navigator.onLine || /fetch|network/i.test(msg)) return "No connection. Check your internet and try again.";
   return "Something went wrong. Please try again.";
@@ -2320,6 +2334,7 @@ const A = {
   reset: () => confirmDialog("Reset this device?", Cloud.signedIn() ? "Signs you out and clears everything saved on this device. Your account keeps its data; sign in again to get it back." : "Removes all tickets, reviews, chats, credits and rewards saved on this device.", "confirm-reset", "", "Reset everything"),
   "confirm-reset": async () => { if (Cloud.signedIn()) await Cloud.signOut(); state = defaults(); unlockMilestones(null); save({ localOnly: true }); ui.chat = state.chats[0].id; closeDialog(); go("discover"); toast("This device was reset."); },
   signin: () => signinDialog(),
+  "signin-pw": () => signinDialog("", "password"),
   signout: () => confirmDialog("Sign out?", "Your data stays in your account and on this device.", "confirm-signout", "", "Sign out"),
   "confirm-signout": async () => { closeDialog(); await Cloud.signOut(); toast("Signed out.", "i-profile"); },
   "sync-now": () => { Cloud.pull(); toast("Syncing…", "i-spark"); },
@@ -2471,6 +2486,12 @@ document.addEventListener("submit", e => {
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(addr)) return toast("Enter a valid email address.", "i-send");
     if (b) { b.disabled = true; b.lastChild.textContent = "Sending…"; }
     Cloud.sendCode(addr).then(() => signinDialog(addr, "code")).catch(err => signinDialog(addr, "email", authMessage(err)));
+  }
+  if (f.id === "pw-form") {
+    const addr = val("email").trim().toLowerCase(), pw = val("password"), b = $("#pw-go");
+    if (b) { b.disabled = true; b.lastChild.textContent = "Signing in…"; }
+    Cloud.passwordSignIn(addr, pw).then(() => { closeDialog(); confetti(["#35e6ff", "#5fe0a0", "#ffffff"]); toast("You’re in. Your nights are now saved.", "i-check"); go("profile"); })
+      .catch(err => signinDialog(addr, "password", authMessage(err)));
   }
   if (f.id === "code-form") {
     const addr = f.dataset.email, code = val("code").replace(/\D/g, ""), b = $("#code-verify");

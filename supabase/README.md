@@ -28,3 +28,9 @@ events) is stored in the project and is not repeated here.
 - Authentication → Emails → Magic Link template must contain `{{ .Token }}` (the app signs in with the numeric code; 6–10 digits are accepted).
 - Authentication → URL Configuration: Site URL `https://zanderlexus.github.io/C-Insight/`.
 - Set up custom SMTP (for example Resend). Without it Supabase only emails team members.
+
+## Test accounts
+
+Two test accounts sign in with a password (link "Have a test account?" in the sign-in dialog):
+`gast@c-insight.test` (guest) and `club@c-insight.test` (team of club 0, Brücks). The passwords
+are not stored in the repository. Delete both before launch.
