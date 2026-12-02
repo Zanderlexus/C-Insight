@@ -1,7 +1,7 @@
 // C-Insight service worker: app opens offline after the first visit.
 // Map library, map tiles and the database are not cached: they need a connection anyway,
 // and without one the app shows its drawn map and keeps your data on the device.
-const CACHE = "c-insight-v10";
+const CACHE = "c-insight-v11";
 const FILES = ["./", "index.html", "manifest.webmanifest", "logo.webp", "icon-192.png", "icon-512.png", "apple-touch-icon.png", "favicon-64.png"];
 
 self.addEventListener("install", e => {

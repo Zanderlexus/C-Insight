@@ -32,7 +32,7 @@ the same row-level security decides who receives them.
 
 Credits and vouchers (step 4): `my_wallet()` adds 100 credits per club night (once per club and night,
 at most 4 a week, nights from the last 3 weeks) and the milestone spins, then returns balance, history and
-vouchers. Prizes are drawn on the server (`spin_reward`, `open_pack`). Club teams check and redeem voucher
+vouchers. Prizes are drawn on the server (`spin_reward`, `open_pack`). A spin can be a safe spin (always wins) or a risk spin (`p_risk`: half the segments win nothing, the others hold better prizes). Club teams check and redeem voucher
 codes at the door with `check_voucher` and `redeem_voucher`; a code works once, and redemptions are counted
 per club for billing.
 

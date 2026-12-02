@@ -436,6 +436,14 @@ textarea{resize:vertical}
 /* wheel */
 .wheel-wrap{position:relative;width:var(--wh,280px);height:var(--wh,280px);margin:8px auto 4px}
 .wheel{position:absolute;inset:0;border-radius:50%;border:4px solid var(--pink);box-shadow:0 0 40px #ff149366,inset 0 0 30px #0008;background:conic-gradient(var(--pink) 0 60deg,#2b0b1e 60deg 120deg,var(--cyan) 120deg 180deg,#0a2329 180deg 240deg,#a06bff 240deg 300deg,#1c1130 300deg 360deg)}
+.wheel.risk{border-color:var(--gold);box-shadow:0 0 40px #ffc45c66,inset 0 0 30px #0008;background:conic-gradient(#17131a 0 60deg,var(--gold) 60deg 120deg,#17131a 120deg 180deg,var(--pink) 180deg 240deg,#17131a 240deg 300deg,#a06bff 300deg 360deg)}
+.wheel.risk span:nth-child(odd){color:#8d8592;text-shadow:none}
+.wheel.risk + .wheel-hub,.wheel.risk .wheel-hub{border-color:var(--gold)}
+.mode-pick{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.mode-pick .btn[aria-pressed="true"]{background:var(--fg);color:var(--bg);border-color:var(--fg)}
+.mode-pick .btn.riskbtn[aria-pressed="true"]{background:var(--gold);color:#1a1205;border-color:var(--gold)}
+.voucher.lost{filter:saturate(.2)}
+.voucher.lost .eyebrow{color:var(--muted)}
 .wheel span{position:absolute;left:50%;top:50%;width:110px;margin-left:-55px;margin-top:-9px;text-align:center;font:700 11px/18px var(--f-body);letter-spacing:.04em;color:#fff;text-shadow:0 1px 3px #000;transform:rotate(var(--a)) translateY(calc(var(--wh,280px) * -.33))}
 .wheel-hub{position:absolute;left:50%;top:50%;width:62px;height:62px;margin:-31px;border-radius:50%;background:var(--bg) center/80% no-repeat;border:3px solid var(--pink);box-shadow:0 0 18px #ff149388}
 .wheel-pointer{position:absolute;left:50%;top:-14px;margin-left:-13px;width:26px;height:30px;background:var(--fg);clip-path:polygon(50% 100%,0 0,100% 0);z-index:2;filter:drop-shadow(0 2px 4px #000)}
@@ -890,6 +898,17 @@ const TIERS = {
   15: { name: "After-hours favourite", pool: [disc(35), disc(40), disc(50), COCKTAIL, ENTRY, disc(60)] },
   20: { name: "The Afterparty Club", pool: [COCKTAIL, ENTRY, { ...ENTRY, label: "Free entry + cloakroom", short: "ENTRY + COAT" }, BUNDLE, { type: "cocktail", label: "Two cocktails or mocktails", short: "2 COCKTAILS" }, BUNDLE] }
 };
+// Risk it: three of six segments win nothing, the others hold prizes about one tier better
+const NOLUCK = { type: "nothing", label: "No luck", short: "NO LUCK" };
+const risky = (a, b, c) => [NOLUCK, a, NOLUCK, b, NOLUCK, c];
+const RISK = {
+  0: risky(disc(10), disc(15), SOFT),
+  1: risky(disc(20), disc(25), SOFT),
+  5: risky(disc(35), SHOT, disc(40)),
+  10: risky(COCKTAIL, ENTRY, disc(60)),
+  15: risky(BUNDLE, { type: "cocktail", label: "Two cocktails or mocktails", short: "2 COCKTAILS" }, { ...ENTRY, label: "Free entry + cloakroom", short: "ENTRY + COAT" }),
+  20: risky({ type: "entry", label: "Free entry for two", short: "ENTRY FOR 2" }, { type: "bundle", label: "Free entry + two cocktails", short: "ENTRY + 2 DRINKS" }, { type: "bundle", label: "Free entry for two + a cocktail each", short: "2 × ENTRY + DRINK" })
+};
 const PACKS = [
   { id: "starter", name: "Warm-up", cost: 100, tag: "Small perks", art: "k-starter", glow: "#5fe0a0", description: "A little boost for your next night.", pool: TIERS[1].pool },
   { id: "silver", name: "Night Shift", cost: 300, tag: "Better perks", art: "k-silver", glow: "#35e6ff", description: "Bigger discounts, with a drink in the mix.", pool: TIERS[5].pool },
@@ -898,7 +917,7 @@ const PACKS = [
 ];
 const CREDIT_PER_REVIEW = 100;
 const VOUCHER_DAYS = 90;
-const prizeIcon = t => ({ discount: "p-discount", softdrink: "p-softdrink", shot: "p-shot", cocktail: "p-cocktail", entry: "p-entry", bundle: "p-bundle", spin: "p-spin" })[t] || "p-discount";
+const prizeIcon = t => ({ discount: "p-discount", softdrink: "p-softdrink", shot: "p-shot", cocktail: "p-cocktail", entry: "p-entry", bundle: "p-bundle", spin: "p-spin", lost: "i-close" })[t] || "p-discount";
 
 /* ---------- state ---------- */
 const STORE_KEY = "pulse-app-v1";      // kept so earlier demo progress carries over
@@ -1396,14 +1415,14 @@ const Wallet = (() => {
   function stop() { if (ch) { Cloud._client().then(c => c.removeChannel(ch)).catch(() => {}); ch = null; } data = null; }
   // the app's reward shape, so the same cards and dialogs work for both
   const shape = w => ({
-    id: w.id, milestone: w.milestone, club: w.club_id, type: w.status === "spin" ? "spin" : w.type, label: w.label, amount: w.amount,
-    used: w.status === "redeemed", issued: Date.parse(w.won_at || w.issued_at), expires: w.expires_at ? Date.parse(w.expires_at) : null,
+    id: w.id, milestone: w.milestone, club: w.club_id, type: w.status === "spin" ? "spin" : w.status === "lost" ? "lost" : w.type, label: w.label, amount: w.amount,
+    used: w.status === "redeemed" || w.status === "lost", risk: w.risk, issued: Date.parse(w.won_at || w.issued_at), expires: w.expires_at ? Date.parse(w.expires_at) : null,
     code: w.code, wheelIndex: w.wheel_index, source: w.source === "pack" ? "credit-pack" : "milestone", packId: w.pack_id,
     packName: PACKS.find(p => p.id === w.pack_id)?.name || "", redeemedAt: w.redeemed_at ? Date.parse(w.redeemed_at) : null, redeemedClub: w.redeemed_club, server: true
   });
   function merge(w) { const i = data.rewards.findIndex(x => x.id === w.id); if (i >= 0) data.rewards[i] = w; else data.rewards.push(w); }
   async function rpc(fn, args) { const c = await Cloud._client(); const r = await c.rpc(fn, args); if (r.error) throw r.error; return r.data; }
-  async function spin(id) { const w = await rpc("spin_reward", { p_id: id }); merge(w); return shape(w); }
+  async function spin(id, risk) { const w = await rpc("spin_reward", { p_id: id, p_risk: !!risk }); merge(w); return shape(w); }
   async function openPack(id) { const w = await rpc("open_pack", { p_pack: id }); merge(w); const cost = PACKS.find(p => p.id === id)?.cost || 0; data.balance -= cost; data.ledger.unshift({ delta: -cost, kind: "spend", label: (PACKS.find(p => p.id === id)?.name || "") + " pack", created_at: new Date().toISOString() }); return shape(w); }
   return {
     load, start, stop, spin, openPack, on,
@@ -1448,12 +1467,15 @@ function creditReviews() {
   return earned;
 }
 function fairIndex(n) { const v = new Uint32Array(1), lim = Math.floor(0x100000000 / n) * n; do crypto.getRandomValues(v); while (v[0] >= lim); return v[0] % n; }
-function prizeTitle(r) { return r.type === "spin" ? "One spin. One surprise." : esc(r.label || "Demo voucher"); }
+function prizeTitle(r) { return r.type === "spin" ? "One spin. One surprise." : r.type === "lost" ? "No luck this time" : esc(r.label || "Demo voucher"); }
 function prizeTerms(r) {
   switch (r.type) {
     case "cocktail": return (r.label?.startsWith("Two") ? "Two cocktails or mocktails." : "One cocktail or mocktail.") + " Alcohol is 18+. Club selection applies.";
-    case "entry": return "Standard entry for one person" + (r.label?.includes("cloakroom") ? " plus cloakroom" : "") + ". Capacity and event conditions apply.";
-    case "bundle": return "Standard entry for one person plus one cocktail or mocktail. Alcohol is 18+.";
+    case "entry": return "Standard entry for " + (r.label?.includes("for two") ? "two people" : "one person") + (r.label?.includes("cloakroom") ? " plus cloakroom" : "") + ". Capacity and event conditions apply.";
+    case "bundle": return r.label?.includes("for two") ? "Standard entry for two people plus one cocktail or mocktail each. Alcohol is 18+."
+      : r.label?.includes("two cocktails") ? "Standard entry for one person plus two cocktails or mocktails. Alcohol is 18+."
+      : "Standard entry for one person plus one cocktail or mocktail. Alcohol is 18+.";
+    case "lost": return "This risk spin landed on an empty segment.";
     case "discount": return "Entry only. Single use; cannot be combined.";
     case "shot": return "One shot for guests aged 18+, or a soft drink instead.";
     case "softdrink": return "One soft drink, subject to club choice and availability.";
@@ -1823,15 +1845,16 @@ function rewards() {
   ${streakPanel()}
   <div class="section-head"><h2>Your wallet</h2><span class="pill ${spins.length ? "cyan" : ""}">${plural(spins.length, "spin")} ready</span></div>
   <div class="wallet">${wallet.map(r => {
+    if (r.type === "lost") return `<article class="panel voucher lost used"><div class="row"><div class="prize-ic">${ic("i-close")}</div><p class="eyebrow" style="text-align:right">Risk spin · ${r.milestone === 0 ? "welcome" : r.milestone + "-review milestone"}</p></div><h3>No luck this time</h3><p class="sub">You risked it and the wheel said no. Next milestone, next chance.</p></article>`;
     const isSpin = r.type === "spin", gone = !isSpin && !r.used && expired(r);
     const src = r.source === "credit-pack" ? "Mystery pack · " + esc(r.packName) : r.milestone === 0 ? "Welcome spin" : r.milestone + "-review milestone";
-    return `<article class="panel voucher ${isSpin ? "spin" : ""} ${r.used || gone ? "used" : ""}"><div class="row"><div class="prize-ic">${ic(prizeIcon(r.type))}</div><p class="eyebrow ${isSpin ? "cyan" : ""}" style="text-align:right">${src}</p></div><h3>${isSpin ? tierName(r.milestone) : prizeTitle(r)}</h3><p class="sub">${rewardWhere(r)}</p>
+    return `<article class="panel voucher ${isSpin ? "spin" : ""} ${r.used || gone ? "used" : ""}"><div class="row"><div class="prize-ic">${ic(prizeIcon(r.type))}</div><p class="eyebrow ${isSpin ? "cyan" : ""}" style="text-align:right">${src}</p></div><h3>${isSpin ? tierName(r.milestone) : prizeTitle(r)}</h3><p class="sub">${rewardWhere(r)}${r.risk ? " · won with a risk spin" : ""}</p>
       ${isSpin ? `<button class="btn cyan full" data-act="wheel" data-arg="${r.id}">${ic("p-spin")}Spin my wheel</button>`
         : r.server ? `<p class="code">${esc(r.code)}</p><p class="note">${prizeTerms(r)} ${r.used ? "" : "Valid until " + new Date(r.expires).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" }) + "."}</p>${r.used ? `<p class="redeemed-at">${ic("i-check")} Redeemed${r.redeemedClub != null ? " at " + esc(clubById(r.redeemedClub)?.name || "a club") : ""} · ${new Date(r.redeemedAt).toLocaleDateString("en-GB", { day: "numeric", month: "short" })}</p>` : ""}<button class="btn ${r.used || gone ? "ghost" : "cyan"} full" data-act="voucher-qr" data-arg="${r.id}" ${r.used || gone ? "disabled" : ""}>${r.used ? "Redeemed" : gone ? "Expired" : ic("i-tickets") + "Show at the door"}</button>`
         : `<p class="code">${esc(r.code)}</p><p class="note">${prizeTerms(r)} Valid ${VOUCHER_DAYS} days from ${new Date(r.issued).toLocaleDateString("en-GB", { day: "numeric", month: "short" })}.</p><button class="btn ghost full" data-act="redeem" data-arg="${r.id}" ${r.used || gone ? "disabled" : ""}>${r.used ? "Redeemed" : gone ? "Expired" : "Try demo redemption"}</button>`}</article>`;
   }).join("") || '<div class="empty"><p class="sub">Rewards you unlock appear here.</p></div>'}</div>
-  <div class="section-head"><h2>The prize ladder</h2><span class="sub">Each wheel has six equal segments.</span></div>
-  <div class="tiers">${[0, ...MILESTONES].map(m => `<article class="panel tier ${m === 20 ? "final" : ""}"><p class="eyebrow">${m === 0 ? "Welcome" : plural(m, "review")}</p><h3>${tierName(m)}</h3><div class="tier-icons">${[...new Set(TIERS[m].pool.map(p => p.type))].map(t => `<span title="${t}">${ic(prizeIcon(t))}</span>`).join("")}</div><p class="sub">${[...new Set(TIERS[m].pool.map(p => p.label))].join(" · ")}</p></article>`).join("")}</div>
+  <div class="section-head"><h2>The prize ladder</h2><span class="sub">Each wheel has six equal segments. Safe spins always win; risk spins win bigger half the time.</span></div>
+  <div class="tiers">${[0, ...MILESTONES].map(m => `<article class="panel tier ${m === 20 ? "final" : ""}"><p class="eyebrow">${m === 0 ? "Welcome" : plural(m, "review")}</p><h3>${tierName(m)}</h3><div class="tier-icons">${[...new Set(TIERS[m].pool.map(p => p.type))].map(t => `<span title="${t}">${ic(prizeIcon(t))}</span>`).join("")}</div><p class="sub">${[...new Set(TIERS[m].pool.map(p => p.label))].join(" · ")}</p><p class="note" style="color:var(--gold)">Risk it (1 in 2): ${[...new Set(RISK[m].filter(p => p.type !== "nothing").map(p => p.label))].join(" · ")}</p></article>`).join("")}</div>
   <p class="note">Free spins, no payment or stakes. ${Wallet.on() ? "Prizes are drawn on our server and saved to your account. Vouchers work at clubs that take part; ask the door team." : "All rewards are demos, not real club offers."} Alcoholic prizes are 18+ with an alcohol-free alternative.</p>
   ${Cloud.signedIn() && !Wallet.on() ? `<p class="sub" role="status">Loading your account wallet…</p>` : ""}
   ${!Cloud.signedIn() && CLOUD_ON ? `<div class="callout"><strong>Real vouchers need an account</strong><p class="sub">Sign in so credits and vouchers are kept safe in your account and clubs can scan them at the door. Demo rewards stay on this device.</p><div><button class="btn cyan small" data-act="signin">${ic("i-profile")}Sign in</button></div></div>` : ""}
@@ -1879,7 +1902,7 @@ function profile() {
     </section>
     <section class="panel stack">
       <p class="eyebrow">Your nights in numbers</p>
-      <div class="hero-stats num"><div><b>${state.visited.length}</b><span>clubs checked in</span></div><div><b>${reviewCount()}</b><span>reviews</span></div><div><b>${Object.keys(state.drinkReviews).length}</b><span>drinks rated</span></div><div><b>${state.rewards.filter(r => r.type !== "spin").length}</b><span>rewards won</span></div></div>
+      <div class="hero-stats num"><div><b>${state.visited.length}</b><span>clubs checked in</span></div><div><b>${reviewCount()}</b><span>reviews</span></div><div><b>${Object.keys(state.drinkReviews).length}</b><span>drinks rated</span></div><div><b>${walletItems().filter(r => r.type !== "spin" && r.type !== "lost").length}</b><span>rewards won</span></div></div>
       ${visited.length ? `<p class="sub">Checked in at ${visited.map(esc).join(", ")}.</p>` : `<p class="sub">Check in with a demo ticket to start your club history.</p>`}
       <p class="note">${Cloud.signedIn() ? "Your nights are backed up to your account." : "Saved on this device. Sign in above to back it up and use it on all your devices."} Payments and partner rewards come next.</p>
       <div class="row start"><button class="btn ghost" data-act="go" data-arg="rewards">${ic("i-rewards")}My rewards</button><button class="btn ghost" data-act="install">${ic("i-install")}Home screen</button></div>
@@ -2515,39 +2538,55 @@ function submitReview() {
     <p class="sub">${plural(reviewCount(), "review")} completed. ${nextMilestone() ? nextMilestone() - reviewCount() + " more to your next spin." : "You reached the 20-review finale."}</p>
     <div class="dlg-actions"><button class="btn ghost" data-act="go-close" data-arg="credits">Mystery packs</button><button class="btn" data-act="go-close" data-arg="rewards">See my progress</button></div></div>`);
 }
-function wheelDialog(id, banner = "") {
+function wheelDialog(id, banner = "", mode = "safe") {
   const r = findReward(id); if (!r) return;
   if (r.type !== "spin") return resultDialog(r, banner);
-  const pool = poolFor(r);
-  openDialog(`<div class="stack" id="wheel-dlg" data-reward="${r.id}">${banner ? `<p class="callout pink"><strong>${esc(banner)}</strong></p>` : ""}
-    <p class="eyebrow cyan">Feeling lucky?</p><h2 id="dlg-title">${tierName(r.milestone)}</h2><p class="sub">${rewardWhere(r)}</p>
-    <div class="wheel-wrap"><span class="wheel-lights" aria-hidden="true"></span><span class="wheel-pointer" aria-hidden="true"></span><div class="wheel" id="wheel" aria-hidden="true">${pool.map((p, i) => `<span style="--a:${i * 60 + 30}deg">${esc(p.short)}</span>`).join("")}<span class="wheel-hub" style="background-image:url(${LOGO})"></span></div></div>
-    <p class="sub" id="spin-status" role="status" style="text-align:center">One free spin. Zero losers.</p>
-    <button class="btn full" data-act="spin" data-arg="${r.id}">${ic("p-spin")}Spin the wheel</button>
-    <p class="note">Each segment has a 1-in-6 chance. No payment, no stakes. ${r.server ? "The prize is drawn on our server." : "Demo rewards only."}</p>
+  const risk = mode === "risk" && RISK[r.milestone], pool = risk ? RISK[r.milestone] : poolFor(r);
+  const wins = risk ? [...new Set(pool.filter(p => p.type !== "nothing").map(p => p.label))] : [];
+  openDialog(`<div class="stack" id="wheel-dlg" data-reward="${r.id}" data-mode="${risk ? "risk" : "safe"}" data-banner="${esc(banner)}">${banner ? `<p class="callout pink"><strong>${esc(banner)}</strong></p>` : ""}
+    <p class="eyebrow ${risk ? "" : "cyan"}" ${risk ? 'style="color:var(--gold)"' : ""}>${risk ? "Feeling brave?" : "Feeling lucky?"}</p><h2 id="dlg-title">${tierName(r.milestone)}</h2><p class="sub">${rewardWhere(r)}</p>
+    ${RISK[r.milestone] ? `<div class="mode-pick" role="group" aria-label="Spin mode"><button class="btn ghost small" data-act="wheel-mode" data-arg="${r.id}|safe" aria-pressed="${!risk}">${ic("i-shield")}Safe spin</button><button class="btn ghost small riskbtn" data-act="wheel-mode" data-arg="${r.id}|risk" aria-pressed="${!!risk}">${ic("i-spark")}Risk it</button></div>` : ""}
+    <div class="wheel-wrap"><span class="wheel-lights" aria-hidden="true"></span><span class="wheel-pointer" aria-hidden="true"></span><div class="wheel ${risk ? "risk" : ""}" id="wheel" aria-hidden="true">${pool.map((p, i) => `<span style="--a:${i * 60 + 30}deg">${esc(p.short)}</span>`).join("")}<span class="wheel-hub" style="background-image:url(${LOGO})${risk ? ";border-color:var(--gold)" : ""}"></span></div></div>
+    <p class="sub" id="spin-status" role="status" style="text-align:center">${risk ? "1 in 2 wins big. 1 in 2 wins nothing." : "One free spin. Zero losers."}</p>
+    ${risk ? `<p class="callout" style="border-color:#ffc45c55;background:#ffc45c12"><strong>Risk it: bigger prizes, real chance to lose</strong><span class="sub">Win one of: ${wins.map(esc).join(" · ")}. If it lands on “No luck”, this spin is gone.</span></p>` : ""}
+    <button class="btn full ${risk ? "gold" : ""}" data-act="spin" data-arg="${r.id}" ${risk ? 'style="background:var(--gold);color:#1a1205;border-color:var(--gold)"' : ""}>${ic("p-spin")}${risk ? "Risk the spin" : "Spin the wheel"}</button>
+    <p class="note">Each segment has a 1-in-6 chance. Spins are earned with reviews and can’t be bought. ${r.server ? "The prize is drawn on our server." : "Demo rewards only."}</p>
     <button class="link" data-act="close" style="justify-self:center">Save my spin for later</button></div>`);
 }
 async function spin(id) {
   let r = findReward(id); if (!r || r.type !== "spin" || ui.spinning) return;
+  const risk = $("#wheel-dlg")?.dataset.mode === "risk" && !!RISK[r.milestone];
   ui.spinning = true;
+  $$('[data-act="wheel-mode"]').forEach(b => (b.disabled = true));
   let idx;
   if (r.server) {
     const btn0 = $('[data-act="spin"]'); if (btn0) { btn0.disabled = true; btn0.textContent = "Spinning…"; }
-    try { r = await Wallet.spin(id); idx = r.wheelIndex; }
-    catch { ui.spinning = false; if (btn0) { btn0.disabled = false; btn0.textContent = "Spin the wheel"; } return toast("Couldn’t reach the server. Check your connection and spin again.", "i-close"); }
+    try { r = await Wallet.spin(id, risk); idx = r.wheelIndex; }
+    catch { ui.spinning = false; $$('[data-act="wheel-mode"]').forEach(b => (b.disabled = false)); if (btn0) { btn0.disabled = false; btn0.textContent = "Spin the wheel"; } return toast("Couldn’t reach the server. Check your connection and spin again.", "i-close"); }
   } else {
-    const pool = poolFor(r); idx = fairIndex(pool.length); const p = pool[idx];
-    Object.assign(r, { type: p.type, amount: p.amount || null, label: p.label, wheelIndex: idx, spunAt: Date.now() });
+    const pool = risk ? RISK[r.milestone] : poolFor(r); idx = fairIndex(pool.length); const p = pool[idx];
+    if (p.type === "nothing") Object.assign(r, { type: "lost", used: true, label: p.label, risk: true, wheelIndex: idx, spunAt: Date.now() });
+    else Object.assign(r, { type: p.type, amount: p.amount || null, label: p.label, risk, wheelIndex: idx, spunAt: Date.now() });
     save();
   }
   const btn = $('[data-act="spin"]'); if (btn) { btn.disabled = true; btn.textContent = "Spinning…"; }
   $("#spin-status") && ($("#spin-status").textContent = "Round and round it goes…");
   const D = reduceMotion() ? 60 : 4200, jitter = (Math.random() - .5) * 36;
   const w = $("#wheel"); if (w) { w.style.transition = `transform ${D}ms cubic-bezier(.12,.7,.1,1)`; w.style.transform = `rotate(${360 * 6 + (360 - (idx * 60 + 30)) + jitter}deg)`; }
-  setTimeout(() => { ui.spinning = false; render(); buzz([40, 60, 120]); if (modal.open && $("#wheel-dlg")?.dataset.reward === id) { confetti(); resultDialog(findReward(id) || r); } else toast("Your reward is saved in Rewards.", "i-rewards"); }, D + 150);
+  setTimeout(() => {
+    ui.spinning = false; render(); const fin = findReward(id) || r, lost = fin.type === "lost";
+    buzz(lost ? [200] : [40, 60, 120]);
+    if (modal.open && $("#wheel-dlg")?.dataset.reward === id) { if (!lost) confetti(fin.risk ? ["#ffc45c", "#ff1493", "#ffffff"] : undefined); resultDialog(fin, "", fin.risk ? "#ffc45c66" : undefined); }
+    else toast(lost ? "No luck this time. Your next milestone brings a new spin." : "Your reward is saved in Rewards.", lost ? "i-close" : "i-rewards");
+  }, D + 150);
 }
 function resultDialog(r, banner = "", glow = "#ff149366") {
-  openDialog(`<div class="stack" style="text-align:center;justify-items:center">${banner ? `<p class="callout pink" style="width:100%"><strong>${esc(banner)}</strong></p>` : ""}<p class="eyebrow">${r.used ? "Your reward" : "You won"}</p>
+  if (r.type === "lost") return openDialog(`<div class="stack" style="text-align:center;justify-items:center"><p class="eyebrow">Risk spin</p>
+    <div class="reveal" style="--glow:#ffffff22;color:var(--muted)" aria-hidden="true">${ic("i-close")}</div><h2 id="dlg-title">No luck this time</h2>
+    <p class="sub">The wheel landed on “No luck”, so this spin is gone. Your next milestone brings a new one.</p>
+    <p class="note">${nextMilestone() ? `${nextMilestone() - reviewCount()} more ${nextMilestone() - reviewCount() === 1 ? "review" : "reviews"} to your next spin.` : "You’ve reached every milestone. Credits still open mystery packs."}</p>
+    <div class="dlg-actions" style="width:100%"><button class="btn" data-act="close">OK</button></div></div>`);
+  openDialog(`<div class="stack" style="text-align:center;justify-items:center">${banner ? `<p class="callout pink" style="width:100%"><strong>${esc(banner)}</strong></p>` : ""}<p class="eyebrow" ${r.risk ? 'style="color:var(--gold)"' : ""}>${r.used ? "Your reward" : r.risk ? "Risk paid off" : "You won"}</p>
     <div class="reveal" style="--glow:${glow}" aria-hidden="true">${ic(prizeIcon(r.type))}</div><h2 id="dlg-title">${prizeTitle(r)}</h2><p class="sub">${rewardWhere(r)}</p><p class="code" style="width:100%">${esc(r.code)}</p>
     <p class="note">${prizeTerms(r)} ${r.server ? "Saved in your account. Show the QR code at the door; the club scans it." : "Demo voucher only, not redeemable at the club."}</p>
     <div class="dlg-actions" style="width:100%"><button class="btn ghost" data-act="close">Done</button>${r.server ? `<button class="btn cyan" data-act="voucher-qr" data-arg="${r.id}">${ic("i-tickets")}Show QR code</button>` : `<button class="btn" data-act="go-close" data-arg="rewards">Open my wallet</button>`}</div></div>`);
@@ -2766,6 +2805,7 @@ const A = {
   share: () => shareDialog(),
   "copy-link": async () => { const i = $("#profile-link"); try { await navigator.clipboard.writeText(i.value); toast("Link copied.", "i-copy"); } catch { i.select(); toast("Select the link and copy it.", "i-copy"); } },
   wheel: a => wheelDialog(a), spin: a => spin(a),
+  "wheel-mode": a => { if (ui.spinning) return; const [id, m] = a.split("|"); wheelDialog(id, $("#wheel-dlg")?.dataset.banner || "", m); $(`[data-act="wheel-mode"][data-arg="${id}|${m}"]`)?.focus(); },
   redeem: a => confirmDialog("Try demo redemption?", "This marks the voucher as used on this device. The club doesn’t issue anything.", "confirm-redeem", a, "Redeem voucher"),
   "confirm-redeem": a => { const r = state.rewards.find(x => x.id === a); if (r && !r.used && !expired(r)) { r.used = true; save(); toast("Voucher redeemed.", "i-rewards"); } closeDialog(); render(); },
   pack: a => packDialog(a), "buy-pack": a => buyPack(a),
