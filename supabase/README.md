@@ -17,6 +17,9 @@ so the schema is reviewable and reproducible.
 | `conversations`, `conversation_members` | members of the chat | via `open_direct`, `create_group`, `add_group_member`, `leave_conversation` |
 | `messages` | members of the chat | members, as themselves; direct chats only while still friends; 30 per minute |
 | `plan_rsvps` | members of the chat | each person their own answer, via `set_rsvp` |
+| `credit_ledger`, `rewards` | the owner | only the server, via `my_wallet`, `spin_reward`, `open_pack` |
+| `voucher_redemptions` | nobody directly; clubs see counts via `club_redemptions` | via `redeem_voucher` |
+| `prize_pools`, `packs` | everyone | only directly in the database |
 
 Club teams edit their own club's events, drinks and details (`genre`, `entry_age`, `info`);
 name and location stay with admins. `club_insights(club)` gives a club team its ratings
@@ -26,6 +29,12 @@ Crew and chats: people find each other only by exact username (`find_profile`), 
 message each other. `my_contacts()` and `my_conversations()` give the app names, chats and unread counts.
 New messages and plan answers reach the app live through Supabase Realtime (`messages`, `plan_rsvps`, and `crew_events` for new and accepted crew requests);
 the same row-level security decides who receives them.
+
+Credits and vouchers (step 4): `my_wallet()` adds 100 credits per club night (once per club and night,
+at most 4 a week, nights from the last 3 weeks) and the milestone spins, then returns balance, history and
+vouchers. Prizes are drawn on the server (`spin_reward`, `open_pack`). Club teams check and redeem voucher
+codes at the door with `check_voucher` and `redeem_voucher`; a code works once, and redemptions are counted
+per club for billing.
 
 `delete_my_account()` lets a signed-in user delete their account and everything linked to it.
 

@@ -135,7 +135,7 @@ footer{margin-top:56px;padding-top:20px;border-top:1px solid var(--line);color:v
 .page-head{display:grid;gap:12px;max-width:62ch}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
 .chip{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line-strong);background:none;color:#cfc5cc;border-radius:99px;padding:8px 16px;min-height:38px}
-.chip[aria-pressed="true"]{background:var(--fg);color:var(--bg);border-color:var(--fg);font-weight:700}
+.chip[aria-pressed="true"],.chip[role="tab"][aria-selected="true"]{background:var(--fg);color:var(--bg);border-color:var(--fg);font-weight:700}
 .chip .ic{width:16px;height:16px}
 .field{display:grid;gap:6px;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
 input[type=text],input[type=search],input[type=time],input[type=date],input[type=email],input[type=url],input:not([type]),select,textarea{width:100%;background:var(--panel-2);border:1px solid var(--line-strong);border-radius:10px;padding:11px 13px;color:var(--fg);text-transform:none;letter-spacing:0;font-size:15px}
@@ -390,6 +390,18 @@ textarea{resize:vertical}
 @media (max-width:860px){.chat-layout.real.has-room .conv-list{display:none}.chat-layout.real:not(.has-room) .room{display:none}.back-link{display:inline-block}}
 @media (max-width:540px){.person{grid-template-columns:36px minmax(0,1fr)}.person .row{grid-column:1/-1;justify-content:flex-end}.person .av{width:36px;height:36px}}
 
+.qr-big{background:#fff;border-radius:18px;padding:14px;width:min(260px,72vw);aspect-ratio:1;display:grid;place-items:center;margin:4px auto 0;box-shadow:0 0 40px #35e6ff33}
+.qr-big svg,.qr-big img{width:100%;height:100%;display:block;image-rendering:pixelated}
+.redeemed-at{color:var(--ok);font-size:13px}
+.door-cam{position:relative;border-radius:16px;overflow:hidden;background:#000;aspect-ratio:3/4;max-height:420px;width:min(100%,360px)}
+.door-cam video{width:100%;height:100%;object-fit:cover;display:block}
+.door-cam::after{content:"";position:absolute;inset:18%;border:3px solid var(--cyan);border-radius:18px;box-shadow:0 0 0 999px #0007}
+.door-result{border-radius:16px;padding:18px;display:grid;gap:8px;border:2px solid var(--line)}
+.door-result.good{border-color:var(--ok);background:#5fe0a014}
+.door-result.bad{border-color:var(--pink);background:var(--pink-soft)}
+.door-result h2{font-size:clamp(22px,5vw,30px)}
+.door-code{font:600 22px/1.2 var(--f-mono,monospace);letter-spacing:.08em;text-transform:uppercase}
+
 /* ---------- rewards ---------- */
 .credit-banner{display:flex;justify-content:space-between;align-items:center;gap:20px;flex-wrap:wrap;background:radial-gradient(100% 160% at 0% 0%,#3a0a26,transparent 60%),var(--panel);border-color:#ff149344}
 .big-num{font:700 clamp(40px,5vw,56px) var(--f-display);letter-spacing:-.04em;line-height:1}
@@ -415,7 +427,8 @@ textarea{resize:vertical}
 .voucher .prize-ic .ic{width:26px;height:26px}
 .voucher.spin{border-color:var(--cyan);background:radial-gradient(100% 120% at 100% 0%,#06303a,transparent 60%),var(--panel)}
 .voucher.spin .prize-ic{background:var(--cyan-soft);border-color:#35e6ff55;color:var(--cyan)}
-.voucher.used{opacity:.6}
+.voucher.used{filter:saturate(.35)}
+.voucher.used .eyebrow{color:var(--muted)}
 .code{font:500 15px var(--f-mono);letter-spacing:.08em;padding:10px 12px;border:1px dashed var(--line-strong);border-radius:10px;text-align:center}
 .picker{display:flex;flex-wrap:wrap;gap:10px;align-items:end}
 .picker .field{flex:1 1 240px}
@@ -481,7 +494,7 @@ textarea{resize:vertical}
 .dist-row i{height:10px;border-radius:99px;background:var(--panel-2);overflow:hidden;display:block}
 .dist-row b{display:block;height:100%;background:linear-gradient(90deg,var(--pink),var(--gold));border-radius:99px}
 .m-review{padding:12px 0;border-top:1px solid var(--line);display:grid;gap:6px}
-.spin{width:14px;height:14px;border-radius:50%;border:2px solid var(--pink);border-right-color:transparent;animation:spin .8s linear infinite;display:inline-block}
+.spinner{width:14px;height:14px;border-radius:50%;border:2px solid var(--pink);border-right-color:transparent;animation:spin .8s linear infinite;display:inline-block}
 .account-card{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:18px;align-items:center;border-color:#35e6ff44;background:radial-gradient(100% 160% at 0% 0%,#06303a,transparent 60%),var(--panel)}
 .account-card.on{border-color:#5fe0a044;background:radial-gradient(100% 160% at 0% 0%,#0b2a1d,transparent 60%),var(--panel)}
 .acc-ic{width:52px;height:52px;border-radius:16px;display:grid;place-items:center;background:var(--cyan-soft);border:1px solid #35e6ff55;color:var(--cyan)}
@@ -953,7 +966,7 @@ const Cloud = (() => {
       const before = user?.id;
       user = session?.user || null; email = user?.email || "";
       if (user && user.id !== before) setTimeout(pull, 0);
-      if (!user && before) { status = "off"; Social.stop(); refreshUi(); }
+      if (!user && before) { status = "off"; Social.stop(); Wallet.stop(); refreshUi(); }
     });
     return sb;
   }
@@ -1026,7 +1039,7 @@ const Cloud = (() => {
       await uploadReviews(c);
       await loadRoles(c);
       status = "ok"; lastSync = Date.now();
-      Social.start();
+      Social.start(); Wallet.start();
     } catch (err) { status = "error"; console.warn("sync failed", err); }
     busy = false;
     if (!modal.open) render(); else refreshUi();
@@ -1100,14 +1113,14 @@ const Cloud = (() => {
   }
   async function signOut() {
     try { const c = await client(); await push(true); await c.auth.signOut(); } catch {}
-    Social.stop(); user = null; status = "off"; myClubs = []; admin = false; render();
+    Social.stop(); Wallet.stop(); user = null; status = "off"; myClubs = []; admin = false; render();
   }
   async function deleteAccount() {
     const c = await client();
     const { error } = await c.rpc("delete_my_account");
     if (error) throw error;
     try { await c.auth.signOut({ scope: "local" }); } catch {}
-    Social.stop(); user = null; status = "off"; myClubs = []; admin = false;
+    Social.stop(); Wallet.stop(); user = null; status = "off"; myClubs = []; admin = false;
   }
 
   /* ---- clubs and events from the database ---- */
@@ -1343,6 +1356,64 @@ const Social = (() => {
     loaded: () => loaded, failed: () => failed, convs: () => convs, conv: id => convs.find(x => x.id === id), contact: id => person(id), setRsvp: (mid, a) => { (rsvps[mid] ||= {})[me()] = a; paint(); } };
 })();
 
+/* =========================================================
+   Wallet · credits, spins, packs and vouchers kept in the account
+   Prizes are drawn by the server; clubs redeem vouchers at the door.
+   ========================================================= */
+const QR_JS = "https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js";
+const JSQR_JS = "https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js";
+const loadScript = (() => { const p = {}; return src => (p[src] ||= new Promise((res, rej) => { const js = document.createElement("script"); js.src = src; js.onload = res; js.onerror = () => { delete p[src]; rej(new Error("script")); }; document.head.append(js); })); })();
+const Wallet = (() => {
+  let data = null, ch = null, loading = null;
+  const on = () => Cloud.signedIn() && !!data;
+  async function load() {
+    if (!Cloud.signedIn()) return;
+    if (loading) return loading;
+    loading = (async () => {
+      try { const c = await Cloud._client(); const r = await c.rpc("my_wallet"); if (r.error) throw r.error; data = r.data; }
+      catch (e) { console.warn("wallet failed", e); }
+      loading = null;
+      if (["rewards", "credits"].includes(route().page) && !modal.open) render(); else { const n = $("#credit-num"); if (n) n.textContent = creditLabel(); }
+    })();
+    return loading;
+  }
+  async function start() {
+    await load();
+    if (ch || !Cloud.signedIn()) return;
+    try {
+      const c = await Cloud._client();
+      ch = c.channel("wallet-" + Cloud.uid()).on("postgres_changes", { event: "UPDATE", schema: "public", table: "rewards" }, p => {
+        const w = p.new; if (!w || !data) return;
+        const i = data.rewards.findIndex(x => x.id === w.id); if (i >= 0) data.rewards[i] = { ...data.rewards[i], ...w }; else data.rewards.push(w);
+        if (w.status === "redeemed") {
+          buzz([40, 60, 40]); toast(`Voucher redeemed${w.redeemed_club != null ? " at " + (clubById(w.redeemed_club)?.name || "the club") : ""}. Enjoy your night!`, "i-check");
+          const dlg = $("#voucher-dlg"); if (dlg && dlg.dataset.code === w.code) voucherDialog(w.id);
+        }
+        if (["rewards", "credits"].includes(route().page) && !modal.open) render();
+      }).subscribe();
+    } catch (e) { console.warn("wallet live updates off", e); }
+  }
+  function stop() { if (ch) { Cloud._client().then(c => c.removeChannel(ch)).catch(() => {}); ch = null; } data = null; }
+  // the app's reward shape, so the same cards and dialogs work for both
+  const shape = w => ({
+    id: w.id, milestone: w.milestone, club: w.club_id, type: w.status === "spin" ? "spin" : w.type, label: w.label, amount: w.amount,
+    used: w.status === "redeemed", issued: Date.parse(w.won_at || w.issued_at), expires: w.expires_at ? Date.parse(w.expires_at) : null,
+    code: w.code, wheelIndex: w.wheel_index, source: w.source === "pack" ? "credit-pack" : "milestone", packId: w.pack_id,
+    packName: PACKS.find(p => p.id === w.pack_id)?.name || "", redeemedAt: w.redeemed_at ? Date.parse(w.redeemed_at) : null, redeemedClub: w.redeemed_club, server: true
+  });
+  function merge(w) { const i = data.rewards.findIndex(x => x.id === w.id); if (i >= 0) data.rewards[i] = w; else data.rewards.push(w); }
+  async function rpc(fn, args) { const c = await Cloud._client(); const r = await c.rpc(fn, args); if (r.error) throw r.error; return r.data; }
+  async function spin(id) { const w = await rpc("spin_reward", { p_id: id }); merge(w); return shape(w); }
+  async function openPack(id) { const w = await rpc("open_pack", { p_pack: id }); merge(w); const cost = PACKS.find(p => p.id === id)?.cost || 0; data.balance -= cost; data.ledger.unshift({ delta: -cost, kind: "spend", label: (PACKS.find(p => p.id === id)?.name || "") + " pack", created_at: new Date().toISOString() }); return shape(w); }
+  return {
+    load, start, stop, spin, openPack, on,
+    balance: () => data?.balance ?? 0, reviews: () => data?.reviews ?? 0, ledger: () => data?.ledger || [],
+    items: () => (data?.rewards || []).map(shape), find: id => { const w = data?.rewards.find(x => x.id === id); return w ? shape(w) : null; }
+  };
+})();
+function findReward(id) { return Wallet.on() ? Wallet.find(id) : state.rewards.find(x => x.id === id); }
+function walletItems() { return Wallet.on() ? Wallet.items() : Cloud.signedIn() ? [] : state.rewards; }
+
 /* ---------- view state (not persisted) ---------- */
 const ui = {
   filter: "All", search: "", sort: "picks",
@@ -1354,20 +1425,20 @@ const ui = {
 /* ---------- rewards logic ---------- */
 const DEMO_NIGHTS = (() => { const out = [], d = new Date(); while (out.length < 4) { d.setDate(d.getDate() - 1); if (d.getDay() === 5 || d.getDay() === 6) out.push(d.toLocaleDateString("en-CA")); } return out; })();
 ui.review.night = DEMO_NIGHTS[0];
-const reviewCount = () => state.reviewLog.length;
+const reviewCount = () => (Wallet.on() ? Wallet.reviews() : state.reviewLog.length);
 const nextMilestone = () => MILESTONES.find(m => m > reviewCount());
 const tierName = m => TIERS[m]?.name || "Your reward wheel";
 const poolFor = r => (r.source === "credit-pack" ? PACKS.find(p => p.id === r.packId)?.pool : TIERS[r.milestone]?.pool) || TIERS[1].pool;
 function unlockMilestones(club) {
   const out = [];
-  for (const m of [0, ...MILESTONES]) if (m <= reviewCount() && !state.rewards.some(r => r.milestone === m && r.source !== "credit-pack")) {
+  for (const m of [0, ...MILESTONES]) if (m <= state.reviewLog.length && !state.rewards.some(r => r.milestone === m && r.source !== "credit-pack")) {
     const r = { id: uid(), milestone: m, club: m === 0 ? null : club, type: "spin", used: false, issued: Date.now(), code: "CI-" + uid().slice(0, 8).toUpperCase() };
     state.rewards.push(r); out.push(r);
   }
   return out;
 }
-function creditBalance() { return state.unlimitedDemoCredits ? Infinity : state.creditLedger.reduce((s, t) => s + t.delta, 0); }
-const creditLabel = () => (state.unlimitedDemoCredits ? "∞" : creditBalance().toLocaleString("en-GB"));
+function creditBalance() { if (Wallet.on()) return Wallet.balance(); if (Cloud.signedIn()) return 0; return state.unlimitedDemoCredits ? Infinity : state.creditLedger.reduce((s, t) => s + t.delta, 0); }
+const creditLabel = () => (Cloud.signedIn() && !Wallet.on() ? "…" : !Wallet.on() && state.unlimitedDemoCredits ? "∞" : creditBalance().toLocaleString("en-GB"));
 function creditReviews() {
   let earned = 0;
   for (const r of state.reviewLog) {
@@ -1390,7 +1461,7 @@ function prizeTerms(r) {
   }
 }
 const rewardWhere = r => (r.club == null ? "Any participating event" : esc(clubById(r.club)?.name || "Club") + " · next event");
-const expired = r => Date.now() - r.issued > VOUCHER_DAYS * 864e5;
+const expired = r => (r.expires ? Date.now() > r.expires : Date.now() - r.issued > VOUCHER_DAYS * 864e5);
 
 /* ---------- streak + tonight ---------- */
 const berlinDay = (d = new Date()) => new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Berlin", year: "numeric", month: "2-digit", day: "2-digit" }).format(d);
@@ -1463,7 +1534,7 @@ function drawNav(page) {
 }
 let lastPage = "";
 function render() {
-  Map2.destroy();
+  Map2.destroy(); Door.stop();
   const draft = $("#rcomposer #msg"); if (draft) ui.draft = draft.value;
   const r = route(), v = $("#view");
   drawNav(r.page);
@@ -1738,10 +1809,10 @@ function lastText(t) { const m = t.messages.at(-1); if (!m) return t.group ? "Gr
 function rewards() {
   const n = reviewCount(), next = nextMilestone(), prev = [0, ...MILESTONES].filter(m => m <= n).at(-1);
   const pct = next ? Math.round(((n - prev) / (next - prev)) * 100) : 100;
-  const spins = state.rewards.filter(r => r.type === "spin");
-  const wallet = [...state.rewards].sort((a, b) => (b.type === "spin") - (a.type === "spin") || (a.used - b.used) || b.issued - a.issued);
+  const spins = walletItems().filter(r => r.type === "spin");
+  const wallet = [...walletItems()].sort((a, b) => (b.type === "spin") - (a.type === "spin") || (a.used - b.used) || b.issued - a.issued);
   return `${head("Your nights pay off", "Rate the night.<br>Spin the wheel.", "A welcome spin, five milestones and a finale at 20 reviews.")}
-  <section class="panel credit-banner"><div class="stack" style="gap:6px"><p class="eyebrow">Your credits</p><div class="big-num num">${creditLabel()}<span>credits</span></div><p class="sub">${CREDIT_PER_REVIEW} per new club-night review. Spend them on mystery packs.</p></div><button class="btn" data-act="go" data-arg="credits">${ic("i-rewards")}Open mystery packs</button></section>
+  <section class="panel credit-banner"><div class="stack" style="gap:6px"><p class="eyebrow">Your credits</p><div class="big-num num">${creditLabel()}<span>credits</span></div><p class="sub">${CREDIT_PER_REVIEW} per new club-night review${Wallet.on() ? " (up to 4 a week)" : ""}. Spend them on mystery packs.</p></div><button class="btn" data-act="go" data-arg="credits">${ic("i-rewards")}Open mystery packs</button></section>
   <section class="panel stack">
     <div class="row"><div><p class="eyebrow">Your review journey</p><h2 class="num">${plural(n, "review")} completed</h2></div><span class="pill ${next ? "" : "pink"}">${next ? `${next - n} to “${tierName(next)}”` : "Finale unlocked"}</span></div>
     <div class="progress" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${pct}" aria-label="Progress to next milestone"><i style="width:${pct}%"></i></div>
@@ -1756,11 +1827,14 @@ function rewards() {
     const src = r.source === "credit-pack" ? "Mystery pack · " + esc(r.packName) : r.milestone === 0 ? "Welcome spin" : r.milestone + "-review milestone";
     return `<article class="panel voucher ${isSpin ? "spin" : ""} ${r.used || gone ? "used" : ""}"><div class="row"><div class="prize-ic">${ic(prizeIcon(r.type))}</div><p class="eyebrow ${isSpin ? "cyan" : ""}" style="text-align:right">${src}</p></div><h3>${isSpin ? tierName(r.milestone) : prizeTitle(r)}</h3><p class="sub">${rewardWhere(r)}</p>
       ${isSpin ? `<button class="btn cyan full" data-act="wheel" data-arg="${r.id}">${ic("p-spin")}Spin my wheel</button>`
+        : r.server ? `<p class="code">${esc(r.code)}</p><p class="note">${prizeTerms(r)} ${r.used ? "" : "Valid until " + new Date(r.expires).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" }) + "."}</p>${r.used ? `<p class="redeemed-at">${ic("i-check")} Redeemed${r.redeemedClub != null ? " at " + esc(clubById(r.redeemedClub)?.name || "a club") : ""} · ${new Date(r.redeemedAt).toLocaleDateString("en-GB", { day: "numeric", month: "short" })}</p>` : ""}<button class="btn ${r.used || gone ? "ghost" : "cyan"} full" data-act="voucher-qr" data-arg="${r.id}" ${r.used || gone ? "disabled" : ""}>${r.used ? "Redeemed" : gone ? "Expired" : ic("i-tickets") + "Show at the door"}</button>`
         : `<p class="code">${esc(r.code)}</p><p class="note">${prizeTerms(r)} Valid ${VOUCHER_DAYS} days from ${new Date(r.issued).toLocaleDateString("en-GB", { day: "numeric", month: "short" })}.</p><button class="btn ghost full" data-act="redeem" data-arg="${r.id}" ${r.used || gone ? "disabled" : ""}>${r.used ? "Redeemed" : gone ? "Expired" : "Try demo redemption"}</button>`}</article>`;
   }).join("") || '<div class="empty"><p class="sub">Rewards you unlock appear here.</p></div>'}</div>
   <div class="section-head"><h2>The prize ladder</h2><span class="sub">Each wheel has six equal segments.</span></div>
   <div class="tiers">${[0, ...MILESTONES].map(m => `<article class="panel tier ${m === 20 ? "final" : ""}"><p class="eyebrow">${m === 0 ? "Welcome" : plural(m, "review")}</p><h3>${tierName(m)}</h3><div class="tier-icons">${[...new Set(TIERS[m].pool.map(p => p.type))].map(t => `<span title="${t}">${ic(prizeIcon(t))}</span>`).join("")}</div><p class="sub">${[...new Set(TIERS[m].pool.map(p => p.label))].join(" · ")}</p></article>`).join("")}</div>
-  <p class="note">Free spins, no payment or stakes. All rewards are demos, not real club offers. Alcoholic prizes are 18+ with an alcohol-free alternative.</p>
+  <p class="note">Free spins, no payment or stakes. ${Wallet.on() ? "Prizes are drawn on our server and saved to your account. Vouchers work at clubs that take part; ask the door team." : "All rewards are demos, not real club offers."} Alcoholic prizes are 18+ with an alcohol-free alternative.</p>
+  ${Cloud.signedIn() && !Wallet.on() ? `<p class="sub" role="status">Loading your account wallet…</p>` : ""}
+  ${!Cloud.signedIn() && CLOUD_ON ? `<div class="callout"><strong>Real vouchers need an account</strong><p class="sub">Sign in so credits and vouchers are kept safe in your account and clubs can scan them at the door. Demo rewards stay on this device.</p><div><button class="btn cyan small" data-act="signin">${ic("i-profile")}Sign in</button></div></div>` : ""}
   <div><button class="btn ghost" data-act="install">${ic("i-install")}Add C-Insight to your home screen</button></div>`;
 }
 function credits() {
@@ -1768,14 +1842,15 @@ function credits() {
   return `<button class="back" data-act="go" data-arg="rewards">${ic("i-back")} Rewards</button>
   ${head("Earn it. Save it. Reveal it.", "Credits in.<br>Surprises out.", "Trade earned credits for a mystery pack. Bigger packs hide bigger nights.")}
   <section class="panel credit-banner"><div class="stack" style="gap:6px"><p class="eyebrow">Available</p><div class="big-num num">${creditLabel()}<span>credits</span></div><p class="sub">Credits can’t be bought or cashed out and have no money value.</p></div><button class="btn ghost" data-act="go" data-arg="rewards">Earn more with a review</button></section>
-  ${state.unlimitedDemoCredits ? `<div class="callout pink"><strong>Unlimited demo credits are on.</strong><button class="link" data-act="end-unlimited">Return to earned credits</button></div>` : ""}
+  ${!Wallet.on() && state.unlimitedDemoCredits ? `<div class="callout pink"><strong>Unlimited demo credits are on.</strong><button class="link" data-act="end-unlimited">Return to earned credits</button></div>` : ""}
   <div class="packs">${PACKS.map(p => { const short = Math.max(0, p.cost - bal);
     return `<article class="panel pack"><div class="pack-art pack-${p.id}"><svg viewBox="0 0 64 64" aria-hidden="true"><use href="#${p.art}"/></svg></div><p class="eyebrow">${p.tag}</p><h2>${p.name}</h2><p class="sub">${p.description}</p>
       <div class="pack-cost num">${p.cost}<span>credits</span></div>
       <p class="note">${short ? `${short} more · ${plural(Math.ceil(short / CREDIT_PER_REVIEW), "new review")}` : "Ready to open"}</p>
       <button class="btn ${short ? "ghost" : ""} full" data-act="pack" data-arg="${p.id}">${short ? "See prizes" : "See prizes & open"}</button></article>`; }).join("")}</div>
-  <section class="panel"><div class="row"><h2>Credit activity</h2><span class="pill">On this device</span></div>
-    ${state.creditLedger.length ? [...state.creditLedger].reverse().map(t => `<div class="ledger-row"><div><strong>${esc(t.label)}</strong><small>${t.kind === "earn" ? esc(clubById(t.club)?.name || "Club") + " · " + (t.night === "legacy" ? "earlier review" : esc(t.night)) : "Reward saved to wallet"}</small></div><span class="num ${t.delta >= 0 ? "plus" : "minus"}">${t.delta >= 0 ? "+" : ""}${t.delta}</span></div>`).join("")
+  <section class="panel"><div class="row"><h2>Credit activity</h2><span class="pill">${Wallet.on() ? "In your account" : "On this device"}</span></div>
+    ${Wallet.on() ? (Wallet.ledger().length ? Wallet.ledger().map(t => `<div class="ledger-row"><div><strong>${esc(t.label)}</strong><small>${t.kind === "earn" ? esc(clubById(t.club_id)?.name || "Club") + " · night of " + new Date(t.night + "T12:00:00").toLocaleDateString("en-GB", { day: "numeric", month: "short" }) : "Reward saved to wallet"}</small></div><span class="num ${t.delta >= 0 ? "plus" : "minus"}">${t.delta >= 0 ? "+" : ""}${t.delta}</span></div>`).join("") : '<p class="sub" style="margin-top:12px">Your first review earns 100 credits.</p>')
+    : state.creditLedger.length ? [...state.creditLedger].reverse().map(t => `<div class="ledger-row"><div><strong>${esc(t.label)}</strong><small>${t.kind === "earn" ? esc(clubById(t.club)?.name || "Club") + " · " + (t.night === "legacy" ? "earlier review" : esc(t.night)) : "Reward saved to wallet"}</small></div><span class="num ${t.delta >= 0 ? "plus" : "minus"}">${t.delta >= 0 ? "+" : ""}${t.delta}</span></div>`).join("")
       : '<p class="sub" style="margin-top:12px">Your first review earns 100 credits.</p>'}</section>`;
 }
 function accountPanel() {
@@ -2224,14 +2299,14 @@ function managePage(c) {
   if (!Cloud.signedIn()) return needAccess("Club tools are for club teams with a C-Insight account.");
   if (!Cloud.canManage(c.id)) return `${head("Club tools", "No access.", "Your account can’t manage " + esc(c.name) + ". Ask C-Insight to add you.")}`;
   if (M.club !== c.id) { Object.assign(M, { club: c.id, tab: "events", events: [], drinks: [], insights: null, error: "" }); }
-  const tabs = [["events", "Events", "i-calendar"], ["drinks", "Drinks", "i-drinks"], ["info", "Club info", "i-edit"], ["insights", "Insights", "i-star"]];
+  const tabs = [["events", "Events", "i-calendar"], ["drinks", "Drinks", "i-drinks"], ["info", "Club info", "i-edit"], ["insights", "Insights", "i-star"], ["door", "Door", "i-tickets"]];
   return `<button class="back" data-act="go" data-arg="${Cloud.isAdmin() || Cloud.managedClubs().length > 1 ? "manage" : "profile"}">${ic("i-back")} Club tools</button>
   ${head("Club tools · " + esc(c.city), esc(c.name), "Changes go live in the app right away.")}
   <div class="row start"><a class="btn ghost small" href="#club-${c.id}">${ic("i-ext")}View public page</a></div>
-  <div class="chips" role="tablist" aria-label="Club tools">${tabs.map(([k, l, i]) => `<button class="chip" role="tab" data-act="m-tab" data-arg="${k}" aria-selected="${M.tab === k}" aria-pressed="${M.tab === k}">${ic(i)}${l}</button>`).join("")}</div>
+  <div class="chips" role="tablist" aria-label="Club tools">${tabs.map(([k, l, i]) => `<button class="chip" role="tab" data-act="m-tab" data-arg="${k}" aria-selected="${M.tab === k}">${ic(i)}${l}</button>`).join("")}</div>
   <div id="m-body" class="stack" style="gap:18px">${loadingBox()}</div>`;
 }
-const loadingBox = () => '<div class="panel" style="display:grid;place-items:center;min-height:160px"><span class="sub" style="display:flex;gap:10px;align-items:center"><i class="spin"></i>Loading…</span></div>';
+const loadingBox = () => '<div class="panel" style="display:grid;place-items:center;min-height:160px"><span class="sub" style="display:flex;gap:10px;align-items:center"><i class="spinner"></i>Loading…</span></div>';
 function eventForm(e) {
   const d = e ? new Date(e.starts_at) : null, pad = n => String(n).padStart(2, "0");
   const date = d ? `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}` : "", time = d ? `${pad(d.getHours())}:${pad(d.getMinutes())}` : "23:00";
@@ -2285,6 +2360,69 @@ function mInfo() {
     <label class="field">Highlights, separated by commas<input name="highlights" maxlength="200" value="${esc((i.highlights || []).join(", "))}"></label>
     <div><button class="btn">${ic("i-check")}Save club info</button></div></form></section>`;
 }
+function mDoor() {
+  const x = M.door || { last30: 0, total: 0, recent: [] };
+  return `<section class="panel stack"><p class="eyebrow cyan">Check a voucher</p><h2>Scan the guest’s QR code</h2>
+    <div class="row start"><button class="btn cyan" data-act="door-scan">${ic("i-tickets")}Scan QR code</button></div>
+    <div id="door-cam"></div>
+    <form class="row start" id="door-form" style="flex-wrap:wrap"><label class="field" style="flex:1;min-width:200px">Or type the code<input name="code" class="door-code" required maxlength="12" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="CI-XXXXXXXX"></label><button class="btn" style="align-self:end">Check</button></form>
+    <div id="door-result" aria-live="polite"></div></section>
+  <div id="door-stats" class="stack" style="gap:18px">${doorStats(x)}</div>`;
+}
+function doorStats(x) {
+  return `<div class="kpis"><div class="panel kpi"><span>Redeemed</span><b class="num">${x.last30}</b><small>last 30 days</small></div><div class="panel kpi"><span>Redeemed</span><b class="num">${x.total}</b><small>all time</small></div></div>
+  <section class="panel stack"><h2>Latest at your door</h2>${x.recent.length ? x.recent.map(r => `<div class="m-row slim"><div class="acc-ic" style="width:36px;height:36px;border-radius:10px">${ic("i-check")}</div><div><strong>${esc(r.label || "Voucher")}</strong><small>${new Date(r.redeemed_at).toLocaleString("en-GB", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })}</small></div></div>`).join("") : `<p class="sub">No vouchers redeemed yet.</p>`}
+    <p class="note">Guests show a QR code from their C-Insight wallet. Each code works once. You never see who the guest is.</p></section>`;
+}
+const Door = (() => {
+  let stream = null, raf = 0;
+  function stop() { cancelAnimationFrame(raf); raf = 0; if (stream) { stream.getTracks().forEach(t => t.stop()); stream = null; } const b = $("#door-cam"); if (b) b.innerHTML = ""; }
+  async function scan() {
+    stop();
+    const box = $("#door-cam"); if (!box) return;
+    if (!navigator.mediaDevices?.getUserMedia) return toast("This browser can’t use the camera. Type the code instead.", "i-tickets");
+    box.innerHTML = `<div class="door-cam"><video playsinline muted autoplay aria-label="Camera"></video></div><div style="margin-top:8px"><button class="btn ghost small" data-act="door-stop">Stop camera</button></div>`;
+    try {
+      const [s] = await Promise.all([navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment" }, audio: false }), loadScript(JSQR_JS)]);
+      stream = s;
+      const v = $("#door-cam video"); if (!v) return stop();
+      v.srcObject = s; await v.play().catch(() => {});
+      const cv = document.createElement("canvas"), cx = cv.getContext("2d", { willReadFrequently: true });
+      const tick = () => {
+        if (!stream) return;
+        if (v.readyState >= 2 && v.videoWidth) {
+          const w = Math.min(640, v.videoWidth), h = Math.round(v.videoHeight * (w / v.videoWidth));
+          cv.width = w; cv.height = h; cx.drawImage(v, 0, 0, w, h);
+          const hit = window.jsQR(cx.getImageData(0, 0, w, h).data, w, h, { inversionAttempts: "dontInvert" });
+          const code = hit?.data && /CI-[2-9A-HJ-NP-Z]{8}/i.exec(hit.data)?.[0];
+          if (code) { stop(); buzz(30); check(code); return; }
+        }
+        raf = requestAnimationFrame(tick);
+      };
+      tick();
+    } catch (e) { stop(); toast(e?.name === "NotAllowedError" ? "Camera is blocked. Allow it in the browser settings, or type the code." : "Couldn’t start the camera. Type the code instead.", "i-tickets"); }
+  }
+  const why = { not_found: ["Unknown code", "Check the code with the guest. Every C-Insight code starts with CI-."], redeemed: ["Already used", "This voucher was redeemed before."], expired: ["Expired", "This voucher is past its date."], other_club: ["Not for this club", "This voucher only works at another club."], not_spun: ["Not ready", "The guest still has to spin the wheel in the app."] };
+  function show(res, code) {
+    const box = $("#door-result"); if (!box) return;
+    const st = res?.status;
+    if (st === "ok") box.innerHTML = `<div class="door-result good"><p class="eyebrow" style="color:var(--ok)">Valid voucher</p><h2>${esc(res.label)}</h2><p class="sub">${prizeTerms({ type: res.type, label: res.label })}</p><p class="door-code">${esc(res.code)}</p><div class="row start"><button class="btn ok" data-act="door-redeem" data-arg="${esc(res.code)}">${ic("i-check")}Redeem now</button><button class="btn ghost" data-act="door-clear">Cancel</button></div></div>`;
+    else if (st === "redeemed_now") box.innerHTML = `<div class="door-result good"><p class="eyebrow" style="color:var(--ok)">Done</p><h2>${ic("i-check")} Redeemed: ${esc(res.label)}</h2><p class="sub">Give the guest their perk. The voucher can’t be used again.</p><div><button class="btn cyan" data-act="door-scan">${ic("i-tickets")}Scan next</button></div></div>`;
+    else { const [t, d] = why[st] || ["Couldn’t check", "Try again."]; box.innerHTML = `<div class="door-result bad"><p class="eyebrow">Not valid</p><h2>${t}</h2><p class="sub">${d}</p>${res?.label ? `<p>${esc(res.label)}</p>` : ""}<p class="door-code">${esc(res?.code || code)}</p><div><button class="btn ghost" data-act="door-scan">${ic("i-tickets")}Scan another</button></div></div>`; }
+    box.scrollIntoView({ behavior: reduceMotion() ? "auto" : "smooth", block: "nearest" });
+  }
+  async function call(fn, code) {
+    try { const c = await Cloud._client(); const { data, error } = await c.rpc(fn, { p_code: code, p_club: M.club }); if (error) throw error; return data; }
+    catch (e) { toast(e?.code === "42501" ? "Your account can’t check vouchers for this club." : "No connection. Try again.", "i-close"); return null; }
+  }
+  async function check(code) { const res = await call("check_voucher", code); if (res) show(res, code); }
+  async function redeem(code) {
+    const b = $('[data-act="door-redeem"]'); if (b) b.disabled = true;
+    const res = await call("redeem_voucher", code); if (!res) { if (b) b.disabled = false; return; }
+    show(res, code); if (res.status === "redeemed_now") { buzz([40, 60, 40]); const c = await Cloud._client(); const r = await c.rpc("club_redemptions", { cid: M.club }); if (!r.error) { M.door = r.data; const st = $("#door-stats"); if (st) st.innerHTML = doorStats(r.data); } }
+  }
+  return { scan, stop, check, redeem, clear: () => { const b = $("#door-result"); if (b) b.innerHTML = ""; } };
+})();
 function mInsights() {
   const x = M.insights || { count: 0, avg: null, last30: 0, dist: [0, 0, 0, 0, 0], recent: [] }, max = Math.max(1, ...x.dist);
   return `<div class="kpis"><div class="panel kpi"><span>Average rating</span><b class="num">${x.avg ? Number(x.avg).toFixed(1) : "–"}</b><small>out of 5</small></div><div class="panel kpi"><span>Reviews</span><b class="num">${x.count}</b><small>all time</small></div><div class="panel kpi"><span>Last 30 days</span><b class="num">${x.last30}</b><small>new reviews</small></div></div>
@@ -2299,6 +2437,7 @@ const Manage = (() => {
       if (tab === "events") { const { data, error } = await c.from("events").select("id,title,starts_at,price_cents,min_age,is_demo").eq("club_id", id).gte("starts_at", new Date(Date.now() - 6 * 3600e3).toISOString()).order("starts_at").limit(80); if (error) throw error; M.events = data; }
       if (tab === "drinks") { const { data, error } = await c.from("drinks").select("*").eq("club_id", id).order("sort").order("id"); if (error) throw error; M.drinks = data; }
       if (tab === "insights") { const { data, error } = await c.rpc("club_insights", { cid: id }); if (error) throw error; M.insights = data; }
+      if (tab === "door") { const { data, error } = await c.rpc("club_redemptions", { cid: id }); if (error) throw error; M.door = data; }
       M.error = "";
     } catch (e) { M.error = "Couldn’t load. Check your connection and try again."; }
     paint(id, tab);
@@ -2306,7 +2445,7 @@ const Manage = (() => {
   function paint(id = M.club, tab = M.tab) {
     const body = $("#m-body"); if (!body || M.club !== id || M.tab !== tab) return;
     body.innerHTML = M.error ? `<div class="callout pink"><strong>${M.error}</strong><div><button class="btn ghost small" data-act="m-tab" data-arg="${M.tab}">Try again</button></div></div>`
-      : ({ events: mEvents, drinks: mDrinks, info: mInfo, insights: mInsights })[tab]();
+      : ({ events: mEvents, drinks: mDrinks, info: mInfo, insights: mInsights, door: mDoor })[tab]();
   }
   function mount(id) { if (M.tab === "info") paint(id, "info"); else load(); }
   async function staffList() {
@@ -2337,7 +2476,7 @@ function reviewDialog() {
     <div class="star-row" role="radiogroup" aria-label="Star rating">${[1, 2, 3, 4, 5].map(n => `<button type="button" role="radio" class="${n <= r.stars ? "on" : ""}" aria-checked="${n === r.stars}" aria-label="${n} star${n > 1 ? "s" : ""}" data-act="star" data-arg="${n}">${ic("i-star")}</button>`).join("")}</div>
     <label class="field">Your experience (optional)<textarea id="review-text" maxlength="1000" rows="3" placeholder="The music, the crowd, the door…">${esc(r.text)}</textarea></label>
     <div class="callout ${ms ? "pink" : ""}"><strong>${existing ? "You already reviewed this night." : ms ? "This review unlocks “" + tierName(ms) + "”." : nextMilestone() ? `${nextMilestone() - after} more after this until your next spin.` : "You’ve reached the finale."}</strong>
-      <span class="sub">${existing ? "Edits update your review. Credits and total stay the same." : "+" + CREDIT_PER_REVIEW + " credits for this new review."} Signed-in reviews are shared with the club anonymously.</span></div>
+      <span class="sub">${existing ? "Edits update your review. Credits and total stay the same." : "+" + CREDIT_PER_REVIEW + " credits for this new review" + (Wallet.on() ? " (up to 4 a week, nights from the last 3 weeks)." : ".")} Signed-in reviews are shared with the club anonymously.</span></div>
     <div class="dlg-actions"><button type="button" class="btn ghost" data-act="close">Cancel</button><button class="btn" ${r.stars ? "" : "disabled"} id="review-submit">${existing ? "Update review" : ms ? "Submit & unlock spin" : "Submit review"}</button></div></form>`);
 }
 function startReview(clubId) {
@@ -2352,6 +2491,21 @@ function submitReview() {
   if (ex) { ex.rating = r.stars; ex.text = r.text.trim(); }
   else state.reviewLog.push({ key, club: r.club, night: r.night, rating: r.stars, text: r.text.trim(), at: Date.now() });
   markReviewDay();
+  if (Wallet.on()) {
+    creditReviews(); unlockMilestones(r.club); save(); render();
+    const before = new Set(Wallet.items().map(x => x.id)), bal = Wallet.balance();
+    openDialog(`<div class="stack"><p class="eyebrow">Saving</p><h2 id="dlg-title">Counting your night…</h2><p class="sub" role="status">One moment.</p></div>`);
+    Cloud.review({ club: r.club, night: r.night, rating: r.stars, text: r.text }).then(() => Wallet.load()).then(() => {
+      const fresh = Wallet.items().filter(x => !before.has(x.id) && x.type === "spin"), earned = Wallet.balance() - bal;
+      render();
+      if (fresh.length) { confetti(); return wheelDialog(fresh.at(-1).id, earned > 0 ? `+${earned} credits earned` : ""); }
+      openDialog(`<div class="stack"><p class="eyebrow">${ex ? "Review updated" : "Review saved"}</p><h2 id="dlg-title">${ex ? "Updated. Memory sharpened." : "Noted. That night counts."}</h2>
+        <p class="callout pink"><strong>${earned > 0 ? "+" + earned + " credits" : ex ? "No new credits · already counted" : "No new credits this time"}</strong>${earned > 0 || ex ? "" : `<span class="sub">Credits count for up to 4 reviews a week, for nights from the last 3 weeks.</span>`}</p>
+        <p class="sub">${plural(reviewCount(), "counted review")}. ${nextMilestone() ? nextMilestone() - reviewCount() + " more to your next spin." : "You reached the 20-review finale."}</p>
+        <div class="dlg-actions"><button class="btn ghost" data-act="go-close" data-arg="credits">Mystery packs</button><button class="btn" data-act="go-close" data-arg="rewards">See my progress</button></div></div>`);
+    });
+    return;
+  }
   const earned = creditReviews(), unlocked = unlockMilestones(r.club);
   save(); render();
   Cloud.review({ club: r.club, night: r.night, rating: r.stars, text: r.text });
@@ -2362,7 +2516,7 @@ function submitReview() {
     <div class="dlg-actions"><button class="btn ghost" data-act="go-close" data-arg="credits">Mystery packs</button><button class="btn" data-act="go-close" data-arg="rewards">See my progress</button></div></div>`);
 }
 function wheelDialog(id, banner = "") {
-  const r = state.rewards.find(x => x.id === id); if (!r) return;
+  const r = findReward(id); if (!r) return;
   if (r.type !== "spin") return resultDialog(r, banner);
   const pool = poolFor(r);
   openDialog(`<div class="stack" id="wheel-dlg" data-reward="${r.id}">${banner ? `<p class="callout pink"><strong>${esc(banner)}</strong></p>` : ""}
@@ -2370,26 +2524,33 @@ function wheelDialog(id, banner = "") {
     <div class="wheel-wrap"><span class="wheel-lights" aria-hidden="true"></span><span class="wheel-pointer" aria-hidden="true"></span><div class="wheel" id="wheel" aria-hidden="true">${pool.map((p, i) => `<span style="--a:${i * 60 + 30}deg">${esc(p.short)}</span>`).join("")}<span class="wheel-hub" style="background-image:url(${LOGO})"></span></div></div>
     <p class="sub" id="spin-status" role="status" style="text-align:center">One free spin. Zero losers.</p>
     <button class="btn full" data-act="spin" data-arg="${r.id}">${ic("p-spin")}Spin the wheel</button>
-    <p class="note">Each segment has a 1-in-6 chance. No payment, no stakes. Demo rewards only.</p>
+    <p class="note">Each segment has a 1-in-6 chance. No payment, no stakes. ${r.server ? "The prize is drawn on our server." : "Demo rewards only."}</p>
     <button class="link" data-act="close" style="justify-self:center">Save my spin for later</button></div>`);
 }
-function spin(id) {
-  const r = state.rewards.find(x => x.id === id); if (!r || r.type !== "spin" || ui.spinning) return;
+async function spin(id) {
+  let r = findReward(id); if (!r || r.type !== "spin" || ui.spinning) return;
   ui.spinning = true;
-  const pool = poolFor(r), idx = fairIndex(pool.length), p = pool[idx];
-  Object.assign(r, { type: p.type, amount: p.amount || null, label: p.label, wheelIndex: idx, spunAt: Date.now() });
-  save();
+  let idx;
+  if (r.server) {
+    const btn0 = $('[data-act="spin"]'); if (btn0) { btn0.disabled = true; btn0.textContent = "Spinning…"; }
+    try { r = await Wallet.spin(id); idx = r.wheelIndex; }
+    catch { ui.spinning = false; if (btn0) { btn0.disabled = false; btn0.textContent = "Spin the wheel"; } return toast("Couldn’t reach the server. Check your connection and spin again.", "i-close"); }
+  } else {
+    const pool = poolFor(r); idx = fairIndex(pool.length); const p = pool[idx];
+    Object.assign(r, { type: p.type, amount: p.amount || null, label: p.label, wheelIndex: idx, spunAt: Date.now() });
+    save();
+  }
   const btn = $('[data-act="spin"]'); if (btn) { btn.disabled = true; btn.textContent = "Spinning…"; }
   $("#spin-status") && ($("#spin-status").textContent = "Round and round it goes…");
   const D = reduceMotion() ? 60 : 4200, jitter = (Math.random() - .5) * 36;
   const w = $("#wheel"); if (w) { w.style.transition = `transform ${D}ms cubic-bezier(.12,.7,.1,1)`; w.style.transform = `rotate(${360 * 6 + (360 - (idx * 60 + 30)) + jitter}deg)`; }
-  setTimeout(() => { ui.spinning = false; render(); buzz([40, 60, 120]); if (modal.open && $("#wheel-dlg")?.dataset.reward === id) { confetti(); resultDialog(r); } else toast("Your reward is saved in Rewards.", "i-rewards"); }, D + 150);
+  setTimeout(() => { ui.spinning = false; render(); buzz([40, 60, 120]); if (modal.open && $("#wheel-dlg")?.dataset.reward === id) { confetti(); resultDialog(findReward(id) || r); } else toast("Your reward is saved in Rewards.", "i-rewards"); }, D + 150);
 }
 function resultDialog(r, banner = "", glow = "#ff149366") {
   openDialog(`<div class="stack" style="text-align:center;justify-items:center">${banner ? `<p class="callout pink" style="width:100%"><strong>${esc(banner)}</strong></p>` : ""}<p class="eyebrow">${r.used ? "Your reward" : "You won"}</p>
     <div class="reveal" style="--glow:${glow}" aria-hidden="true">${ic(prizeIcon(r.type))}</div><h2 id="dlg-title">${prizeTitle(r)}</h2><p class="sub">${rewardWhere(r)}</p><p class="code" style="width:100%">${esc(r.code)}</p>
-    <p class="note">${prizeTerms(r)} Demo voucher only, not redeemable at the club.</p>
-    <div class="dlg-actions" style="width:100%"><button class="btn ghost" data-act="close">Done</button><button class="btn" data-act="go-close" data-arg="rewards">Open my wallet</button></div></div>`);
+    <p class="note">${prizeTerms(r)} ${r.server ? "Saved in your account. Show the QR code at the door; the club scans it." : "Demo voucher only, not redeemable at the club."}</p>
+    <div class="dlg-actions" style="width:100%"><button class="btn ghost" data-act="close">Done</button>${r.server ? `<button class="btn cyan" data-act="voucher-qr" data-arg="${r.id}">${ic("i-tickets")}Show QR code</button>` : `<button class="btn" data-act="go-close" data-arg="rewards">Open my wallet</button>`}</div></div>`);
 }
 function packDialog(id) {
   const p = PACKS.find(x => x.id === id); if (!p) return;
@@ -2399,12 +2560,22 @@ function packDialog(id) {
     <div class="pack-art pack-${p.id}"><svg viewBox="0 0 64 64" aria-hidden="true"><use href="#${p.art}"/></svg></div>
     <p class="num">${p.cost} credits · you have ${creditLabel()}</p>
     <ul class="odds">${Object.entries(counts).map(([l, o]) => `<li><span>${ic(prizeIcon(o.type))}${esc(l)}</span><span class="num">${o.n} in 6</span></li>`).join("")}</ul>
-    <p class="note">One random demo voucher. No real offer or money value. Alcoholic prizes are 18+ with an alcohol-free alternative.</p>
+    <p class="note">${Wallet.on() ? "One random voucher, drawn on our server and saved to your account. Credits have no money value." : "One random demo voucher. No real offer or money value."} Alcoholic prizes are 18+ with an alcohol-free alternative.</p>
     <div class="dlg-actions"><button class="btn ghost" data-act="close">Keep my credits</button><button class="btn" data-act="buy-pack" data-arg="${p.id}" ${short ? "disabled" : ""}>${short ? short + " more credits needed" : "Spend " + p.cost + " & reveal"}</button></div></div>`);
 }
 function buyPack(id) {
-  const p = PACKS.find(x => x.id === id); if (!p || ui.spinning) return;
+  const p = PACKS.find(x => x.id === id); if (!p) return;
+  if (ui.spinning) return toast("One moment, your last prize is still being revealed.", "i-rewards");
   if (creditBalance() < p.cost) return toast("Not enough credits yet. Each new review earns 100.", "i-coin");
+  if (Wallet.on()) {
+    ui.spinning = true;
+    openDialog(`<div class="stack" style="text-align:center" id="pack-open"><p class="eyebrow">${esc(p.name)} · opening</p><h2 id="dlg-title">Drumroll…</h2>
+      <div class="reveal" style="--glow:${p.glow}66" aria-hidden="true"><svg viewBox="0 0 64 64"><use href="#${p.art}"/></svg></div><p class="sub" role="status">${p.cost} credits · drawing your prize…</p></div>`);
+    const t0 = Date.now();
+    Wallet.openPack(id).then(r => setTimeout(() => { ui.spinning = false; render(); buzz([30, 50, 90]); if (modal.open && $("#pack-open")) { confetti(); resultDialog(r, p.name + " pack opened", p.glow + "66"); } }, Math.max(0, (reduceMotion() ? 60 : 1900) - (Date.now() - t0))))
+      .catch(e => { ui.spinning = false; closeDialog(); Wallet.load(); toast(/not enough/.test(e?.message || "") ? "Not enough credits for this pack." : "Couldn’t open the pack. Your credits are safe; try again.", "i-close"); });
+    return;
+  }
   ui.spinning = true;
   const prize = p.pool[fairIndex(p.pool.length)];
   const r = { id: uid(), club: null, source: "credit-pack", packName: p.name, packId: p.id, cost: p.cost, type: prize.type, label: prize.label, amount: prize.amount || null, used: false, issued: Date.now(), code: "CI-" + uid().slice(0, 8).toUpperCase() };
@@ -2413,6 +2584,22 @@ function buyPack(id) {
   openDialog(`<div class="stack" style="text-align:center" id="pack-open" data-reward="${r.id}"><p class="eyebrow">${esc(p.name)} · opening</p><h2 id="dlg-title">Drumroll…</h2>
     <div class="reveal" style="--glow:${p.glow}66" aria-hidden="true"><svg viewBox="0 0 64 64"><use href="#${p.art}"/></svg></div><p class="sub" role="status">${p.cost} credits spent. Your prize is already saved.</p></div>`);
   setTimeout(() => { ui.spinning = false; render(); buzz([30, 50, 90]); if (modal.open && $("#pack-open")?.dataset.reward === r.id) { confetti(); resultDialog(r, p.name + " pack opened", p.glow + "66"); } }, reduceMotion() ? 60 : 1900);
+}
+async function voucherDialog(id) {
+  const r = findReward(id); if (!r || r.type === "spin") return;
+  const done = r.used, gone = !done && expired(r);
+  openDialog(`<div class="stack" style="text-align:center" id="voucher-dlg" data-code="${esc(r.code)}"><p class="eyebrow ${done ? "" : "cyan"}">${done ? "Redeemed" : gone ? "Expired" : "Show this at the door"}</p><h2 id="dlg-title">${prizeTitle(r)}</h2><p class="sub">${rewardWhere(r)}</p>
+    ${done ? `<div class="reveal" style="--glow:#5fe0a066;color:var(--ok)" aria-hidden="true">${ic("i-check")}</div><p class="redeemed-at">Redeemed${r.redeemedClub != null ? " at " + esc(clubById(r.redeemedClub)?.name || "a club") : ""} · ${new Date(r.redeemedAt).toLocaleString("en-GB", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })}</p>`
+      : `<div class="qr-big" id="qr-box" role="img" aria-label="QR code for voucher ${esc(r.code)}"><p class="sub" style="color:#333">Loading…</p></div>`}
+    <p class="code">${esc(r.code)}</p>
+    <p class="note">${prizeTerms(r)} ${done ? "" : gone ? "This voucher has expired." : "Turn your screen brightness up. The door team scans the code or types it in. Valid until " + new Date(r.expires).toLocaleDateString("en-GB", { day: "numeric", month: "long" }) + "."}</p>
+    <button class="btn full" data-act="close">Done</button></div>`);
+  if (done || gone) return;
+  try {
+    await loadScript(QR_JS);
+    const q = qrcode(0, "M"); q.addData(r.code); q.make();
+    const box = $("#qr-box"); if (box && $("#voucher-dlg")?.dataset.code === r.code) box.innerHTML = q.createSvgTag({ cellSize: 6, margin: 2, scalable: true });
+  } catch { const box = $("#qr-box"); if (box) box.innerHTML = `<p class="sub" style="color:#333">QR code needs a connection. The door team can type the code instead.</p>`; }
 }
 function signinDialog(addr = "", step = "email", note = "") {
   if (step === "email") return openDialog(`<form class="stack" id="signin-form"><p class="eyebrow cyan">Sign in · no password</p><h2 id="dlg-title">Save your nights.</h2><p class="sub">We email you a sign-in code. New here? The same code creates your account.</p>
@@ -2632,6 +2819,11 @@ const A = {
     if (name) setTimeout(() => { g.messages.push({ text: "Glad you’re home! 💖", own: false, from: name, at: Date.now() }); save(); if (route().page === "chats") render(); }, 1800);
   },
   plan: a => planDialog(a),
+  "voucher-qr": a => voucherDialog(a),
+  "door-scan": () => { Door.clear(); Door.scan(); },
+  "door-stop": () => Door.stop(),
+  "door-redeem": a => Door.redeem(a),
+  "door-clear": () => Door.clear(),
   "social-retry": () => Social.refresh(),
   rchat: a => { ui.rchat = a; ui.draft = ""; render(); Social.openConv(a); if (matchMedia("(min-width:861px)").matches) $("#msg")?.focus(); },
   "rchat-back": () => { ui.rchat = ""; ui.draft = ""; ui.listOnly = true; render(); ui.listOnly = false; },
@@ -2649,7 +2841,7 @@ const A = {
   rleave: a => { const cv = Social.conv(a); confirmDialog(cv?.kind === "group" ? "Leave this group?" : "Hide this chat?", cv?.kind === "group" ? "You stop getting its messages. Someone in the group can add you again." : "It disappears from your list until one of you writes again.", "confirm-rleave", a, cv?.kind === "group" ? "Leave group" : "Hide chat"); },
   "confirm-rleave": a => Social.rpc("leave_conversation", { p_conv: a }).then(async () => { closeDialog(); ui.rchat = ""; await Social.refresh(); render(); }).catch(() => toast("Couldn’t leave. Try again.", "i-close")),
   rsvp: a => { const [mid, ans] = a.split("|"); Social.setRsvp(+mid, ans); Social.rpc("set_rsvp", { p_message: +mid, p_answer: ans }).then(() => { buzz(15); toast(ans === "in" ? "You’re in. See you there!" : ans === "maybe" ? "Marked as maybe." : "Got it. Next time!", "i-check"); }).catch(() => toast("Couldn’t save your answer. Try again.", "i-close")); },
-  "m-tab": a => { M.tab = a; $$('[data-act="m-tab"]').forEach(b => { const on = b.dataset.arg === a; b.setAttribute("aria-pressed", on); b.setAttribute("aria-selected", on); }); const body = $("#m-body"); if (body) body.innerHTML = loadingBox(); M.error = ""; if (a === "info") Manage.paint(M.club, "info"); else Manage.load(); },
+  "m-tab": a => { Door.stop(); M.tab = a; $$('[data-act="m-tab"]').forEach(b => b.setAttribute("aria-selected", b.dataset.arg === a)); const body = $("#m-body"); if (body) body.innerHTML = loadingBox(); M.error = ""; if (a === "info") Manage.paint(M.club, "info"); else Manage.load(); },
   "m-edit-event": a => { const e = M.events.find(x => String(x.id) === a); if (e) openDialog(`<div class="stack"><p class="eyebrow">Edit event</p><h2 id="dlg-title">${esc(e.title)}</h2>${eventForm(e)}</div>`); },
   "m-del-event": a => { const e = M.events.find(x => String(x.id) === a); if (e) confirmDialog("Delete this event?", esc(e.title) + " · " + fmtWhen(e.starts_at) + ". Guests won’t see it any more.", "m-confirm-del-event", a, "Delete event"); },
   "m-confirm-del-event": a => { closeDialog(); Manage.run(c => c.from("events").delete().eq("id", +a), "Event deleted."); },
@@ -2699,6 +2891,7 @@ document.addEventListener("submit", e => {
     inp.focus();
   }
   if (f.id === "crew-form") crewRequest(val("handle"));
+  if (f.id === "door-form") { const raw = val("code").trim().toUpperCase().replace(/\s/g, ""), code = /^CI-/.test(raw) ? raw : "CI-" + raw; if (!/^CI-[2-9A-HJ-NP-Z]{8}$/.test(code)) return toast("Codes look like CI- and 8 letters or numbers.", "i-tickets"); Door.stop(); Door.check(code); }
   if (f.id === "rchat-form") { const w = f.querySelector("input[name=who]:checked")?.value; if (w) A["crew-chat"](w); }
   if (f.id === "rgroup-form") {
     const ids = [...f.querySelectorAll("input[name=who]:checked")].map(x => x.value), name = val("name").trim();
