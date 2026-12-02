@@ -24,7 +24,7 @@ and anonymous review texts. Admins also have `list_club_staff` and `create_club`
 
 Crew and chats: people find each other only by exact username (`find_profile`), and only friends can
 message each other. `my_contacts()` and `my_conversations()` give the app names, chats and unread counts.
-New messages and plan answers reach the app live through Supabase Realtime (`messages`, `plan_rsvps`);
+New messages and plan answers reach the app live through Supabase Realtime (`messages`, `plan_rsvps`, and `crew_events` for new and accepted crew requests);
 the same row-level security decides who receives them.
 
 `delete_my_account()` lets a signed-in user delete their account and everything linked to it.

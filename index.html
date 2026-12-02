@@ -1250,6 +1250,7 @@ const Social = (() => {
         if (data.session) c.realtime.setAuth(data.session.access_token);
         ch = c.channel("social-" + me())
           .on("postgres_changes", { event: "INSERT", schema: "public", table: "messages" }, p => incoming(p.new))
+          .on("postgres_changes", { event: "INSERT", schema: "public", table: "crew_events" }, p => { buzz(20); toast(p.new?.kind === "accepted" ? "Your crew request was accepted. Say hi!" : "New crew request. Open Chats to answer.", "i-users"); refresh(); })
           .on("postgres_changes", { event: "*", schema: "public", table: "plan_rsvps" }, p => { const x = p.new; if (x?.message_id) { (rsvps[x.message_id] ||= {})[x.user_id] = x.answer; paint(); } })
           .subscribe();
       } catch (e) { console.warn("live updates off", e); }
