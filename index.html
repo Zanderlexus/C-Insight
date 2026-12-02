@@ -138,7 +138,7 @@ footer{margin-top:56px;padding-top:20px;border-top:1px solid var(--line);color:v
 .chip[aria-pressed="true"]{background:var(--fg);color:var(--bg);border-color:var(--fg);font-weight:700}
 .chip .ic{width:16px;height:16px}
 .field{display:grid;gap:6px;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
-input[type=text],input[type=search],input[type=time],input:not([type]),select,textarea{width:100%;background:var(--panel-2);border:1px solid var(--line-strong);border-radius:10px;padding:11px 13px;color:var(--fg);text-transform:none;letter-spacing:0;font-size:15px}
+input[type=text],input[type=search],input[type=time],input[type=date],input[type=email],input[type=url],input:not([type]),select,textarea{width:100%;background:var(--panel-2);border:1px solid var(--line-strong);border-radius:10px;padding:11px 13px;color:var(--fg);text-transform:none;letter-spacing:0;font-size:15px}
 textarea{resize:vertical}
 .empty{border:1px dashed var(--line-strong);border-radius:var(--r);padding:32px;display:grid;gap:10px;justify-items:start}
 .section-head{display:flex;align-items:end;justify-content:space-between;gap:12px;flex-wrap:wrap}
@@ -255,8 +255,8 @@ textarea{resize:vertical}
 .map-frame .map-canvas{position:absolute;inset:0;z-index:0;width:auto;height:auto}
 #night-map{display:block;width:100%;height:100%;cursor:grab}
 #night-map.dragging{cursor:grabbing}
-.map-canvas .maplibregl-ctrl-attrib{background:#0e0a10d9;color:var(--muted);font-size:10px}
-.map-canvas .maplibregl-ctrl-attrib a{color:var(--cyan)}
+.map-canvas .maplibregl-ctrl.maplibregl-ctrl-attrib{background:#0e0a10f2!important;color:#d8ccd5;font-size:10.5px}
+.map-canvas .maplibregl-ctrl.maplibregl-ctrl-attrib a{color:var(--cyan)}
 .map-canvas .maplibregl-ctrl-attrib-button{filter:invert(1)}
 .map-canvas .maplibregl-ctrl-scale{background:#0e0a10cc;border-color:var(--muted);color:var(--muted);font-size:10px}
 .map-canvas .maplibregl-ctrl-bottom-left{margin:0 0 4px 4px}
@@ -429,11 +429,42 @@ textarea{resize:vertical}
 
 /* profile + safe night */
 .profile-card{display:grid;gap:14px}
+.tools-card{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:18px;align-items:center;border-color:#ffc45c44;background:radial-gradient(100% 160% at 0% 0%,#2a1d08,transparent 60%),var(--panel)}
+.tools-card .acc-ic{background:#ffc45c14;border-color:#ffc45c55;color:var(--gold)}
+.form-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:12px}
+.m-list{display:grid;gap:8px}
+.m-row{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;padding:10px 12px;border-radius:12px;background:var(--panel-2);border:1px solid var(--line)}
+.m-row.off{opacity:.55}
+.m-row small{display:block;color:var(--muted);font-size:12.5px}
+.m-row.slim{padding:8px 10px}
+.m-date{width:44px;display:grid;justify-items:center;line-height:1.1;color:var(--pink);font-size:11px;text-transform:uppercase}
+.m-date b{font:700 20px var(--f-display);color:var(--fg)}
+.m-actions{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.m-thumb{width:42px;height:42px}
+.art-pick{border:0;padding:0;margin:0;display:flex;flex-wrap:wrap;gap:8px}
+.art-pick label{width:58px;height:58px;border-radius:12px;border:1px solid var(--line-strong);display:grid;place-items:center;cursor:pointer;background:var(--panel-2)}
+.art-pick svg{width:42px;height:42px}
+.art-pick label:has(input:checked){border-color:var(--cyan);box-shadow:0 0 0 2px #35e6ff55}
+.art-pick label:has(input:focus-visible){outline:2px solid var(--cyan);outline-offset:2px}
+.check{display:flex;gap:8px;align-items:center;font-size:14px}
+.check input{width:18px;height:18px;accent-color:var(--pink)}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.kpi{display:grid;gap:2px}
+.kpi span{color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.12em}
+.kpi b{font:700 38px var(--f-display);letter-spacing:-.03em}
+.kpi small{color:var(--muted);font-size:12px}
+.dist{display:grid;gap:8px}
+.dist-row{display:grid;grid-template-columns:40px 1fr 32px;gap:10px;align-items:center;font-size:13px}
+.dist-row i{height:10px;border-radius:99px;background:var(--panel-2);overflow:hidden;display:block}
+.dist-row b{display:block;height:100%;background:linear-gradient(90deg,var(--pink),var(--gold));border-radius:99px}
+.m-review{padding:12px 0;border-top:1px solid var(--line);display:grid;gap:6px}
+.spin{width:14px;height:14px;border-radius:50%;border:2px solid var(--pink);border-right-color:transparent;animation:spin .8s linear infinite;display:inline-block}
 .account-card{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:18px;align-items:center;border-color:#35e6ff44;background:radial-gradient(100% 160% at 0% 0%,#06303a,transparent 60%),var(--panel)}
 .account-card.on{border-color:#5fe0a044;background:radial-gradient(100% 160% at 0% 0%,#0b2a1d,transparent 60%),var(--panel)}
 .acc-ic{width:52px;height:52px;border-radius:16px;display:grid;place-items:center;background:var(--cyan-soft);border:1px solid #35e6ff55;color:var(--cyan)}
 .account-card.on .acc-ic{background:#5fe0a018;border-color:#5fe0a055;color:var(--ok)}
 .acc-ic .ic{width:26px;height:26px}
+.account-card h2,.tools-card h2,.safe-card h2{font-size:18px;letter-spacing:-.01em}
 .avatar-btn{position:relative}
 .avatar-btn.synced::after{content:"";position:absolute;right:-1px;bottom:-1px;width:12px;height:12px;border-radius:50%;background:var(--ok);border:2px solid var(--bg)}
 .handle{font:500 15px var(--f-mono);color:var(--cyan);overflow-wrap:anywhere}
@@ -508,8 +539,11 @@ dialog .stack{gap:14px}
   .panel{padding:18px}
   .tab-panel{grid-template-columns:minmax(0,1fr)}
   .tab-total{text-align:left}
-  .safe-card,.account-card{grid-template-columns:auto minmax(0,1fr)}
-  .account-card>.btn,.account-card>.row{grid-column:1/-1}
+  .safe-card,.account-card,.tools-card{grid-template-columns:auto minmax(0,1fr)}
+  .account-card>.btn,.account-card>.row,.tools-card>.btn{grid-column:1/-1}
+  .m-row{grid-template-columns:auto minmax(0,1fr)}
+  .m-row .m-actions{grid-column:1/-1;justify-content:flex-start}
+  .m-row.slim .m-actions{grid-column:auto}
   .safe-card .btn{grid-column:1/-1}
   #toast{bottom:calc(92px + env(safe-area-inset-bottom,0px))}
 }
@@ -798,7 +832,11 @@ const DRINKS = [
   { id: "mojito", name: "Mojito", category: "Cocktails", size: "300 ml", price: 11, art: "d-mojito", glow: "#9be15d50", alc: true, fizz: false, description: "White rum, lime, mint and soda.", score: 4.7, count: 73 }
 ];
 const DRINK_CATS = [["All", "i-spark"], ["Alcohol-free", "i-water"], ["Mocktails", "i-mocktail"], ["Beer", "i-beer"], ["Cocktails", "p-cocktail"]];
-const drinkById = id => DRINKS.find(d => d.id === id);
+const drinkById = id => DRINKS.find(d => d.id === id) || CLUBS.flatMap(c => c.menu || []).find(d => d.id === id);
+const ART_GLOW = Object.fromEntries(DRINKS.map(d => [d.art, d.glow]));
+const menuFor = club => (club?.menu?.length ? club.menu : DRINKS);
+const drinkPriceFor = (d, club) => (d.db ? d.price : d.price + (club?.drinkDelta || 0));
+const safeUrl = u => (/^https:\/\/[^\s"'<>]+$/i.test(String(u || "")) ? String(u) : "");
 
 /* ---------- data: rewards ---------- */
 const MILESTONES = [1, 5, 10, 15, 20];
@@ -873,7 +911,7 @@ const CATALOG_KEY = "ci-catalog";
 
 const Cloud = (() => {
   let sb = null, libP = null, user = null, pushT = 0, busy = false;
-  let status = "off", lastSync = 0, email = "";
+  let status = "off", lastSync = 0, email = "", myClubs = [], admin = false;
   const has = (k) => { try { return !!localStorage.getItem(k); } catch { return false; } };
   function lib() {
     if (window.supabase?.createClient) return Promise.resolve();
@@ -963,6 +1001,7 @@ const Cloud = (() => {
       save({ quiet: true, localOnly: true });
       await push(true);
       await uploadReviews(c);
+      await loadRoles(c);
       status = "ok"; lastSync = Date.now();
     } catch (err) { status = "error"; console.warn("sync failed", err); }
     busy = false;
@@ -1019,16 +1058,25 @@ const Cloud = (() => {
     user = data.user; email = user?.email || addr;
     await pull();
   }
+  async function loadRoles(c) {
+    try {
+      const [{ data: staff }, { data: adm }] = await Promise.all([
+        c.from("club_staff").select("club_id, role").eq("user_id", user.id),
+        c.from("app_admins").select("user_id").eq("user_id", user.id).maybeSingle()
+      ]);
+      myClubs = (staff || []).map(x => x.club_id); admin = !!adm;
+    } catch { myClubs = []; admin = false; }
+  }
   async function signOut() {
     try { const c = await client(); await push(true); await c.auth.signOut(); } catch {}
-    user = null; status = "off"; render();
+    user = null; status = "off"; myClubs = []; admin = false; render();
   }
   async function deleteAccount() {
     const c = await client();
     const { error } = await c.rpc("delete_my_account");
     if (error) throw error;
     try { await c.auth.signOut({ scope: "local" }); } catch {}
-    user = null; status = "off";
+    user = null; status = "off"; myClubs = []; admin = false;
   }
 
   /* ---- clubs and events from the database ---- */
@@ -1040,6 +1088,9 @@ const Cloud = (() => {
       if (!c) { c = { id: r.id, mood: 80, rating: null, reviews: 0, level: "Filling up", bars: [1, 1, 2, 2, 2, 3, 2, 2], drinkDelta: 0, event: "", time: "22:00", price: 0 }; CLUBS.push(c); }
       Object.assign(c, { name: r.name, city: r.city, genre: r.genre, art: r.art, tone: r.tone, coord: [r.lat, r.lng], entryAge: r.entry_age });
       if (r.info) c.info = r.info; else delete c.info;
+      const menu = (cat.drinks || []).filter(d => d.club_id === r.id);
+      c.menu = menu.length ? menu.map(d => ({ id: "db-" + d.id, db: true, name: d.name, category: d.category, size: d.size, price: d.price_cents / 100, art: d.art, glow: ART_GLOW[d.art] || "#ff149355", alc: d.alcoholic, fizz: d.fizzy, description: d.description, score: null, count: 0 })) : undefined;
+      c.upcoming = cat.events.filter(e => e.club_id === r.id && new Date(e.starts_at) > Date.now() - 6 * 3600e3).slice(0, 4).map(e => ({ title: e.title, start: new Date(e.starts_at), price: e.price_cents / 100 }));
       const ev = cat.events.find(e => e.club_id === r.id && new Date(e.starts_at) > Date.now() - 6 * 3600e3);
       if (ev) { const d = new Date(ev.starts_at); Object.assign(c, { event: ev.title, start: d, date: fmt(d), time: d.toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" }), price: ev.price_cents / 100, entryAge: ev.min_age || c.entryAge }); }
     }
@@ -1054,12 +1105,14 @@ const Cloud = (() => {
   async function loadCatalog() {
     try {
       const since = new Date(Date.now() - 6 * 3600e3).toISOString();
-      const [clubs, events] = await Promise.all([rest("clubs?select=*&order=id"), rest(`events?select=club_id,title,starts_at,price_cents,min_age&starts_at=gte.${encodeURIComponent(since)}&order=starts_at&limit=200`)]);
-      const cat = { clubs, events, at: Date.now() };
+      const [clubs, events, drinks] = await Promise.all([rest("clubs?select=*&order=id"), rest(`events?select=club_id,title,starts_at,price_cents,min_age&starts_at=gte.${encodeURIComponent(since)}&order=starts_at&limit=500`),
+        rest("drinks?select=id,club_id,name,category,size,price_cents,description,art,alcoholic,fizzy,sort&active=eq.true&order=sort,id").catch(() => [])]);
+      const cat = { clubs, events, drinks, at: Date.now() };
       try { localStorage.setItem(CATALOG_KEY, JSON.stringify(cat)); } catch {}
-      const before = JSON.stringify(CLUBS.map(c => [c.name, c.event, +c.start, c.price]));
+      const sig = () => JSON.stringify(CLUBS.map(c => [c.name, c.genre, c.event, +c.start, c.price, (c.menu || []).length, JSON.stringify(c.info || null).length]));
+      const before = sig();
       applyCatalog(cat);
-      if (before !== JSON.stringify(CLUBS.map(c => [c.name, c.event, +c.start, c.price])) && !modal.open && !["map", "chats"].includes(route().page)) render();
+      if (before !== sig() && !modal.open && !["map", "chats", "manage", "manage-club"].includes(route().page)) render();
     } catch {}
   }
   async function loadStats() {
@@ -1090,7 +1143,10 @@ const Cloud = (() => {
   return {
     boot, pull, review, profile, sendCode, verify, signOut, deleteAccount, applyCachedCatalog, _client: client,
     queue: () => { if (user) push(false); },
-    signedIn: () => !!user, email: () => email, status: () => status, lastSync: () => lastSync
+    signedIn: () => !!user, email: () => email, status: () => status, lastSync: () => lastSync,
+    isAdmin: () => admin, canManage: cid => !!user && (admin || myClubs.includes(+cid)),
+    managedClubs: () => (!user ? [] : admin ? CLUBS.map(c => c.id) : myClubs.filter(id => clubById(id))),
+    reloadCatalog: () => loadCatalog()
   };
 })();
 Cloud.applyCachedCatalog();
@@ -1201,12 +1257,13 @@ function route() {
   let m;
   if ((m = /^club-(\d+)$/.exec(h)) && clubById(m[1])) return { page: "club", club: clubById(m[1]) };
   if ((m = /^connect-(.+)$/.exec(h))) return { page: "connect", handle: m[1].replace(/-dot-/g, ".").replace(/-us-/g, "_").replace(/[^a-zA-Z0-9._-]/g, "").slice(0, 30) };
-  const pages = ["discover", "map", "tickets", "drinks", "chats", "rewards", "credits", "profile"];
+  if ((m = /^manage-(\d+)$/.exec(h)) && clubById(m[1])) return { page: "manage-club", club: clubById(m[1]) };
+  const pages = ["discover", "map", "tickets", "drinks", "chats", "rewards", "credits", "profile", "manage"];
   return { page: pages.includes(h) ? h : "discover" };
 }
 function go(hash) { if (location.hash.slice(1) === hash) render(); else location.hash = hash; window.scrollTo({ top: 0 }); }
 function drawNav(page) {
-  const active = page === "club" ? "discover" : page === "credits" ? "rewards" : page === "connect" ? "chats" : page;
+  const active = page === "club" ? "discover" : page === "credits" ? "rewards" : page === "connect" ? "chats" : page.startsWith("manage") ? "profile" : page;
   const btn = ([id, label, icon]) => `<button data-act="go" data-arg="${id}" ${active === id ? 'aria-current="page"' : ""}>${ic(icon)}<span>${label}</span></button>`;
   $("#sidenav").innerHTML = TABS.map(btn).join("");
   $("#tabbar").innerHTML = TABS.filter(t => t[0] !== "profile").map(btn).join("");
@@ -1216,7 +1273,7 @@ function render() {
   Map2.destroy();
   const r = route(), v = $("#view");
   drawNav(r.page);
-  const views = { discover, map: mapPage, tickets, drinks, chats, rewards, credits, profile, club: () => clubPage(r.club), connect: () => connectPage(r.handle) };
+  const views = { discover, map: mapPage, tickets, drinks, chats, rewards, credits, profile, club: () => clubPage(r.club), connect: () => connectPage(r.handle), manage: () => manageHub(), "manage-club": () => managePage(r.club) };
   v.innerHTML = views[r.page]();
   const key = r.page + (r.club?.id ?? "");
   if (key !== lastPage) { v.classList.remove("enter"); void v.offsetWidth; v.classList.add("enter"); lastPage = key; }
@@ -1224,6 +1281,8 @@ function render() {
   $("#avatar").textContent = (state.name.trim()[0] || "A").toUpperCase();
   document.title = "C-Insight";
   if (r.page === "map") Map2.init();
+  if (r.page === "manage-club" && Cloud.canManage(r.club.id)) Manage.mount(r.club.id);
+  if (r.page === "manage" && Cloud.isAdmin()) Manage.mountHub();
   if (r.page === "chats") $(".messages")?.scrollTo(0, 1e6);
 }
 window.addEventListener("hashchange", render);
@@ -1316,7 +1375,7 @@ function discover() {
   ${safeCard()}`;
 }
 function safeCard() {
-  return `<section class="panel safe-card"><div class="shield">${ic("i-shield")}</div><div class="stack" style="gap:4px"><p class="eyebrow" style="color:var(--ok)">Safe night</p><h3>Dance all night. Get home safe.</h3><p class="sub">Emergency numbers, “Ist Luisa hier?”, a water check and a home-safe message to your crew.</p></div><button class="btn ok" data-act="safe">${ic("i-shield")}Open Safe night</button></section>`;
+  return `<section class="panel safe-card"><div class="shield">${ic("i-shield")}</div><div class="stack" style="gap:4px"><p class="eyebrow" style="color:var(--ok)">Safe night</p><h2>Dance all night. Get home safe.</h2><p class="sub">Emergency numbers, “Ist Luisa hier?”, a water check and a home-safe message to your crew.</p></div><button class="btn ok" data-act="safe">${ic("i-shield")}Open Safe night</button></section>`;
 }
 function clubPage(c) {
   const i = c.info, myMood = state.mood[c.id], has = state.tickets.some(t => t.club === c.id);
@@ -1333,8 +1392,8 @@ function clubPage(c) {
       <p style="max-width:70ch">${esc(i.description)}</p>
       <div class="chips">${i.highlights.map(h => `<span class="pill">${esc(h)}</span>`).join("")}</div>
       <dl class="facts">${facts.map(([k, v]) => `<div><dt>${k}</dt><dd>${esc(v)}</dd></div>`).join("")}</dl>
-      <div class="row start"><a class="btn" href="${i.website}" target="_blank" rel="noopener noreferrer">Club website ${ic("i-ext")}</a><a class="btn ghost" href="${i.eventsUrl}" target="_blank" rel="noopener noreferrer">Real events & tickets ${ic("i-ext")}</a><button class="btn ghost" data-act="map-club" data-arg="${c.id}">${ic("i-map")}Show on night map</button></div>
-      <p class="sources"><span>Sources:</span>${i.sources.map(s => `<a href="${s.url}" target="_blank" rel="noopener noreferrer">${esc(s.label)}</a>`).join("")}<span>Researched 12 October 2026. Check hours and entry rules with the club before you go.</span></p>
+      <div class="row start">${safeUrl(i.website) ? `<a class="btn" href="${esc(safeUrl(i.website))}" target="_blank" rel="noopener noreferrer">Club website ${ic("i-ext")}</a>` : ""}${safeUrl(i.eventsUrl) ? `<a class="btn ghost" href="${esc(safeUrl(i.eventsUrl))}" target="_blank" rel="noopener noreferrer">Real events & tickets ${ic("i-ext")}</a>` : ""}<button class="btn ghost" data-act="map-club" data-arg="${c.id}">${ic("i-map")}Show on night map</button></div>
+      <p class="sources"><span>Sources:</span>${(i.sources || []).filter(x => safeUrl(x.url)).map(x => `<a href="${esc(x.url)}" target="_blank" rel="noopener noreferrer">${esc(x.label)}</a>`).join("")}<span>Researched 12 October 2026. Check hours and entry rules with the club before you go.</span></p>
     </section>`
     : `<section class="panel stack"><p class="eyebrow">Demo club</p><p class="sub">${esc(c.name)} is fictional. There is no real address, opening hours or club information.</p><div><button class="btn ghost" data-act="map-club" data-arg="${c.id}">${ic("i-map")}Show example pin on map</button></div></section>`}
   <div class="two">
@@ -1351,6 +1410,8 @@ function clubPage(c) {
       <div class="ticket-line"><div><h3 style="margin:0">Regular ticket</h3><p class="sub">Entry for one person</p></div><strong class="num">${eur(c.price)}</strong></div>
       <button class="btn full" data-act="${has ? "go" : "buy"}" data-arg="${has ? "tickets" : c.id}">${ic("i-tickets")}${has ? "View your demo ticket" : "Get demo ticket"}</button>
       <button class="btn cyan full" data-act="plan" data-arg="${c.id}">${ic("i-users")}Plan this night with your crew</button>
+      ${c.upcoming?.length > 1 ? `<div class="stack" style="gap:8px"><p class="eyebrow">More dates</p>${c.upcoming.slice(1, 4).map(e => `<div class="m-row slim"><div class="m-date"><b>${e.start.getDate()}</b><span>${e.start.toLocaleDateString("en-GB", { month: "short" })}</span></div><div style="min-width:0"><strong>${esc(e.title)}</strong><small>${e.start.toLocaleDateString("en-GB", { weekday: "short" })} · ${e.start.toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" })} · ${eur(e.price)}</small></div></div>`).join("")}</div>` : ""}
+      ${Cloud.canManage(c.id) ? `<button class="btn ghost full" data-act="go" data-arg="manage-${c.id}">${ic("i-edit")}Manage this club</button>` : ""}
       <p class="note">No payment and no valid admission. Event name, date and price are fictional examples.</p>
     </section>
   </div>`;
@@ -1390,6 +1451,7 @@ function streakPanel() {
 }
 function drinkStats(d) {
   const own = state.drinkReviews[ui.drinksClub + ":" + d.id];
+  if (d.score == null) return { own, avg: own ? own.stars : null, count: own ? 1 : 0 };
   return { own, avg: own ? (d.score * d.count + own.stars) / (d.count + 1) : d.score, count: d.count + (own ? 1 : 0) };
 }
 function drinkArt(d, rank, price) {
@@ -1409,23 +1471,24 @@ function tabPanel() {
 }
 function drinks() {
   const club = clubById(ui.drinksClub);
-  const list = DRINKS.filter(d => ui.drinksCat === "All" || d.category === ui.drinksCat)
-    .sort((a, b) => ui.drinksSort === "price" ? a.price - b.price : ui.drinksSort === "name" ? a.name.localeCompare(b.name) : drinkStats(b).avg - drinkStats(a).avg);
-  const rated = DRINKS.filter(d => state.drinkReviews[ui.drinksClub + ":" + d.id]).length;
+  const menu = menuFor(club);
+  const list = menu.filter(d => ui.drinksCat === "All" || d.category === ui.drinksCat)
+    .sort((a, b) => ui.drinksSort === "price" ? a.price - b.price : ui.drinksSort === "name" ? a.name.localeCompare(b.name) : (drinkStats(b).avg ?? 0) - (drinkStats(a).avg ?? 0));
+  const rated = menu.filter(d => state.drinkReviews[ui.drinksClub + ":" + d.id]).length;
   return `${head("Last call? Never heard of it.", "Pour decisions.<br>Good ones only.", "Sample prices, honest ratings and a tab that keeps you in check.")}
   <div class="drink-tools">
     <label class="field">Club<select id="drinks-club">${CLUBS.map(c => `<option value="${c.id}" ${c.id === ui.drinksClub ? "selected" : ""}>${esc(c.name)} · ${esc(c.city)}</option>`).join("")}</select></label>
     <label class="field">Sort<select id="drinks-sort">${[["rank", "Top rated"], ["price", "Price: low to high"], ["name", "Name"]].map(([v, l]) => `<option value="${v}" ${ui.drinksSort === v ? "selected" : ""}>${l}</option>`).join("")}</select></label>
-    <span class="pill">${ic("i-star")}${rated}/${DRINKS.length} rated by you at ${esc(club.name)}</span>
+    <span class="pill">${ic("i-star")}${rated}/${menu.length} rated by you</span><span class="pill ${club.menu?.length ? "ok" : ""}">${club.menu?.length ? "Menu from " + esc(club.name) : "Sample menu"}</span>
   </div>
   ${tabPanel()}
   <div class="section-head"><h2>Menu at ${esc(club.name)}</h2><span class="pill">${plural(list.length, "drink")}</span></div>
   <div class="chips" role="group" aria-label="Drink category">${DRINK_CATS.map(([c, icon]) => `<button class="chip" data-act="drink-cat" data-arg="${c}" aria-pressed="${c === ui.drinksCat}">${ic(icon)}${c}</button>`).join("")}</div>
   <div class="drink-grid">${list.map((d, i) => { const r = drinkStats(d);
-    return `<article class="panel drink">${drinkArt(d, ui.drinksSort === "rank" ? "#" + (i + 1) : "", eur(d.price + club.drinkDelta))}
+    return `<article class="panel drink">${drinkArt(d, ui.drinksSort === "rank" ? "#" + (i + 1) : "", eur(drinkPriceFor(d, club)))}
       <div class="row"><span class="eyebrow">${esc(d.category)}</span><span class="row" style="gap:6px">${d.alc ? `<span class="pill gold">18+</span>` : `<span class="pill ok">0%</span>`}<span class="sub size" style="font-size:12px">${d.size}</span></span></div>
       <h3>${esc(d.name)}</h3><p class="sub desc-txt">${esc(d.description)}</p>
-      <div class="score"><strong class="num">${ic("i-star")}${r.avg.toFixed(1)}</strong><span class="sub num" style="font-size:12px">${r.count} demo ratings</span></div>
+      <div class="score"><strong class="num">${ic("i-star")}${r.avg == null ? "New" : r.avg.toFixed(1)}</strong><span class="sub num" style="font-size:12px">${d.db ? plural(r.count, "rating") : r.count + " demo ratings"}</span></div>
       ${r.own ? `<p class="own">You: <span class="stars">${stars(r.own.stars)}</span>${r.own.text ? "<br>" + esc(r.own.text) : ""}</p>` : ""}
       <div class="drink-actions"><button class="btn ghost" data-act="rate-drink" data-arg="${d.id}" aria-label="${r.own ? "Edit rating" : "Rate"} ${esc(d.name)}">${ic("i-star")}<span>${r.own ? "Edit" : "Rate"}</span></button><button class="btn cyan" data-act="tab-add" data-arg="${d.id}" aria-label="Add ${esc(d.name)} to tonight's tab">${ic("i-plus")}Add</button></div></article>`; }).join("")}</div>
   ${streakPanel()}
@@ -1498,16 +1561,17 @@ function credits() {
       : '<p class="sub" style="margin-top:12px">Your first review earns 100 credits.</p>'}</section>`;
 }
 function accountPanel() {
-  if (!CLOUD_ON) return `<section class="panel account-card"><div class="acc-ic">${ic("i-install")}</div><div class="stack" style="gap:4px;min-width:0"><p class="eyebrow cyan">Your account</p><h3>Accounts live in the app.</h3><p class="sub">Sign in and sync between devices in the installed C-Insight app.</p></div><a class="btn cyan" href="https://zanderlexus.github.io/C-Insight/#profile" target="_blank" rel="noopener noreferrer">Open the app ${ic("i-ext")}</a></section>`;
-  if (!Cloud.signedIn()) return `<section class="panel account-card"><div class="acc-ic">${ic("i-shield")}</div><div class="stack" style="gap:4px;min-width:0"><p class="eyebrow cyan">Your account</p><h3>Keep your nights safe.</h3><p class="sub">Sign in with your email to back up tickets, reviews and rewards, and use C-Insight on all your devices. No password needed.</p></div><button class="btn cyan" data-act="signin">${ic("i-profile")}Sign in</button></section>`;
+  if (!CLOUD_ON) return `<section class="panel account-card"><div class="acc-ic">${ic("i-install")}</div><div class="stack" style="gap:4px;min-width:0"><p class="eyebrow cyan">Your account</p><h2>Accounts live in the app.</h2><p class="sub">Sign in and sync between devices in the installed C-Insight app.</p></div><a class="btn cyan" href="https://zanderlexus.github.io/C-Insight/#profile" target="_blank" rel="noopener noreferrer">Open the app ${ic("i-ext")}</a></section>`;
+  if (!Cloud.signedIn()) return `<section class="panel account-card"><div class="acc-ic">${ic("i-shield")}</div><div class="stack" style="gap:4px;min-width:0"><p class="eyebrow cyan">Your account</p><h2>Keep your nights safe.</h2><p class="sub">Sign in with your email to back up tickets, reviews and rewards, and use C-Insight on all your devices. No password needed.</p></div><button class="btn cyan" data-act="signin">${ic("i-profile")}Sign in</button></section>`;
   const st = Cloud.status(), t = Cloud.lastSync();
   const label = st === "syncing" ? "Syncing…" : st === "error" ? "Not synced. Check your connection." : t ? "Synced at " + new Date(t).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" }) : "Synced";
-  return `<section class="panel account-card on"><div class="acc-ic">${ic(st === "error" ? "i-close" : "i-check")}</div><div class="stack" style="gap:4px;min-width:0"><p class="eyebrow" style="color:var(--ok)">Signed in</p><h3 style="overflow-wrap:anywhere">${esc(Cloud.email())}</h3><p class="sub">${label} · your nights are saved to your account.</p></div><div class="row start"><button class="btn ghost small" data-act="sync-now">${ic("i-spark")}Sync now</button><button class="btn ghost small" data-act="signout">Sign out</button><button class="link" data-act="delete-account">Delete account</button></div></section>`;
+  return `<section class="panel account-card on"><div class="acc-ic">${ic(st === "error" ? "i-close" : "i-check")}</div><div class="stack" style="gap:4px;min-width:0"><p class="eyebrow" style="color:var(--ok)">Signed in</p><h2 style="overflow-wrap:anywhere">${esc(Cloud.email())}</h2><p class="sub">${label} · your nights are saved to your account.</p></div><div class="row start"><button class="btn ghost small" data-act="sync-now">${ic("i-spark")}Sync now</button><button class="btn ghost small" data-act="signout">Sign out</button><button class="link" data-act="delete-account">Delete account</button></div></section>`;
 }
 function profile() {
   const visited = state.visited.map(id => clubById(id)?.name).filter(Boolean);
   return `${head("That’s you", `${esc(state.name)},<br>the regular.`, "The familiar face everyone remembers from the dance floor.")}
   ${accountPanel()}
+  ${clubToolsCard()}
   <div class="two">
     <section class="panel profile-card">
       <div class="row"><h2>${esc(state.name)}</h2><button class="link" data-act="edit" data-arg="name">Edit name</button></div>
@@ -1902,6 +1966,142 @@ function mapPage() {
 }
 
 /* =========================================================
+   Club tools · staff and admin (needs the database)
+   ========================================================= */
+const ART_CHOICES = [["d-water", "Water bottle"], ["d-cola", "Soft drink on ice"], ["d-lime", "Highball"], ["d-berry", "Coupe"], ["d-beer", "Beer glass"], ["d-zero", "Bottle"], ["d-gin", "Copa"], ["d-mojito", "Long drink"]];
+const AGES = [16, 18, 20, 21, 23];
+const M = { club: null, tab: "events", events: [], drinks: [], insights: null, error: "" };
+const fmtWhen = iso => { const d = new Date(iso); return d.toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short" }) + " · " + d.toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" }); };
+const parseEuro = v => { const n = parseFloat(String(v).replace(",", ".")); return Number.isFinite(n) && n >= 0 && n <= 1000 ? Math.round(n * 100) : null; };
+function clubToolsCard() {
+  const ids = Cloud.managedClubs();
+  if (!ids.length) return "";
+  return `<section class="panel tools-card"><div class="acc-ic">${ic("i-edit")}</div><div class="stack" style="gap:4px;min-width:0"><p class="eyebrow gold">Club tools${Cloud.isAdmin() ? " · admin" : ""}</p><h2>${Cloud.isAdmin() ? "Run C-Insight" : "Manage your club"}</h2><p class="sub">Programme, drinks, club info and what guests say.</p></div><button class="btn" data-act="go" data-arg="${ids.length === 1 && !Cloud.isAdmin() ? "manage-" + ids[0] : "manage"}">${ic("i-edit")}Open club tools</button></section>`;
+}
+function needAccess(text) { return `${head("Club tools", "Sign in first.", text)}<div><button class="btn cyan" data-act="signin">${ic("i-profile")}Sign in</button></div>`; }
+function manageHub() {
+  if (!CLOUD_ON) return `${head("Club tools", "Available in the app.", "Club tools work in the installed C-Insight app.")}`;
+  if (!Cloud.signedIn()) return needAccess("Club tools are for club teams with a C-Insight account.");
+  const ids = Cloud.managedClubs();
+  if (!ids.length) return `${head("Club tools", "No club yet.", "Your account isn’t linked to a club. Ask C-Insight to add you.")}`;
+  return `${head("Club tools", "Your clubs.", Cloud.isAdmin() ? "You’re an admin: you can manage every club and give club teams access." : "Pick a club to update its programme, drinks and info.")}
+  <div class="club-grid">${ids.map(id => { const c = clubById(id); return c ? `<article class="panel stack"><p class="eyebrow">${esc(c.city)}</p><h2>${esc(c.name)}</h2><p class="sub">${esc(c.genre)}${c.info ? "" : " · demo club"}${c.menu?.length ? " · own menu" : ""}</p><button class="btn full" data-act="go" data-arg="manage-${c.id}">${ic("i-edit")}Manage ${esc(c.name)}</button></article>` : ""; }).join("")}</div>
+  ${Cloud.isAdmin() ? adminPanel() : ""}`;
+}
+function adminPanel() {
+  return `<section class="panel stack"><p class="eyebrow gold">Admin</p><h2>Give a club team access</h2><p class="sub">The person signs in to C-Insight once with their email. Then add that email here.</p>
+    <form class="stack" id="grant-form"><div class="form-grid"><label class="field">Club<select name="club" id="grant-club">${CLUBS.map(c => `<option value="${c.id}">${esc(c.name)} · ${esc(c.city)}</option>`).join("")}</select></label><label class="field">Email<input name="email" type="email" required autocomplete="off" placeholder="team@club.de"></label><label class="field">Role<select name="role"><option value="owner">Owner</option><option value="staff">Staff</option></select></label></div><div><button class="btn">${ic("i-plus")}Give access</button></div></form>
+    <div id="staff-list" class="stack" style="gap:8px"></div></section>
+  <section class="panel stack"><p class="eyebrow gold">Admin</p><h2>Add a new club</h2><p class="sub">For the location: in Google Maps, long-press the club’s entrance and copy the two numbers (latitude, longitude).</p>
+    <form class="stack" id="club-form"><div class="form-grid"><label class="field">Name<input name="name" required maxlength="60"></label><label class="field">City<input name="city" required maxlength="60"></label><label class="field">Music<input name="genre" maxlength="60" placeholder="Techno · House"></label><label class="field">Address<input name="address" maxlength="120" placeholder="Street 1, 49074 Osnabrück"></label><label class="field">Latitude<input name="lat" required inputmode="decimal" placeholder="52.2685"></label><label class="field">Longitude<input name="lng" required inputmode="decimal" placeholder="8.0598"></label></div><div><button class="btn">${ic("i-plus")}Create club</button></div></form></section>`;
+}
+function managePage(c) {
+  if (!CLOUD_ON) return manageHub();
+  if (!Cloud.signedIn()) return needAccess("Club tools are for club teams with a C-Insight account.");
+  if (!Cloud.canManage(c.id)) return `${head("Club tools", "No access.", "Your account can’t manage " + esc(c.name) + ". Ask C-Insight to add you.")}`;
+  if (M.club !== c.id) { Object.assign(M, { club: c.id, tab: "events", events: [], drinks: [], insights: null, error: "" }); }
+  const tabs = [["events", "Events", "i-calendar"], ["drinks", "Drinks", "i-drinks"], ["info", "Club info", "i-edit"], ["insights", "Insights", "i-star"]];
+  return `<button class="back" data-act="go" data-arg="${Cloud.isAdmin() || Cloud.managedClubs().length > 1 ? "manage" : "profile"}">${ic("i-back")} Club tools</button>
+  ${head("Club tools · " + esc(c.city), esc(c.name), "Changes go live in the app right away.")}
+  <div class="row start"><a class="btn ghost small" href="#club-${c.id}">${ic("i-ext")}View public page</a></div>
+  <div class="chips" role="tablist" aria-label="Club tools">${tabs.map(([k, l, i]) => `<button class="chip" role="tab" data-act="m-tab" data-arg="${k}" aria-selected="${M.tab === k}" aria-pressed="${M.tab === k}">${ic(i)}${l}</button>`).join("")}</div>
+  <div id="m-body" class="stack" style="gap:18px">${loadingBox()}</div>`;
+}
+const loadingBox = () => '<div class="panel" style="display:grid;place-items:center;min-height:160px"><span class="sub" style="display:flex;gap:10px;align-items:center"><i class="spin"></i>Loading…</span></div>';
+function eventForm(e) {
+  const d = e ? new Date(e.starts_at) : null, pad = n => String(n).padStart(2, "0");
+  const date = d ? `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}` : "", time = d ? `${pad(d.getHours())}:${pad(d.getMinutes())}` : "23:00";
+  return `<form class="stack" id="event-form" data-id="${e?.id || ""}"><div class="form-grid">
+    <label class="field">Title<input name="title" required maxlength="80" value="${esc(e?.title || "")}" placeholder="Techno Night"></label>
+    <label class="field">Date<input name="date" type="date" required value="${date}"></label>
+    <label class="field">Start<input name="time" type="time" required value="${time}"></label>
+    <label class="field">Price (€)<input name="price" inputmode="decimal" required value="${e ? (e.price_cents / 100).toFixed(2) : ""}" placeholder="12.00"></label>
+    <label class="field">Minimum age<select name="age">${AGES.map(a => `<option ${(e?.min_age ?? 18) === a ? "selected" : ""}>${a}</option>`).join("")}</select></label></div>
+    <div class="dlg-actions" style="justify-content:flex-start">${e ? `<button type="button" class="btn ghost" data-act="close">Cancel</button>` : ""}<button class="btn">${ic(e ? "i-check" : "i-plus")}${e ? "Save event" : "Add event"}</button></div></form>`;
+}
+function drinkEditForm(d) {
+  return `<form class="stack" id="drink-edit-form" data-id="${d?.id || ""}"><div class="form-grid">
+    <label class="field">Name<input name="name" required maxlength="60" value="${esc(d?.name || "")}" placeholder="Vodka Mate"></label>
+    <label class="field">Category<select name="category">${["Alcohol-free", "Mocktails", "Beer", "Cocktails"].map(x => `<option ${d?.category === x ? "selected" : ""}>${x}</option>`).join("")}</select></label>
+    <label class="field">Size<input name="size" maxlength="20" value="${esc(d?.size || "")}" placeholder="0.3 l"></label>
+    <label class="field">Price (€)<input name="price" inputmode="decimal" required value="${d ? (d.price_cents / 100).toFixed(2) : ""}" placeholder="8.50"></label></div>
+    <label class="field">Short description<input name="description" maxlength="200" value="${esc(d?.description || "")}" placeholder="Vodka, Club-Mate, lime"></label>
+    <fieldset class="art-pick"><legend class="field" style="margin-bottom:6px">Picture</legend>${ART_CHOICES.map(([k, l]) => `<label title="${l}"><input class="sr-only" type="radio" name="art" value="${k}" ${(d?.art || "d-cola") === k ? "checked" : ""}><svg viewBox="0 0 64 64" aria-hidden="true"><use href="#${k}"/></svg><span class="sr-only">${l}</span></label>`).join("")}</fieldset>
+    <div class="row start"><label class="check"><input type="checkbox" name="alcoholic" ${d?.alcoholic ? "checked" : ""}> Contains alcohol (18+)</label><label class="check"><input type="checkbox" name="fizzy" ${d?.fizzy ? "checked" : ""}> Sparkling</label></div>
+    <div class="dlg-actions" style="justify-content:flex-start">${d ? `<button type="button" class="btn ghost" data-act="close">Cancel</button>` : ""}<button class="btn">${ic(d ? "i-check" : "i-plus")}${d ? "Save drink" : "Add drink"}</button></div></form>`;
+}
+function mEvents() {
+  const demo = M.events.filter(e => e.is_demo).length;
+  return `<section class="panel stack"><h2>Add an event</h2>${eventForm()}</section>
+  <section class="panel stack"><div class="row"><h2>Upcoming</h2><span class="pill">${plural(M.events.length, "event")}</span></div>
+    ${demo ? `<div class="callout"><strong>${plural(demo, "demo event")} from C-Insight</strong><span class="sub">Replace them with your real programme.</span><div><button class="btn ghost small" data-act="m-clear-demo">${ic("i-trash")}Remove demo events</button></div></div>` : ""}
+    ${M.events.length ? `<div class="m-list">${M.events.map(e => `<div class="m-row"><div class="m-date"><b>${new Date(e.starts_at).getDate()}</b><span>${new Date(e.starts_at).toLocaleDateString("en-GB", { month: "short" })}</span></div><div style="min-width:0"><strong>${esc(e.title)}</strong><small>${fmtWhen(e.starts_at)} · ${eur(e.price_cents / 100)}${e.min_age ? " · " + e.min_age + "+" : ""}${e.is_demo ? " · demo" : ""}</small></div><div class="m-actions"><button class="btn ghost small" data-act="m-edit-event" data-arg="${e.id}">${ic("i-edit")}<span class="lbl">Edit</span></button><button class="btn ghost small" data-act="m-del-event" data-arg="${e.id}" aria-label="Delete ${esc(e.title)}">${ic("i-trash")}</button></div></div>`).join("")}</div>`
+      : `<p class="sub">No upcoming events yet. Add your first one above.</p>`}</section>`;
+}
+function mDrinks() {
+  return `<section class="panel stack"><h2>Add a drink</h2>${drinkEditForm()}</section>
+  <section class="panel stack"><div class="row"><h2>Your menu</h2><span class="pill">${plural(M.drinks.length, "drink")}</span></div>
+    ${M.drinks.length ? `<div class="m-list">${M.drinks.map(d => `<div class="m-row ${d.active ? "" : "off"}"><svg class="m-thumb" viewBox="0 0 64 64" aria-hidden="true"><use href="#${d.art}"/></svg><div style="min-width:0"><strong>${esc(d.name)}</strong><small>${esc(d.category)}${d.size ? " · " + esc(d.size) : ""} · ${eur(d.price_cents / 100)}${d.alcoholic ? " · 18+" : ""}${d.active ? "" : " · hidden"}</small></div><div class="m-actions"><button class="btn ghost small" data-act="m-toggle-drink" data-arg="${d.id}">${d.active ? "Hide" : "Show"}</button><button class="btn ghost small" data-act="m-edit-drink" data-arg="${d.id}">${ic("i-edit")}<span class="lbl">Edit</span></button><button class="btn ghost small" data-act="m-del-drink" data-arg="${d.id}" aria-label="Delete ${esc(d.name)}">${ic("i-trash")}</button></div></div>`).join("")}</div>`
+      : `<div class="callout"><strong>No menu yet</strong><span class="sub">Guests see a sample menu until you add drinks.</span><div><button class="btn ghost small" data-act="m-sample-menu">${ic("i-plus")}Start from the sample menu</button></div></div>`}</section>`;
+}
+function mInfo() {
+  const c = clubById(M.club), i = c.info || {};
+  return `<section class="panel stack"><h2>Club info</h2><p class="sub">Shown on your public club page. Name and location are changed by C-Insight.</p>
+  <form class="stack" id="info-form"><div class="form-grid">
+    <label class="field">Music<input name="genre" maxlength="60" value="${esc(c.genre)}"></label>
+    <label class="field">Minimum age<select name="age">${AGES.map(a => `<option ${(c.entryAge || 18) === a ? "selected" : ""}>${a}</option>`).join("")}</select></label>
+    <label class="field">Address<input name="address" maxlength="120" value="${esc(i.address || "")}"></label>
+    <label class="field">Contact email<input name="contact" maxlength="120" value="${esc(i.contact || "")}"></label>
+    <label class="field">Website<input name="website" type="url" maxlength="200" value="${esc(i.website || "")}" placeholder="https://"></label>
+    <label class="field">Events / tickets link<input name="eventsUrl" type="url" maxlength="200" value="${esc(i.eventsUrl || "")}" placeholder="https://"></label></div>
+    <label class="field">Description<textarea name="description" rows="4" maxlength="600">${esc(i.description || "")}</textarea></label>
+    <label class="field">Opening hours<input name="hours" maxlength="200" value="${esc(i.hours || "")}"></label>
+    <label class="field">Admission rules<input name="entry" maxlength="200" value="${esc(i.entry || "")}"></label>
+    <label class="field">Music & floors<input name="music" maxlength="200" value="${esc(i.music || "")}"></label>
+    <label class="field">Highlights, separated by commas<input name="highlights" maxlength="200" value="${esc((i.highlights || []).join(", "))}"></label>
+    <div><button class="btn">${ic("i-check")}Save club info</button></div></form></section>`;
+}
+function mInsights() {
+  const x = M.insights || { count: 0, avg: null, last30: 0, dist: [0, 0, 0, 0, 0], recent: [] }, max = Math.max(1, ...x.dist);
+  return `<div class="kpis"><div class="panel kpi"><span>Average rating</span><b class="num">${x.avg ? Number(x.avg).toFixed(1) : "–"}</b><small>out of 5</small></div><div class="panel kpi"><span>Reviews</span><b class="num">${x.count}</b><small>all time</small></div><div class="panel kpi"><span>Last 30 days</span><b class="num">${x.last30}</b><small>new reviews</small></div></div>
+  <section class="panel stack"><h2>Ratings</h2><div class="dist">${[5, 4, 3, 2, 1].map(n => `<div class="dist-row"><span class="num">${n} ★</span><i><b style="width:${(x.dist[n - 1] / max) * 100}%"></b></i><span class="num">${x.dist[n - 1]}</span></div>`).join("")}</div></section>
+  <section class="panel stack"><h2>What guests say</h2><p class="note">Reviews are anonymous. You never see who wrote them.</p>${x.recent.length ? x.recent.map(r => `<div class="m-review"><div class="row"><span class="stars">${stars(r.rating)}</span><small class="sub">Night of ${new Date(r.night + "T12:00:00").toLocaleDateString("en-GB", { day: "numeric", month: "short" })}</small></div>${r.body ? `<p>${esc(r.body)}</p>` : `<p class="sub">No comment.</p>`}</div>`).join("") : `<p class="sub">No reviews yet. Guests review a night from your club page.</p>`}</section>`;
+}
+const Manage = (() => {
+  async function load() {
+    const id = M.club, tab = M.tab;
+    try {
+      const c = await Cloud._client();
+      if (tab === "events") { const { data, error } = await c.from("events").select("id,title,starts_at,price_cents,min_age,is_demo").eq("club_id", id).gte("starts_at", new Date(Date.now() - 6 * 3600e3).toISOString()).order("starts_at").limit(80); if (error) throw error; M.events = data; }
+      if (tab === "drinks") { const { data, error } = await c.from("drinks").select("*").eq("club_id", id).order("sort").order("id"); if (error) throw error; M.drinks = data; }
+      if (tab === "insights") { const { data, error } = await c.rpc("club_insights", { cid: id }); if (error) throw error; M.insights = data; }
+      M.error = "";
+    } catch (e) { M.error = "Couldn’t load. Check your connection and try again."; }
+    paint(id, tab);
+  }
+  function paint(id = M.club, tab = M.tab) {
+    const body = $("#m-body"); if (!body || M.club !== id || M.tab !== tab) return;
+    body.innerHTML = M.error ? `<div class="callout pink"><strong>${M.error}</strong><div><button class="btn ghost small" data-act="m-tab" data-arg="${M.tab}">Try again</button></div></div>`
+      : ({ events: mEvents, drinks: mDrinks, info: mInfo, insights: mInsights })[tab]();
+  }
+  function mount(id) { if (M.tab === "info") paint(id, "info"); else load(); }
+  async function staffList() {
+    const box = $("#staff-list"), sel = $("#grant-club"); if (!box || !sel) return;
+    const cid = +sel.value;
+    try {
+      const c = await Cloud._client(); const { data, error } = await c.rpc("list_club_staff", { cid }); if (error) throw error;
+      if (+$("#grant-club")?.value !== cid) return;
+      box.innerHTML = `<p class="eyebrow">Team of ${esc(clubById(cid)?.name || "")}</p>` + (data.length ? data.map(x => `<div class="m-row slim"><div class="acc-ic" style="width:36px;height:36px;border-radius:10px">${ic("i-profile")}</div><div style="min-width:0"><strong style="overflow-wrap:anywhere">${esc(x.email)}</strong><small>${x.role === "owner" ? "Owner" : "Staff"} · since ${new Date(x.added).toLocaleDateString("en-GB", { day: "numeric", month: "short" })}</small></div><div class="m-actions"><button class="btn ghost small" data-act="m-revoke" data-arg="${cid}|${x.user_id}">Remove</button></div></div>`).join("") : `<p class="sub">Nobody from this club has access yet.</p>`);
+    } catch { box.innerHTML = `<p class="sub">Couldn’t load the team.</p>`; }
+  }
+  async function run(fn, ok, after = load) {
+    try { const c = await Cloud._client(); const { error } = await fn(c); if (error) throw error; if (ok) toast(ok, "i-check"); await after(); Cloud.reloadCatalog(); return true; }
+    catch (e) { toast(e?.code === "42501" ? "Your account isn’t allowed to do that." : "Couldn’t save. Check your connection and try again.", "i-close"); return false; }
+  }
+  return { mount, mountHub: staffList, load, paint, staffList, run };
+})();
+
+/* =========================================================
    Dialogs
    ========================================================= */
 function reviewDialog() {
@@ -1913,7 +2113,7 @@ function reviewDialog() {
     <div class="star-row" role="radiogroup" aria-label="Star rating">${[1, 2, 3, 4, 5].map(n => `<button type="button" role="radio" class="${n <= r.stars ? "on" : ""}" aria-checked="${n === r.stars}" aria-label="${n} star${n > 1 ? "s" : ""}" data-act="star" data-arg="${n}">${ic("i-star")}</button>`).join("")}</div>
     <label class="field">Your experience (optional)<textarea id="review-text" maxlength="1000" rows="3" placeholder="The music, the crowd, the door…">${esc(r.text)}</textarea></label>
     <div class="callout ${ms ? "pink" : ""}"><strong>${existing ? "You already reviewed this night." : ms ? "This review unlocks “" + tierName(ms) + "”." : nextMilestone() ? `${nextMilestone() - after} more after this until your next spin.` : "You’ve reached the finale."}</strong>
-      <span class="sub">${existing ? "Edits update your review. Credits and total stay the same." : "+" + CREDIT_PER_REVIEW + " credits for this new review."}</span></div>
+      <span class="sub">${existing ? "Edits update your review. Credits and total stay the same." : "+" + CREDIT_PER_REVIEW + " credits for this new review."} Signed-in reviews are shared with the club anonymously.</span></div>
     <div class="dlg-actions"><button type="button" class="btn ghost" data-act="close">Cancel</button><button class="btn" ${r.stars ? "" : "disabled"} id="review-submit">${existing ? "Update review" : ms ? "Submit & unlock spin" : "Submit review"}</button></div></form>`);
 }
 function startReview(clubId) {
@@ -2095,7 +2295,7 @@ const A = {
       <p class="note">Counts toward your daily streak. Drink ratings don’t earn credits.</p>
       <div class="dlg-actions"><button type="button" class="btn ghost" data-act="close">Cancel</button><button class="btn">Save rating</button></div></form>`);
     syncDrinkStars(); },
-  "tab-add": a => { const d = drinkById(a); tab().items.push({ id: a, club: ui.drinksClub, price: d.price + clubById(ui.drinksClub).drinkDelta, at: Date.now() }); save(); render(); buzz(12); const st = tabStats(); toast(a === "water" ? "Water added. Future you says thanks." : st.sinceWater >= 2 ? "Cheers! Maybe a water next?" : d.name + " added. Cheers!", a === "water" ? "i-water" : "i-plus"); },
+  "tab-add": a => { const d = drinkById(a); tab().items.push({ id: a, club: ui.drinksClub, price: drinkPriceFor(d, clubById(ui.drinksClub)), at: Date.now() }); save(); render(); buzz(12); const st = tabStats(); toast(a === "water" ? "Water added. Future you says thanks." : st.sinceWater >= 2 ? "Cheers! Maybe a water next?" : d.name + " added. Cheers!", a === "water" ? "i-water" : "i-plus"); },
   "tab-remove": a => { tab().items.splice(+a, 1); save(); render(); },
   "tab-clear": () => confirmDialog("Clear tonight’s tab?", "Removes all drinks you added tonight.", "confirm-tab-clear", "", "Clear tab"),
   "confirm-tab-clear": () => { state.tab = { night: tonightKey(), items: [] }; save(); closeDialog(); render(); },
@@ -2156,6 +2356,19 @@ const A = {
     if (name) setTimeout(() => { g.messages.push({ text: "Glad you’re home! 💖", own: false, from: name, at: Date.now() }); save(); if (route().page === "chats") render(); }, 1800);
   },
   plan: a => planDialog(a),
+  "m-tab": a => { M.tab = a; $$('[data-act="m-tab"]').forEach(b => { const on = b.dataset.arg === a; b.setAttribute("aria-pressed", on); b.setAttribute("aria-selected", on); }); const body = $("#m-body"); if (body) body.innerHTML = loadingBox(); M.error = ""; if (a === "info") Manage.paint(M.club, "info"); else Manage.load(); },
+  "m-edit-event": a => { const e = M.events.find(x => String(x.id) === a); if (e) openDialog(`<div class="stack"><p class="eyebrow">Edit event</p><h2 id="dlg-title">${esc(e.title)}</h2>${eventForm(e)}</div>`); },
+  "m-del-event": a => { const e = M.events.find(x => String(x.id) === a); if (e) confirmDialog("Delete this event?", esc(e.title) + " · " + fmtWhen(e.starts_at) + ". Guests won’t see it any more.", "m-confirm-del-event", a, "Delete event"); },
+  "m-confirm-del-event": a => { closeDialog(); Manage.run(c => c.from("events").delete().eq("id", +a), "Event deleted."); },
+  "m-clear-demo": () => confirmDialog("Remove all demo events?", "Deletes the example events C-Insight added for this club. Your own events stay.", "m-confirm-clear-demo", "", "Remove demo events"),
+  "m-confirm-clear-demo": () => { closeDialog(); Manage.run(c => c.from("events").delete().eq("club_id", M.club).eq("is_demo", true), "Demo events removed."); },
+  "m-edit-drink": a => { const d = M.drinks.find(x => String(x.id) === a); if (d) openDialog(`<div class="stack"><p class="eyebrow">Edit drink</p><h2 id="dlg-title">${esc(d.name)}</h2>${drinkEditForm(d)}</div>`); },
+  "m-del-drink": a => { const d = M.drinks.find(x => String(x.id) === a); if (d) confirmDialog("Delete this drink?", esc(d.name) + " is removed from your menu. Hiding keeps it for later.", "m-confirm-del-drink", a, "Delete drink"); },
+  "m-confirm-del-drink": a => { closeDialog(); Manage.run(c => c.from("drinks").delete().eq("id", +a), "Drink deleted."); },
+  "m-toggle-drink": a => { const d = M.drinks.find(x => String(x.id) === a); if (d) Manage.run(c => c.from("drinks").update({ active: !d.active }).eq("id", d.id), d.active ? "Hidden from guests." : "Visible to guests."); },
+  "m-sample-menu": () => { const club = clubById(M.club); Manage.run(c => c.from("drinks").insert(DRINKS.map((d, i) => ({ club_id: M.club, name: d.name, category: d.category, size: d.size, price_cents: Math.round((d.price + (club.drinkDelta || 0)) * 100), description: d.description, art: d.art, alcoholic: d.alc, fizzy: d.fizz, sort: i }))), "Sample menu added. Adjust prices and drinks to match your bar."); },
+  "m-revoke": a => { const [cid, uid] = a.split("|"); confirmDialog("Remove access?", "This person can no longer manage " + esc(clubById(cid)?.name || "this club") + ".", "m-confirm-revoke", a, "Remove access"); },
+  "m-confirm-revoke": a => { const [cid, uid] = a.split("|"); closeDialog(); Manage.run(c => c.rpc("revoke_club_access", { cid: +cid, member: uid }), "Access removed.", Manage.staffList); },
   suggest: () => openDialog(`<form class="stack" id="suggest-form"><p class="eyebrow cyan">Suggest a club</p><h2 id="dlg-title">Which club should we add?</h2><label class="field">Club name<input name="club" maxlength="40" required autofocus autocomplete="off"></label><label class="field">City<input name="city" maxlength="40" required autocomplete="off"></label><label class="field">Why you love it (optional)<textarea name="why" maxlength="300" rows="3" placeholder="Sound, crowd, the terrace…"></textarea></label><p class="note">Saved on this device as a demo. Nothing is sent.</p><div class="dlg-actions"><button type="button" class="btn ghost" data-act="close">Cancel</button><button class="btn cyan">${ic("i-send")}Send suggestion</button></div></form>`)
 };
 document.addEventListener("click", e => {
@@ -2170,6 +2383,7 @@ function syncDrinkStars() {
 document.addEventListener("change", e => {
   const t = e.target;
   if (t.id === "sort") { ui.sort = t.value; $("#clubgrid").innerHTML = clubList(); }
+  if (t.id === "grant-club") Manage.staffList();
   if (t.id === "drinks-club") { ui.drinksClub = +t.value; render(); }
   if (t.id === "drinks-sort") { ui.drinksSort = t.value; render(); }
   if (t.id === "map-city") { ui.mapCity = t.value; Map2.refresh(); }
@@ -2209,6 +2423,48 @@ document.addEventListener("submit", e => {
     const stars = +new FormData(f).get("stars"); if (!(stars >= 1 && stars <= 5)) return toast("Pick a star rating first.", "i-star");
     state.drinkReviews[ui.drinksClub + ":" + f.dataset.drink] = { stars, text: String(val("thoughts")).trim().slice(0, 500), at: Date.now() };
     markReviewDay(); save(); closeDialog(); render(); toast("Rated. Your streak stays lit.", "i-star");
+  }
+  if (f.id === "event-form") {
+    const title = val("title").trim(), date = val("date"), time = val("time"), cents = parseEuro(val("price")), id = f.dataset.id;
+    const starts = new Date(`${date}T${time}`);
+    if (!title) return toast("Give the event a title.", "i-calendar");
+    if (isNaN(starts)) return toast("Pick a date and start time.", "i-calendar");
+    if (cents == null) return toast("Enter a price between 0 and 1000 €.", "i-calendar");
+    if (!id && starts < Date.now() - 3600e3) return toast("That date is in the past.", "i-calendar");
+    const row = { club_id: M.club, title, starts_at: starts.toISOString(), price_cents: cents, min_age: +val("age"), is_demo: false };
+    Manage.run(c => (id ? c.from("events").update(row).eq("id", +id) : c.from("events").insert(row)), id ? "Event saved." : "Event added. Guests see it right away.").then(ok => { if (ok) { closeDialog(); if (!id) f.reset(); } });
+  }
+  if (f.id === "drink-edit-form") {
+    const name = val("name").trim(), cents = parseEuro(val("price")), id = f.dataset.id;
+    if (!name) return toast("Give the drink a name.", "i-drinks");
+    if (cents == null) return toast("Enter a price between 0 and 1000 €.", "i-drinks");
+    const fd = new FormData(f);
+    const row = { club_id: M.club, name, category: val("category"), size: val("size").trim(), price_cents: cents, description: val("description").trim(), art: fd.get("art") || "d-cola", alcoholic: !!fd.get("alcoholic"), fizzy: !!fd.get("fizzy") };
+    if (!id) row.sort = M.drinks.length;
+    Manage.run(c => (id ? c.from("drinks").update(row).eq("id", +id) : c.from("drinks").insert(row)), id ? "Drink saved." : "Drink added to your menu.").then(ok => { if (ok) { closeDialog(); if (!id) f.reset(); } });
+  }
+  if (f.id === "info-form") {
+    const club = clubById(M.club), old = club.info || {};
+    const web = val("website").trim(), evUrl = val("eventsUrl").trim();
+    if ((web && !safeUrl(web)) || (evUrl && !safeUrl(evUrl))) return toast("Links must start with https://", "i-edit");
+    const info = { ...old, description: val("description").trim(), address: val("address").trim(), hours: val("hours").trim(), entry: val("entry").trim(), music: val("music").trim(), contact: val("contact").trim(), website: web, eventsUrl: evUrl, highlights: val("highlights").split(",").map(x => x.trim()).filter(Boolean).slice(0, 8), sources: old.sources || [] };
+    Manage.run(c => c.from("clubs").update({ genre: val("genre").trim() || club.genre, entry_age: +val("age"), info }).eq("id", M.club), "Club info saved.", async () => { await Cloud.reloadCatalog(); Manage.paint(M.club, "info"); });
+  }
+  if (f.id === "grant-form") {
+    const cid = +val("club"), mail = val("email").trim().toLowerCase();
+    Cloud._client().then(c => c.rpc("grant_club_access", { cid, member_email: mail, member_role: val("role") })).then(({ data, error }) => {
+      if (error) return toast("Couldn’t give access. Try again.", "i-close");
+      if (data === "no_account") return toast("No account with that email yet. Ask them to sign in to C-Insight once.", "i-profile");
+      toast("Access given. They see the club tools after their next sign-in.", "i-check"); f.email.value = ""; Manage.staffList();
+    });
+  }
+  if (f.id === "club-form") {
+    const lat = parseFloat(val("lat").replace(",", ".")), lng = parseFloat(val("lng").replace(",", "."));
+    if (!(lat >= 47 && lat <= 56 && lng >= 5 && lng <= 16)) return toast("Latitude and longitude must be in Germany (e.g. 52.27 and 8.05).", "i-map");
+    Cloud._client().then(c => c.rpc("create_club", { p_name: val("name").trim(), p_city: val("city").trim(), p_genre: val("genre").trim(), p_lat: lat, p_lng: lng, p_address: val("address").trim() })).then(async ({ data, error }) => {
+      if (error) return toast("Couldn’t create the club. Check the fields and try again.", "i-close");
+      await Cloud.reloadCatalog(); toast("Club created. Add its programme now.", "i-check"); go("manage-" + data);
+    });
   }
   if (f.id === "signin-form") {
     const addr = val("email").trim().toLowerCase(), b = $("#signin-send");
