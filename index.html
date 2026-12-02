@@ -367,6 +367,29 @@ textarea{resize:vertical}
 .composer input{flex:1}
 .typing{align-self:flex-start;color:var(--muted);font-size:13px}
 
+.tab-badge{position:absolute;top:2px;right:calc(50% - 22px);min-width:18px;height:18px;padding:0 5px;border-radius:99px;background:var(--pink);color:var(--on-pink);font:700 11px/18px var(--f-body);text-align:center}
+#sidenav .tab-badge,#tabbar .tab-badge{pointer-events:none}
+#sidenav button,#tabbar button{position:relative}
+#sidenav .tab-badge{top:50%;right:12px;transform:translateY(-50%)}
+.conv .unread{justify-self:end;grid-column:3;min-width:22px;height:22px;padding:0 6px;border-radius:99px;background:var(--pink);color:var(--on-pink);font-size:12px;font-weight:700;display:grid;place-items:center}
+.conv.has-unread{grid-template-columns:42px minmax(0,1fr) auto}
+.conv.has-unread strong{color:var(--fg)}
+.rsvp-pick{display:flex;flex-wrap:wrap;gap:6px;padding:0 16px 14px}
+.rsvp-pick .btn[aria-pressed="true"]{background:var(--pink);color:var(--on-pink);border-color:var(--pink)}
+.plan-card.theirs{align-self:flex-start}
+.bubble.home{align-self:center;background:#5fe0a012;border-color:#5fe0a066;color:var(--fg);border-radius:14px;text-align:center}
+.bubble.home b{color:var(--ok)}
+.req-list{display:grid;gap:8px}
+.person{display:grid;grid-template-columns:42px minmax(0,1fr) auto;gap:12px;align-items:center;padding:10px 12px;border-radius:12px;background:var(--panel-2);border:1px solid var(--line)}
+.person small{display:block;color:var(--muted);font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.person .row{gap:6px;flex-wrap:nowrap}
+.pick-list{display:grid;gap:6px;max-height:300px;overflow:auto}
+.pick-list label{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:12px;background:var(--panel-2);border:1px solid var(--line);cursor:pointer}
+.pick-list input{width:20px;height:20px;accent-color:var(--pink)}
+.back-link{display:none;padding:0 0 4px}
+@media (max-width:860px){.chat-layout.real.has-room .conv-list{display:none}.chat-layout.real:not(.has-room) .room{display:none}.back-link{display:inline-block}}
+@media (max-width:540px){.person{grid-template-columns:36px minmax(0,1fr)}.person .row{grid-column:1/-1;justify-content:flex-end}.person .av{width:36px;height:36px}}
+
 /* ---------- rewards ---------- */
 .credit-banner{display:flex;justify-content:space-between;align-items:center;gap:20px;flex-wrap:wrap;background:radial-gradient(100% 160% at 0% 0%,#3a0a26,transparent 60%),var(--panel);border-color:#ff149344}
 .big-num{font:700 clamp(40px,5vw,56px) var(--f-display);letter-spacing:-.04em;line-height:1}
@@ -750,7 +773,7 @@ dialog .stack{gap:14px}
     <button class="avatar-btn" data-act="go" data-arg="profile" aria-label="Open profile"><span id="avatar">A</span></button>
   </header>
   <div id="view"></div>
-  <footer>Club information for Brücks, Ritter Butzke and Kowalski comes from their official websites (researched 12 October 2026). BLAUWERK and NACHTGARTEN are fictional. Events, ratings, fullness, friends and rewards are demo data. C-Insight has no partnership or live connection with any club.</footer>
+  <footer>Club information for Brücks, Ritter Butzke and Kowalski comes from their official websites (researched 12 October 2026). BLAUWERK and NACHTGARTEN are fictional. Fullness, sample ratings, the demo crew and rewards are demo data; chats between signed-in friends are real. C-Insight has no partnership or live connection with any club.</footer>
 </main>
 <nav class="tabbar" id="tabbar" aria-label="App navigation"></nav>
 <dialog id="modal" aria-labelledby="dlg-title"></dialog>
@@ -930,7 +953,7 @@ const Cloud = (() => {
       const before = user?.id;
       user = session?.user || null; email = user?.email || "";
       if (user && user.id !== before) setTimeout(pull, 0);
-      if (!user && before) { status = "off"; refreshUi(); }
+      if (!user && before) { status = "off"; Social.stop(); refreshUi(); }
     });
     return sb;
   }
@@ -1003,6 +1026,7 @@ const Cloud = (() => {
       await uploadReviews(c);
       await loadRoles(c);
       status = "ok"; lastSync = Date.now();
+      Social.start();
     } catch (err) { status = "error"; console.warn("sync failed", err); }
     busy = false;
     if (!modal.open) render(); else refreshUi();
@@ -1076,14 +1100,14 @@ const Cloud = (() => {
   }
   async function signOut() {
     try { const c = await client(); await push(true); await c.auth.signOut(); } catch {}
-    user = null; status = "off"; myClubs = []; admin = false; render();
+    Social.stop(); user = null; status = "off"; myClubs = []; admin = false; render();
   }
   async function deleteAccount() {
     const c = await client();
     const { error } = await c.rpc("delete_my_account");
     if (error) throw error;
     try { await c.auth.signOut({ scope: "local" }); } catch {}
-    user = null; status = "off"; myClubs = []; admin = false;
+    Social.stop(); user = null; status = "off"; myClubs = []; admin = false;
   }
 
   /* ---- clubs and events from the database ---- */
@@ -1150,7 +1174,7 @@ const Cloud = (() => {
   return {
     boot, pull, review, profile, sendCode, verify, passwordSignIn, signOut, deleteAccount, applyCachedCatalog, _client: client,
     queue: () => { if (user) push(false); },
-    signedIn: () => !!user, email: () => email, status: () => status, lastSync: () => lastSync,
+    signedIn: () => !!user, uid: () => user?.id || "", email: () => email, status: () => status, lastSync: () => lastSync,
     isAdmin: () => admin, canManage: cid => !!user && (admin || myClubs.includes(+cid)),
     managedClubs: () => (!user ? [] : admin ? CLUBS.map(c => c.id) : myClubs.filter(id => clubById(id))),
     reloadCatalog: () => loadCatalog()
@@ -1158,11 +1182,171 @@ const Cloud = (() => {
 })();
 Cloud.applyCachedCatalog();
 
+/* =========================================================
+   Social · real crew, chats and night plans (signed-in people)
+   Only friends can message each other; the database checks every message.
+   ========================================================= */
+const Social = (() => {
+  let contacts = [], convs = [], msgs = {}, rsvps = {}, loaded = false, ch = null, pollT = 0, failed = false, refreshing = null;
+  const on = () => Cloud.signedIn();
+  const me = () => Cloud.uid();
+  const person = id => contacts.find(x => x.id === id);
+  const nameOf = id => id === me() ? "You" : (person(id)?.display_name || (person(id)?.handle ? "@" + person(id).handle : "Someone"));
+  const title = cv => cv.kind === "group" ? cv.title : nameOf(cv.members[0]) || "Chat";
+  async function refresh() {
+    if (!on()) return;
+    if (refreshing) return refreshing;
+    refreshing = (async () => {
+      try {
+        const c = await Cloud._client();
+        const [a, b] = await Promise.all([c.rpc("my_contacts"), c.rpc("my_conversations")]);
+        if (a.error || b.error) throw a.error || b.error;
+        contacts = a.data; convs = b.data; loaded = true; failed = false;
+      } catch (e) { failed = !loaded; console.warn("social refresh failed", e); }
+      refreshing = null; badge(); paint(true);
+    })();
+    return refreshing;
+  }
+  async function openConv(id) {
+    if (!id) return;
+    try {
+      const c = await Cloud._client();
+      const { data, error } = await c.from("messages").select("id,conversation_id,sender,kind,body,meta,created_at").eq("conversation_id", id).order("created_at", { ascending: false }).order("id", { ascending: false }).limit(150);
+      if (error) throw error;
+      msgs[id] = data.reverse();
+      const plans = msgs[id].filter(m => m.kind === "plan").map(m => m.id);
+      if (plans.length) { const r = await c.from("plan_rsvps").select("message_id,user_id,answer").in("message_id", plans); (r.data || []).forEach(x => { (rsvps[x.message_id] ||= {})[x.user_id] = x.answer; }); }
+      read(id);
+    } catch (e) { msgs[id] = msgs[id] || []; console.warn("messages failed", e); }
+    paint();
+  }
+  function read(id) {
+    const cv = convs.find(x => x.id === id);
+    if (cv && cv.unread) { cv.unread = 0; badge(); }
+    Cloud._client().then(c => c.rpc("mark_read", { p_conv: id })).catch(() => {});
+  }
+  function incoming(m) {
+    const list = msgs[m.conversation_id];
+    if (list && !list.some(x => x.id === m.id)) list.push(m);
+    const cv = convs.find(x => x.id === m.conversation_id);
+    if (!cv || m.kind === "sys") { refresh(); }
+    if (cv) {
+      cv.last = { sender: m.sender, kind: m.kind, body: m.body, meta: m.meta, created_at: m.created_at }; cv.last_message_at = m.created_at;
+      convs.sort((a, b) => (b.last_message_at > a.last_message_at ? 1 : -1));
+      const open = route().page === "chats" && ui.rchat === cv.id && document.visibilityState === "visible";
+      if (m.sender !== me()) {
+        if (open) read(cv.id); else if (m.kind !== "sys") { cv.unread = (cv.unread || 0) + 1; buzz(15); toast(`${nameOf(m.sender)}: ${preview(m)}`, "i-chats"); }
+      }
+    }
+    badge(); paint();
+  }
+  async function start() {
+    if (!on()) return;
+    await refresh();
+    if (!ch) {
+      try {
+        const c = await Cloud._client();
+        const { data } = await c.auth.getSession();
+        if (data.session) c.realtime.setAuth(data.session.access_token);
+        ch = c.channel("social-" + me())
+          .on("postgres_changes", { event: "INSERT", schema: "public", table: "messages" }, p => incoming(p.new))
+          .on("postgres_changes", { event: "*", schema: "public", table: "plan_rsvps" }, p => { const x = p.new; if (x?.message_id) { (rsvps[x.message_id] ||= {})[x.user_id] = x.answer; paint(); } })
+          .subscribe();
+      } catch (e) { console.warn("live updates off", e); }
+    }
+    clearInterval(pollT);
+    pollT = setInterval(() => { if (document.visibilityState === "visible" && on()) { refresh(); if (route().page === "chats" && ui.rchat) openConv(ui.rchat); } }, 30000);
+  }
+  function stop() {
+    clearInterval(pollT);
+    if (ch) { Cloud._client().then(c => c.removeChannel(ch)).catch(() => {}); ch = null; }
+    contacts = []; convs = []; msgs = {}; rsvps = {}; loaded = false; ui.rchat = ""; badge();
+  }
+  document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible" && on() && loaded) { refresh(); if (route().page === "chats" && ui.rchat) openConv(ui.rchat); } });
+  function unread() { return convs.reduce((n, c) => n + (c.unread || 0), 0) + contacts.filter(x => x.relation === "pending" && !x.requested_by_me).length; }
+  function badge() {
+    $$("[data-arg='chats']").forEach(b => { b.querySelector(".tab-badge")?.remove(); const n = on() ? unread() : 0; if (n && b.closest("nav")) b.insertAdjacentHTML("beforeend", `<span class="tab-badge" aria-label="${n} new">${n > 9 ? "9+" : n}</span>`); });
+  }
+  function preview(m) {
+    if (!m) return "";
+    if (m.kind === "plan") return "Night plan: " + (m.meta?.event || clubById(m.meta?.club)?.name || "");
+    if (m.kind === "home") return "is home safe";
+    if (m.kind === "sys") return sysText(m);
+    return m.body;
+  }
+  function sysText(m) {
+    const by = nameOf(m.meta?.by), who = nameOf(m.meta?.who);
+    return m.body === "created" ? `${by} created the group` : m.body === "added" ? `${by} added ${who}` : m.body === "left" ? `${who} left the group` : m.body;
+  }
+  // paint only the parts that change, so a half-typed message is never lost
+  function paint(lists) {
+    const r = route().page;
+    if (r === "chats") {
+      const l = $("#conv-list"); if (l) l.innerHTML = convList();
+      const box = $("#msgs"); if (box) { const atEnd = box.scrollHeight - box.scrollTop - box.clientHeight < 80; box.innerHTML = msgList(); if (atEnd) box.scrollTop = box.scrollHeight; }
+      const rq = $("#crew-requests"); if (rq) rq.innerHTML = requestsBox();
+      if (lists && !$("#msgs") && ui.rchat === "" && convs.length && !modal.open) render();
+      if (lists && $("#chats-loading") && loaded) render();
+    }
+    if (lists && r === "profile") { const box = $("#crew-box"); if (box) box.innerHTML = crewBox(); }
+    if (lists && r === "connect" && $("#connect-box") && !modal.open) render();
+  }
+  const time = at => { const d = new Date(at), today = new Date().toDateString() === d.toDateString(); return (today ? "" : d.toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short" }) + " · ") + d.toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" }); };
+  function convList() {
+    if (!convs.length) return `<p class="sub" style="padding:10px">No chats yet. Add a friend, then start one.</p>`;
+    return convs.map(cv => `<button class="conv ${cv.unread ? "has-unread" : ""}" data-act="rchat" data-arg="${cv.id}" aria-pressed="${cv.id === ui.rchat}"><span class="av ${cv.kind === "group" ? "group" : ""}">${cv.kind === "group" ? ic("i-users") : esc((title(cv)[0] || "?").toUpperCase())}</span><span style="min-width:0"><strong>${esc(title(cv))}</strong><small>${cv.last ? esc((cv.last.kind === "text" && cv.kind === "group" ? nameOf(cv.last.sender) + ": " : cv.last.kind === "home" ? nameOf(cv.last.sender) + " " : "") + preview(cv.last)) : cv.kind === "group" ? "Group · " + (cv.members.length + 1) + " members" : "Say hello"}</small></span>${cv.unread ? `<span class="unread" aria-label="${cv.unread} unread">${cv.unread > 99 ? "99+" : cv.unread}</span>` : ""}</button>`).join("");
+  }
+  function planBox(m, cv) {
+    const mine = m.sender === me(), c = clubById(m.meta?.club), r = rsvps[m.id] || {}, my = r[me()];
+    const people = Object.entries(r).filter(([u]) => u !== m.sender);
+    const ins = 1 + people.filter(([, a]) => a === "in").length;
+    return `<div class="plan-card ${mine ? "" : "theirs"}"><div class="plan-top"><p class="eyebrow">Night plan${mine ? "" : " · from " + esc(nameOf(m.sender))}</p><h3>${esc(m.meta?.event || "Night out")}${c ? " · " + esc(c.name) : ""}</h3></div>
+      <div class="plan-meta">${m.meta?.date ? `<span>${ic("i-calendar")}${esc(m.meta.date)}</span>` : ""}<span>${ic("i-clock")}Meet at ${esc(m.meta?.time || "")}</span><span>${ic("i-map")}${esc(m.meta?.meet || "")}</span>${m.meta?.note ? `<span>${ic("i-chats")}${esc(m.meta.note)}</span>` : ""}</div>
+      ${mine ? "" : `<div class="rsvp-pick" role="group" aria-label="Your answer">${[["in", "I’m in"], ["maybe", "Maybe"], ["out", "Can’t make it"]].map(([a, l]) => `<button class="btn ghost small" data-act="rsvp" data-arg="${m.id}|${a}" aria-pressed="${my === a}">${l}</button>`).join("")}</div>`}
+      <div class="rsvp"><span class="pill ok">${ic("i-check")}${esc(nameOf(m.sender))} · in</span>${people.map(([u, a]) => `<span class="pill ${a === "in" ? "ok" : a === "maybe" ? "gold" : ""}">${esc(nameOf(u))} · ${a === "in" ? "in" : a === "maybe" ? "maybe" : "out"}</span>`).join("")}<span class="pill">${ins} going</span>${c ? `<button class="btn ghost small" data-act="go" data-arg="club-${c.id}">Open club</button>` : ""}</div></div>`;
+  }
+  function msgList() {
+    const cv = convs.find(x => x.id === ui.rchat); if (!cv) return "";
+    const list = msgs[cv.id];
+    if (!list) return `<p class="sub" role="status">Loading messages…</p>`;
+    if (!list.length) return `<p class="sub">Every legendary night started with “hey”.</p>`;
+    return list.map(m => m.kind === "sys" ? `<div class="bubble sys">${esc(sysText(m))}<small>${time(m.created_at)}</small></div>`
+      : m.kind === "plan" ? planBox(m, cv)
+      : m.kind === "home" ? `<div class="bubble home">${ic("i-home")} <b>${esc(nameOf(m.sender))}</b> ${m.sender === me() ? "are" : "is"} home safe. Good night!<small>${time(m.created_at)}</small></div>`
+      : `<div class="bubble ${m.sender === me() ? "own" : ""}">${m.sender !== me() && cv.kind === "group" ? `<b class="from">${esc(m.sender ? nameOf(m.sender) : "Deleted account")}</b>` : ""}${esc(m.body)}<small>${time(m.created_at)}</small></div>`).join("");
+  }
+  const av = x => `<span class="av">${esc(((x.display_name || x.handle || "?")[0] || "?").toUpperCase())}</span>`;
+  const who = x => `<span style="min-width:0"><strong>${esc(x.display_name || "@" + x.handle)}</strong><small>@${esc(x.handle || "no username")}</small></span>`;
+  function requestsBox() {
+    const inc = contacts.filter(x => x.relation === "pending" && !x.requested_by_me);
+    if (!inc.length) return "";
+    return `<section class="panel stack"><p class="eyebrow cyan">Crew requests</p><div class="req-list">${inc.map(x => `<div class="person">${av(x)}${who(x)}<div class="row"><button class="btn ghost small" data-act="crew-decline" data-arg="${x.id}">Decline</button><button class="btn small" data-act="crew-accept" data-arg="${x.id}">${ic("i-check")}Accept</button></div></div>`).join("")}</div></section>`;
+  }
+  function crewBox() {
+    if (!loaded) return `<p class="sub" role="status">${failed ? "Couldn’t load your crew. Check your connection." : "Loading your crew…"}</p>`;
+    const fr = friends(), inc = contacts.filter(x => x.relation === "pending" && !x.requested_by_me), out = contacts.filter(x => x.relation === "pending" && x.requested_by_me);
+    return `${inc.length ? `<p class="eyebrow cyan">Wants to join your crew</p><div class="req-list">${inc.map(x => `<div class="person">${av(x)}${who(x)}<div class="row"><button class="btn ghost small" data-act="crew-decline" data-arg="${x.id}">Decline</button><button class="btn small" data-act="crew-accept" data-arg="${x.id}">Accept</button></div></div>`).join("")}</div>` : ""}
+      <div class="req-list">${fr.map(x => `<div class="person">${av(x)}${who(x)}<div class="row"><button class="btn ghost small" data-act="crew-chat" data-arg="${x.id}" aria-label="Message ${esc(x.display_name || x.handle)}">${ic("i-chats")}</button><button class="btn ghost small" data-act="crew-remove" data-arg="${x.id}" aria-label="Remove ${esc(x.display_name || x.handle)}">${ic("i-close")}</button></div></div>`).join("") || `<p class="sub">No friends yet. Add someone by their username, or share yours.</p>`}</div>
+      ${out.length ? `<p class="note">Waiting for: ${out.map(x => "@" + esc(x.handle)).join(", ")} <button class="link" data-act="crew-cancel" data-arg="${out.map(x => x.id).join(",")}">Cancel</button></p>` : ""}`;
+  }
+  const friends = () => contacts.filter(x => x.relation === "accepted").sort((a, b) => (a.display_name || "").localeCompare(b.display_name || ""));
+  async function rpc(fn, args) { const c = await Cloud._client(); const r = await c.rpc(fn, args); if (r.error) throw r.error; return r.data; }
+  async function send(convId, body, kind = "text", meta = {}) {
+    const c = await Cloud._client();
+    const { data, error } = await c.from("messages").insert({ conversation_id: convId, sender: me(), kind, body, meta }).select("id,conversation_id,sender,kind,body,meta,created_at").single();
+    if (error) throw error;
+    incoming(data);
+    return data;
+  }
+  return { start, stop, refresh, openConv, send, rpc, read, paint, badge, convList, msgList, requestsBox, crewBox, friends, title, nameOf, unread,
+    loaded: () => loaded, failed: () => failed, convs: () => convs, conv: id => convs.find(x => x.id === id), contact: id => person(id), setRsvp: (mid, a) => { (rsvps[mid] ||= {})[me()] = a; paint(); } };
+})();
+
 /* ---------- view state (not persisted) ---------- */
 const ui = {
   filter: "All", search: "", sort: "picks",
   drinksClub: 0, drinksCat: "All", drinksSort: "rank",
-  chat: state.chats[0]?.id || "", mapCity: "Osnabrück", mapLayer: "all", mapSel: null,
+  chat: state.chats[0]?.id || "", rchat: "", mapCity: "Osnabrück", mapLayer: "all", mapSel: null,
   review: { club: 0, night: null, stars: 0, text: "" }, spinning: false
 };
 
@@ -1274,10 +1458,12 @@ function drawNav(page) {
   const btn = ([id, label, icon]) => `<button data-act="go" data-arg="${id}" ${active === id ? 'aria-current="page"' : ""}>${ic(icon)}<span>${label}</span></button>`;
   $("#sidenav").innerHTML = TABS.map(btn).join("");
   $("#tabbar").innerHTML = TABS.filter(t => t[0] !== "profile").map(btn).join("");
+  Social.badge();
 }
 let lastPage = "";
 function render() {
   Map2.destroy();
+  const draft = $("#rcomposer #msg"); if (draft) ui.draft = draft.value;
   const r = route(), v = $("#view");
   drawNav(r.page);
   const views = { discover, map: mapPage, tickets, drinks, chats, rewards, credits, profile, club: () => clubPage(r.club), connect: () => connectPage(r.handle), manage: () => manageHub(), "manage-club": () => managePage(r.club) };
@@ -1290,7 +1476,7 @@ function render() {
   if (r.page === "map") Map2.init();
   if (r.page === "manage-club" && Cloud.canManage(r.club.id)) Manage.mount(r.club.id);
   if (r.page === "manage" && Cloud.isAdmin()) Manage.mountHub();
-  if (r.page === "chats") $(".messages")?.scrollTo(0, 1e6);
+  if (r.page === "chats") { $(".messages")?.scrollTo(0, 1e6); if (Cloud.signedIn() && ui.rchat && Social.conv(ui.rchat)) Social.read(ui.rchat); }
 }
 window.addEventListener("hashchange", render);
 
@@ -1509,6 +1695,7 @@ function planCard(m, chatId, idx) {
     <div class="rsvp"><span class="pill ok">${ic("i-check")}You’re in</span>${going.map(([n, v]) => `<span class="pill ${v === "in" ? "ok" : "gold"}">${esc(n)} · ${v === "in" ? "in" : "maybe"}</span>`).join("")}<span class="pill">${yes.length + 1} going</span><button class="btn ghost small" data-act="go" data-arg="club-${c.id}">Open club</button></div></div>`;
 }
 function chats() {
+  if (Cloud.signedIn()) return realChats();
   const c = state.chats.find(x => x.id === ui.chat);
   const time = at => at ? new Date(at).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" }) : "";
   return `${head("After the last song", "Numbers fade.<br>Chats don’t.", "For the crew you came with and the faces you met at 3 a.m.")}
@@ -1521,7 +1708,30 @@ function chats() {
       <form class="composer" id="composer"><label class="sr-only" for="msg">Message</label><input id="msg" name="msg" maxlength="2000" autocomplete="off" placeholder="Write a message…" required><button class="btn" aria-label="Send">${ic("i-send")}</button></form>`
       : `<div class="empty"><h2>Quiet in here.</h2><p class="sub">Your people are out there. Start a chat or build a crew.</p></div>`}</section>
   </div>
+  ${CLOUD_ON ? `<div class="callout"><strong>Chat with your real crew</strong><p class="sub">Sign in to add friends by username and send messages and night plans that really arrive.</p><div><button class="btn cyan small" data-act="signin">${ic("i-profile")}Sign in</button></div></div>` : ""}
   <p class="note">Local demo. Messages stay on this device and are never delivered to anyone. Replies from your crew are simulated samples.</p>`;
+}
+function realChats() {
+  const hd = head("After the last song", "Numbers fade.<br>Chats don’t.", "For the crew you came with and the faces you met at 3 a.m.");
+  if (!Social.loaded()) return `${hd}<section class="panel" id="chats-loading"><p class="sub" role="status">${Social.failed() ? "Couldn’t load your chats. Check your connection." : "Loading your chats…"}</p>${Social.failed() ? `<div style="margin-top:10px"><button class="btn ghost small" data-act="social-retry">Try again</button></div>` : ""}</section>`;
+  const convs = Social.convs();
+  if (ui.rchat && !Social.conv(ui.rchat)) ui.rchat = "";
+  if (!ui.rchat && !ui.listOnly && convs.length && matchMedia("(min-width:861px)").matches) { ui.rchat = convs[0].id; Social.openConv(ui.rchat); }
+  const cv = Social.conv(ui.rchat), fr = Social.friends();
+  return `${hd}
+  <div class="row start"><button class="btn" data-act="new-rchat">${ic("i-plus")}New chat</button><button class="btn ghost" data-act="new-rgroup">${ic("i-users")}New group</button><button class="btn ghost" data-act="add-crew">${ic("i-profile")}Add friend</button><button class="btn ghost" data-act="share">${ic("i-share")}Share my profile</button></div>
+  ${state.name === "Alex" || /^alex\.cinsight/.test(state.handle) ? `<div class="callout"><strong>Friends see you as ${esc(state.name)} · @${esc(state.handle)}</strong><p class="sub">Use your real first name and a username your friends can find.</p><div class="row start"><button class="btn ghost small" data-act="edit" data-arg="name">${ic("i-edit")}Change name</button><button class="btn ghost small" data-act="edit" data-arg="handle">${ic("i-edit")}Change username</button></div></div>` : ""}
+  <div id="crew-requests">${Social.requestsBox()}</div>
+  ${!fr.length && !convs.length ? `<section class="panel stack"><h2>Build your crew</h2><p class="sub">Ask your friends for their C-Insight username and add them, or share yours with “Share my profile”. Once they accept, you can chat and send night plans.</p><p class="sub">Your username: <b>@${esc(state.handle)}</b></p></section>` : ""}
+  <div class="chat-layout real ${cv ? "has-room" : ""}">
+    <section class="panel conv-list" aria-label="Conversations" id="conv-list">${Social.convList()}</section>
+    <section class="panel room">${cv ? `<div class="row"><div style="min-width:0"><button class="link back-link" data-act="rchat-back">← All chats</button><h2 style="overflow-wrap:anywhere">${esc(Social.title(cv))}</h2><p class="sub">${cv.kind === "group" ? "You, " + cv.members.map(id => esc(Social.nameOf(id))).join(", ") : "@" + esc(Social.contact(cv.members[0])?.handle || "")}</p></div>
+      <div class="row">${cv.kind === "group" ? `<button class="link" data-act="radd-member">Add member</button>` : ""}<button class="link" data-act="rleave" data-arg="${cv.id}">${cv.kind === "group" ? "Leave" : "Hide"}</button></div></div>
+      <div class="messages" id="msgs" aria-live="polite">${Social.msgList()}</div>
+      <form class="composer" id="rcomposer"><label class="sr-only" for="msg">Message</label><input id="msg" name="msg" maxlength="2000" autocomplete="off" placeholder="Write a message…" required value="${esc(ui.draft || "")}"><button class="btn" aria-label="Send">${ic("i-send")}</button></form>`
+      : `<div class="empty"><h2>${convs.length ? "Pick a chat." : "Quiet in here."}</h2><p class="sub">${convs.length ? "Your conversations are on the left." : "Start a chat with a friend or build a group for the next night out."}</p></div>`}</section>
+  </div>
+  <p class="note">Messages go to the people in the chat and are stored in the EU (Supabase, Ireland). Only friends can message you. Night plans and “home safe” go to the chat you pick.</p>`;
 }
 function lastText(t) { const m = t.messages.at(-1); if (!m) return t.group ? "Group · " + (t.members.length + 1) + " members" : "Say hello"; return m.kind === "plan" ? "Night plan: " + (clubById(m.club)?.name || "") : m.text; }
 function rewards() {
@@ -1584,9 +1794,9 @@ function profile() {
       <div class="row"><h2>${esc(state.name)}</h2><button class="link" data-act="edit" data-arg="name">Edit name</button></div>
       <div class="row"><span class="handle">@${esc(state.handle)}</span><button class="link" data-act="edit" data-arg="handle">Edit username</button></div>
       <button class="btn full" data-act="share">${ic("i-share")}Share my profile</button>
-      <div class="stack" style="gap:10px;margin-top:6px"><div class="row"><h3 style="margin:0">Your crew</h3><button class="link" data-act="add-friend">Add friend</button></div>
+      ${Cloud.signedIn() ? `<div class="stack" style="gap:10px;margin-top:6px"><div class="row"><h3 style="margin:0">Your crew</h3><button class="link" data-act="add-crew">Add friend</button></div><div class="stack" style="gap:10px" id="crew-box">${Social.crewBox()}</div></div>` : `<div class="stack" style="gap:10px;margin-top:6px"><div class="row"><h3 style="margin:0">Your crew</h3><button class="link" data-act="add-friend">Add friend</button></div>
         <div class="crew">${state.friends.map((f, i) => `<span>${esc(f)}<button data-act="del-friend" data-arg="${i}" aria-label="Remove ${esc(f)}">${ic("i-close")}</button></span>`).join("") || '<span style="padding-right:12px">No friends added yet</span>'}</div>
-        <p class="note">Your crew appears as demo pins on the night map and answers your night plans.</p></div>
+        <p class="note">Demo crew on this device. Sign in to add real friends.</p></div>`}
       ${toggle("private", "Private mode", "Hide your profile from people you haven’t met.")}
       ${toggle("demoMapFriends", "Show crew on the map", "Places example pins for your friends. No GPS is used.")}
       <button class="btn ghost full" data-act="reset">Reset demo</button>
@@ -1595,15 +1805,21 @@ function profile() {
       <p class="eyebrow">Your nights in numbers</p>
       <div class="hero-stats num"><div><b>${state.visited.length}</b><span>clubs checked in</span></div><div><b>${reviewCount()}</b><span>reviews</span></div><div><b>${Object.keys(state.drinkReviews).length}</b><span>drinks rated</span></div><div><b>${state.rewards.filter(r => r.type !== "spin").length}</b><span>rewards won</span></div></div>
       ${visited.length ? `<p class="sub">Checked in at ${visited.map(esc).join(", ")}.</p>` : `<p class="sub">Check in with a demo ticket to start your club history.</p>`}
-      <p class="note">${Cloud.signedIn() ? "Your nights are backed up to your account." : "Saved on this device. Sign in above to back it up and use it on all your devices."} Payments, messaging between phones and partner rewards come next.</p>
+      <p class="note">${Cloud.signedIn() ? "Your nights are backed up to your account." : "Saved on this device. Sign in above to back it up and use it on all your devices."} Payments and partner rewards come next.</p>
       <div class="row start"><button class="btn ghost" data-act="go" data-arg="rewards">${ic("i-rewards")}My rewards</button><button class="btn ghost" data-act="install">${ic("i-install")}Home screen</button></div>
     </section>
   </div>
   ${safeCard()}`;
 }
 function connectPage(handle) {
+  if (Cloud.signedIn()) {
+    const self = handle && handle.toLowerCase() === String(state.handle).toLowerCase();
+    return `${head("You met on the dance floor", "@" + esc(handle || "unknown"), "The music stopped. The conversation doesn’t have to.")}
+    <section class="panel stack" id="connect-box"><h2>Add to your crew</h2>${self ? `<p class="sub">That’s your own profile link. Send it to friends so they can add you.</p><div><button class="btn ghost" data-act="share">${ic("i-share")}Share my profile</button></div>`
+      : `<p class="sub">Send a crew request to @${esc(handle)}. Once they accept, you can chat and plan nights together.</p><div><button class="btn" data-act="crew-request" data-arg="${esc(handle)}" ${handle ? "" : "disabled"}>${ic("i-users")}Send crew request</button></div>`}</section>`;
+  }
   return `${head("You met on the dance floor", "@" + esc(handle || "unknown"), "The music stopped. The conversation doesn’t have to.")}
-  <section class="panel stack"><h2>Connect on C-Insight</h2><p class="sub">Start a local demo chat with this username.</p><div><button class="btn" data-act="connect" data-arg="${esc(handle)}" ${handle ? "" : "disabled"}>${ic("i-chats")}Start conversation</button></div><p class="note">This profile isn’t verified, and nobody is contacted or notified.</p></section>`;
+  <section class="panel stack"><h2>Connect on C-Insight</h2><p class="sub">Sign in to send @${esc(handle || "")} a crew request, or try a local demo chat.</p><div class="row start"><button class="btn cyan" data-act="signin">${ic("i-profile")}Sign in</button><button class="btn ghost" data-act="connect" data-arg="${esc(handle)}" ${handle ? "" : "disabled"}>${ic("i-chats")}Demo chat</button></div><p class="note">The demo chat stays on this device; nobody is contacted.</p></section>`;
 }
 // live countdowns
 setInterval(() => $$("[data-countdown]").forEach(el => (el.textContent = untilText(new Date(+el.dataset.countdown)))), 30000);
@@ -2250,9 +2466,10 @@ function safeDialog() {
       <li>${ic("i-users")}<div><strong>Stick with your crew</strong><p class="sub">Agree on a meeting point and a time to leave. Never leave a friend behind alone.</p></div></li>
     </ul>
     <div class="dlg-actions"><a class="btn ghost" href="https://www.google.com/maps/search/?api=1&query=taxi" target="_blank" rel="noopener noreferrer">${ic("i-car")}Find a taxi</a><button class="btn ok" data-act="home-safe">${ic("i-home")}I’m home safe</button></div>
-    <p class="note">“I’m home safe” posts a message in your crew group on this device (demo, nothing is sent).</p></div>`);
+    <p class="note">${Cloud.signedIn() ? "“I’m home safe” tells a chat you pick that you got home." : "“I’m home safe” posts a message in your crew group on this device (demo, nothing is sent)."}</p></div>`);
 }
 function planDialog(clubId) {
+  if (Cloud.signedIn()) return realPlanDialog(clubId);
   const c = clubById(clubId), groups = state.chats.filter(x => x.group);
   if (!groups.length) state.chats.unshift({ id: "crew", name: "The Night Crew", group: true, members: [...state.friends], messages: [] });
   const opts = state.chats.filter(x => x.group);
@@ -2263,6 +2480,44 @@ function planDialog(clubId) {
     <label class="field">Note (optional)<input name="note" maxlength="80" placeholder="Bring ID, dress code: black…" autocomplete="off"></label>
     <div class="dlg-actions"><button type="button" class="btn ghost" data-act="close">Cancel</button><button class="btn cyan">${ic("i-send")}Send plan</button></div>
     <p class="note">Your crew’s answers are simulated samples. Nothing leaves this device.</p></form>`);
+}
+function realPlanDialog(clubId) {
+  const c = clubById(clubId);
+  if (!Social.loaded()) { Social.refresh(); return toast("Loading your chats… try again in a second.", "i-chats"); }
+  const opts = [...Social.convs()].sort((a, b) => (a.kind === b.kind ? 0 : a.kind === "group" ? -1 : 1));
+  if (!opts.length) return openDialog(`<div class="stack"><p class="eyebrow cyan">Plan the night</p><h2 id="dlg-title">Add your crew first</h2><p class="sub">Night plans go to a chat. Add a friend by username, then start a chat or group.</p><div class="dlg-actions"><button class="btn ghost" data-act="close">Later</button><button class="btn" data-act="add-crew">${ic("i-profile")}Add friend</button></div></div>`);
+  const [h, mi] = c.time.split(":").map(Number), meet = String((h + 23) % 24).padStart(2, "0") + ":" + String(mi).padStart(2, "0");
+  openDialog(`<form class="stack" id="rplan-form" data-club="${c.id}"><p class="eyebrow cyan">Plan the night</p><h2 id="dlg-title">${esc(c.event)} · ${esc(c.name)}</h2><p class="sub">${esc(c.date)}</p>
+    <label class="field">Send to<select name="chat">${opts.map(g => `<option value="${g.id}">${esc(Social.title(g))}${g.kind === "group" ? " (group)" : ""}</option>`).join("")}</select></label>
+    <label class="field">Meet at<input type="time" name="time" value="${meet}" required></label>
+    <label class="field">Meeting point<select name="meet">${["Club entrance", "Main station", "Pre-drinks at mine", "The kiosk around the corner"].map(o => `<option>${o}</option>`).join("")}</select></label>
+    <label class="field">Note (optional)<input name="note" maxlength="80" placeholder="Bring ID, dress code: black…" autocomplete="off"></label>
+    <div class="dlg-actions"><button type="button" class="btn ghost" data-act="close">Cancel</button><button class="btn cyan" id="rplan-send">${ic("i-send")}Send plan</button></div>
+    <p class="note">Everyone in the chat sees the plan and can answer “I’m in”, “Maybe” or “Can’t make it”.</p></form>`);
+}
+function crewRequest(raw) {
+  const h = String(raw || "").trim().replace(/^@/, "").toLowerCase();
+  if (!/^[a-z0-9._-]{3,30}$/.test(h)) return toast("Usernames have 3–30 letters, numbers, dots, dashes or underscores.", "i-profile");
+  const b = $("#crew-send"); if (b) b.disabled = true;
+  Social.rpc("request_friend", { p_handle: h }).then(async res => {
+    const msg = { sent: `Request sent to @${h}. Once they accept, you can chat.`, accepted: `You and @${h} are now crew!`, already: `@${h} is already in your crew.`, pending: `Request to @${h} is still waiting.`, self: "That’s your own username.", not_found: `Nobody has the username @${h}. Check the spelling.`, too_many: "Too many open requests. Wait until some are answered." }[res] || "Done.";
+    if (b) b.disabled = false;
+    if (res === "not_found" || res === "self" || res === "too_many") return toast(msg, "i-profile");
+    closeDialog(); toast(msg, res === "accepted" ? "i-users" : "i-send"); if (res === "accepted") confetti(["#35e6ff", "#ff1493", "#ffffff"]);
+    await Social.refresh();
+  }).catch(e => { if (b) b.disabled = false; toast(socialError(e, "Couldn’t send the request. Try again."), "i-close"); });
+}
+function socialError(e, fallback) {
+  const m = String(e?.message || "");
+  if (/slow down/.test(m)) return "Whoa, slow down. Try again in a minute.";
+  if (e?.code === "42501" || /row-level security|not friends|only friends/.test(m)) return "Only friends can message each other. Check that you’re still in each other’s crew.";
+  if (!navigator.onLine) return "No connection. Check your internet and try again.";
+  return fallback || "Couldn’t send. Try again.";
+}
+function friendPicker(exclude = [], multi = true) {
+  const fr = Social.friends().filter(x => !exclude.includes(x.id));
+  return fr.length ? `<div class="pick-list" role="group" aria-label="Friends">${fr.map(x => `<label><input type="${multi ? "checkbox" : "radio"}" name="who" value="${x.id}" ${multi ? "" : "required"}><span><strong>${esc(x.display_name || "@" + x.handle)}</strong> <span class="sub">@${esc(x.handle || "")}</span></span></label>`).join("")}</div>`
+    : `<p class="callout">No friends to pick yet. Add someone by username first.</p>`;
 }
 const REPLIES_IN = ["I’m in! 🔥", "Count me in", "Yesss, finally", "Bin dabei!", "See you there"];
 const REPLIES_MAYBE = ["Maybe, depends on work", "I’ll try to make it", "Probably later"];
@@ -2364,6 +2619,11 @@ const A = {
   },
   safe: () => safeDialog(),
   "home-safe": () => {
+    if (Cloud.signedIn()) {
+      const opts = [...Social.convs()].sort((a, b) => (a.kind === b.kind ? 0 : a.kind === "group" ? -1 : 1));
+      if (!opts.length) { closeDialog(); return toast("Add friends and start a chat to tell your crew you’re home.", "i-home"); }
+      return openDialog(`<form class="stack" id="home-form"><p class="eyebrow" style="color:var(--ok)">Home safe</p><h2 id="dlg-title">Tell your crew</h2><label class="field">Send to<select name="chat">${opts.map(g => `<option value="${g.id}">${esc(Social.title(g))}${g.kind === "group" ? " (group)" : ""}</option>`).join("")}</select></label><div class="dlg-actions"><button type="button" class="btn ghost" data-act="close">Cancel</button><button class="btn ok">${ic("i-home")}I’m home safe</button></div></form>`);
+    }
     let g = state.chats.find(x => x.group); if (!g) { g = { id: "crew", name: "The Night Crew", group: true, members: [...state.friends], messages: [] }; state.chats.unshift(g); }
     g.messages.push({ kind: "sys", text: `${state.name} is home safe. Good night!`, at: Date.now() });
     save(); closeDialog(); buzz(40); toast("Home safe. Now your crew can sleep too.", "i-home");
@@ -2371,6 +2631,23 @@ const A = {
     if (name) setTimeout(() => { g.messages.push({ text: "Glad you’re home! 💖", own: false, from: name, at: Date.now() }); save(); if (route().page === "chats") render(); }, 1800);
   },
   plan: a => planDialog(a),
+  "social-retry": () => Social.refresh(),
+  rchat: a => { ui.rchat = a; ui.draft = ""; render(); Social.openConv(a); if (matchMedia("(min-width:861px)").matches) $("#msg")?.focus(); },
+  "rchat-back": () => { ui.rchat = ""; ui.draft = ""; ui.listOnly = true; render(); ui.listOnly = false; },
+  "add-crew": () => openDialog(`<form class="stack" id="crew-form"><p class="eyebrow cyan">Your crew</p><h2 id="dlg-title">Add a friend</h2><p class="sub">Type their C-Insight username. They get a request and can accept it.</p><label class="field">Username<input id="crew-handle" name="handle" required maxlength="31" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="@username" autofocus></label><p class="note">Your username is <b>@${esc(state.handle)}</b>.</p><div class="dlg-actions"><button type="button" class="btn ghost" data-act="close">Cancel</button><button class="btn" id="crew-send">${ic("i-send")}Send request</button></div></form>`),
+  "crew-request": a => crewRequest(a),
+  "crew-accept": a => Social.rpc("respond_friend", { p_other: a, p_accept: true }).then(() => { toast("New crew member. Plan your next night!", "i-users"); confetti(["#35e6ff", "#ff1493", "#ffffff"]); return Social.refresh(); }).catch(e => toast(socialError(e, "Couldn’t accept. Try again."), "i-close")),
+  "crew-decline": a => Social.rpc("respond_friend", { p_other: a, p_accept: false }).then(() => Social.refresh()).catch(() => toast("Couldn’t decline. Try again.", "i-close")),
+  "crew-cancel": a => Promise.all(a.split(",").map(id => Social.rpc("remove_friend", { p_other: id }))).then(() => { toast("Request cancelled.", "i-close"); return Social.refresh(); }).catch(() => toast("Couldn’t cancel. Try again.", "i-close")),
+  "crew-remove": a => confirmDialog("Remove from your crew?", `${esc(Social.nameOf(a))} can’t message you directly anymore. Shared groups stay.`, "confirm-crew-remove", a, "Remove"),
+  "confirm-crew-remove": a => Social.rpc("remove_friend", { p_other: a }).then(() => { closeDialog(); toast("Removed from your crew.", "i-close"); return Social.refresh(); }).catch(() => toast("Couldn’t remove. Try again.", "i-close")),
+  "crew-chat": a => Social.rpc("open_direct", { p_other: a }).then(async id => { closeDialog(); await Social.refresh(); ui.rchat = id; ui.draft = ""; go("chats"); Social.openConv(id); }).catch(e => toast(socialError(e, "Couldn’t open the chat."), "i-close")),
+  "new-rchat": () => openDialog(`<form class="stack" id="rchat-form"><h2 id="dlg-title">Start a chat</h2>${friendPicker([], false)}<div class="dlg-actions"><button type="button" class="btn ghost" data-act="close">Cancel</button>${Social.friends().length ? `<button class="btn">Start chat</button>` : `<button type="button" class="btn" data-act="add-crew">Add friend</button>`}</div></form>`),
+  "new-rgroup": () => openDialog(`<form class="stack" id="rgroup-form"><h2 id="dlg-title">Create a group</h2><label class="field">Group name<input name="name" maxlength="40" required autofocus autocomplete="off" placeholder="The Night Crew"></label>${friendPicker()}<div class="dlg-actions"><button type="button" class="btn ghost" data-act="close">Cancel</button>${Social.friends().length ? `<button class="btn">Create group</button>` : `<button type="button" class="btn" data-act="add-crew">Add friend</button>`}</div></form>`),
+  "radd-member": () => { const cv = Social.conv(ui.rchat); if (cv) openDialog(`<form class="stack" id="radd-form" data-conv="${cv.id}"><h2 id="dlg-title">Add to ${esc(cv.title)}</h2>${friendPicker(cv.members)}<div class="dlg-actions"><button type="button" class="btn ghost" data-act="close">Cancel</button><button class="btn">Add</button></div></form>`); },
+  rleave: a => { const cv = Social.conv(a); confirmDialog(cv?.kind === "group" ? "Leave this group?" : "Hide this chat?", cv?.kind === "group" ? "You stop getting its messages. Someone in the group can add you again." : "It disappears from your list until one of you writes again.", "confirm-rleave", a, cv?.kind === "group" ? "Leave group" : "Hide chat"); },
+  "confirm-rleave": a => Social.rpc("leave_conversation", { p_conv: a }).then(async () => { closeDialog(); ui.rchat = ""; await Social.refresh(); render(); }).catch(() => toast("Couldn’t leave. Try again.", "i-close")),
+  rsvp: a => { const [mid, ans] = a.split("|"); Social.setRsvp(+mid, ans); Social.rpc("set_rsvp", { p_message: +mid, p_answer: ans }).then(() => { buzz(15); toast(ans === "in" ? "You’re in. See you there!" : ans === "maybe" ? "Marked as maybe." : "Got it. Next time!", "i-check"); }).catch(() => toast("Couldn’t save your answer. Try again.", "i-close")); },
   "m-tab": a => { M.tab = a; $$('[data-act="m-tab"]').forEach(b => { const on = b.dataset.arg === a; b.setAttribute("aria-pressed", on); b.setAttribute("aria-selected", on); }); const body = $("#m-body"); if (body) body.innerHTML = loadingBox(); M.error = ""; if (a === "info") Manage.paint(M.club, "info"); else Manage.load(); },
   "m-edit-event": a => { const e = M.events.find(x => String(x.id) === a); if (e) openDialog(`<div class="stack"><p class="eyebrow">Edit event</p><h2 id="dlg-title">${esc(e.title)}</h2>${eventForm(e)}</div>`); },
   "m-del-event": a => { const e = M.events.find(x => String(x.id) === a); if (e) confirmDialog("Delete this event?", esc(e.title) + " · " + fmtWhen(e.starts_at) + ". Guests won’t see it any more.", "m-confirm-del-event", a, "Delete event"); },
@@ -2414,6 +2691,35 @@ document.addEventListener("submit", e => {
   const f = e.target; e.preventDefault();
   const val = n => f.elements.namedItem(n)?.value ?? "";
   if (f.id === "review-form") submitReview();
+  if (f.id === "rcomposer") {
+    const inp = $("#msg"), text = val("msg").trim(), id = ui.rchat; if (!text || !id) return;
+    inp.value = ""; ui.draft = "";
+    Social.send(id, text).catch(e => { if ($("#msg") && !$("#msg").value) $("#msg").value = text; toast(socialError(e), "i-close"); });
+    inp.focus();
+  }
+  if (f.id === "crew-form") crewRequest(val("handle"));
+  if (f.id === "rchat-form") { const w = f.querySelector("input[name=who]:checked")?.value; if (w) A["crew-chat"](w); }
+  if (f.id === "rgroup-form") {
+    const ids = [...f.querySelectorAll("input[name=who]:checked")].map(x => x.value), name = val("name").trim();
+    if (!ids.length) return toast("Pick at least one friend.", "i-users");
+    Social.rpc("create_group", { p_title: name, p_members: ids }).then(async id => { closeDialog(); await Social.refresh(); ui.rchat = id; go("chats"); Social.openConv(id); toast("Group created. Crew, assemble!", "i-users"); }).catch(e => toast(socialError(e, "Couldn’t create the group."), "i-close"));
+  }
+  if (f.id === "radd-form") {
+    const ids = [...f.querySelectorAll("input[name=who]:checked")].map(x => x.value), cid = f.dataset.conv;
+    if (!ids.length) return toast("Pick at least one friend.", "i-users");
+    Promise.all(ids.map(u => Social.rpc("add_group_member", { p_conv: cid, p_user: u }))).then(async () => { closeDialog(); await Social.refresh(); render(); Social.openConv(cid); }).catch(e => toast(socialError(e, "Couldn’t add them."), "i-close"));
+  }
+  if (f.id === "rplan-form") {
+    const c = clubById(+f.dataset.club), id = val("chat"), b = $("#rplan-send");
+    if (b) b.disabled = true;
+    const meta = { club: c.id, event: c.event, date: c.date.split(" · ")[0], time: val("time"), meet: val("meet"), note: val("note").trim() };
+    Social.send(id, "Night plan", "plan", meta).then(() => { closeDialog(); ui.rchat = id; go("chats"); Social.openConv(id); buzz(20); toast("Plan sent. Crew, assemble!", "i-send"); })
+      .catch(e => { if (b) b.disabled = false; toast(socialError(e), "i-close"); });
+  }
+  if (f.id === "home-form") {
+    const id = val("chat");
+    Social.send(id, "home safe", "home").then(() => { closeDialog(); buzz(40); toast("Home safe. Now your crew can sleep too.", "i-home"); }).catch(e => toast(socialError(e), "i-close"));
+  }
   if (f.id === "composer") {
     const text = val("msg").trim(), c = state.chats.find(x => x.id === ui.chat); if (!text || !c) return;
     c.messages.push({ text, own: true, at: Date.now() }); save(); render(); $("#msg")?.focus();

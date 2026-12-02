@@ -1,0 +1,3 @@
+-- The API only needs the explicit grants made in earlier migrations.
+revoke truncate, references, trigger on all tables in schema public from anon, authenticated;
+alter default privileges in schema public revoke truncate, references, trigger on tables from anon, authenticated;

@@ -13,10 +13,19 @@ so the schema is reviewable and reproducible.
 | `drinks` | everyone (active drinks); the club team also sees hidden ones | the club team |
 | `club_staff` | each person sees their own memberships | admins, via `grant_club_access` / `revoke_club_access` |
 | `app_admins` | each admin sees their own row | only directly in the database |
+| `friendships` | the two people involved | via `request_friend`, `respond_friend`, `remove_friend` |
+| `conversations`, `conversation_members` | members of the chat | via `open_direct`, `create_group`, `add_group_member`, `leave_conversation` |
+| `messages` | members of the chat | members, as themselves; direct chats only while still friends; 30 per minute |
+| `plan_rsvps` | members of the chat | each person their own answer, via `set_rsvp` |
 
 Club teams edit their own club's events, drinks and details (`genre`, `entry_age`, `info`);
 name and location stay with admins. `club_insights(club)` gives a club team its ratings
 and anonymous review texts. Admins also have `list_club_staff` and `create_club`.
+
+Crew and chats: people find each other only by exact username (`find_profile`), and only friends can
+message each other. `my_contacts()` and `my_conversations()` give the app names, chats and unread counts.
+New messages and plan answers reach the app live through Supabase Realtime (`messages`, `plan_rsvps`);
+the same row-level security decides who receives them.
 
 `delete_my_account()` lets a signed-in user delete their account and everything linked to it.
 
