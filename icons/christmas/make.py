@@ -1,95 +1,121 @@
-"""Christmas variant of the C-Insight icon: neon Santa hat on the C, neon snowflakes."""
+"""Three Christmas variants of the C-Insight icon, all drawn as neon light."""
 import math, sys
-from PIL import Image, ImageDraw, ImageFilter, ImageChops
+from PIL import Image, ImageDraw, ImageFilter
 
-SRC = "/home/user/c-insight"
+SRC = "/home/user/c-insight/icons/regular/icon-512.png"
 OUT = sys.argv[1]
-S = 4                      # supersampling
+S = 4
 W = 512 * S
+CX, CY = 250 * S, 248 * S          # centre of the C
+R_MID, R_OUT = 165 * S, 205 * S    # middle of the band, outer edge
 
-def glow(layer, radius, strength=1.0):
+def base():
+    return Image.open(SRC).convert("RGBA").resize((W, W), Image.LANCZOS)
+
+def neon(out, layer, radius=8, strength=1.6, core=True):
     g = layer.filter(ImageFilter.GaussianBlur(radius * S))
-    if strength != 1.0:
-        a = g.getchannel("A").point(lambda v: min(255, int(v * strength)))
-        g.putalpha(a)
-    return g
+    a = g.getchannel("A").point(lambda v: min(255, int(v * strength)))
+    g.putalpha(a)
+    out = Image.alpha_composite(out, g)
+    if core:
+        out = Image.alpha_composite(out, layer)
+    return out
 
-def hat_layer():
-    """Santa hat drawn upright on its own canvas, then rotated onto the C."""
-    w, h = 300 * S, 300 * S
-    hat = Image.new("RGBA", (w, h), (0, 0, 0, 0))
-    d = ImageDraw.Draw(hat)
-    sx = lambda x: x * S
-    # cone with a floppy tip to the right
-    cone = [(40, 222), (78, 150), (118, 92), (165, 52), (215, 34), (262, 46), (250, 70), (222, 92), (214, 140), (236, 222)]
-    cone = [(sx(x), sx(y)) for x, y in cone]
-    d.polygon(cone, fill=(232, 22, 58, 255))
-    # neon edge highlight
-    d.line(cone + [cone[0]], fill=(255, 120, 140, 255), width=5 * S, joint="curve")
-    # inner shading
-    shade = [(150, 210), (175, 120), (205, 86), (222, 92), (214, 140), (236, 222)]
-    d.polygon([(sx(x), sx(y)) for x, y in shade], fill=(170, 10, 45, 255))
-    # fur brim
-    d.rounded_rectangle([sx(18), sx(205), sx(262), sx(262)], radius=sx(28), fill=(250, 250, 255, 255), outline=(200, 240, 255, 255), width=3 * S)
-    for x in range(40, 250, 26):  # fluffy texture
-        d.ellipse([sx(x - 11), sx(212), sx(x + 11), sx(236)], fill=(238, 242, 250, 255))
-    # pom-pom
-    d.ellipse([sx(238), sx(36), sx(292), sx(90)], fill=(250, 250, 255, 255), outline=(200, 240, 255, 255), width=3 * S)
-    return hat
+def pt(angle_deg, r):
+    a = math.radians(angle_deg)
+    return CX + r * math.cos(a), CY + r * math.sin(a)
 
-def flake(d, cx, cy, r, color, width):
+def flake(d, cx, cy, r, color, w):
     for k in range(6):
         a = math.pi / 3 * k + math.pi / 6
-        x2, y2 = cx + r * math.cos(a), cy + r * math.sin(a)
-        d.line([(cx, cy), (x2, y2)], fill=color, width=width)
-        for t in (0.55,):  # little branches
-            bx, by = cx + r * t * math.cos(a), cy + r * t * math.sin(a)
-            for s in (-1, 1):
-                b = a + s * math.pi / 4
-                d.line([(bx, by), (bx + r * 0.32 * math.cos(b), by + r * 0.32 * math.sin(b))], fill=color, width=width)
-    d.ellipse([cx - width, cy - width, cx + width, cy + width], fill=color)
+        d.line([(cx, cy), (cx + r * math.cos(a), cy + r * math.sin(a))], fill=color, width=w)
+        bx, by = cx + r * .55 * math.cos(a), cy + r * .55 * math.sin(a)
+        for s in (-1, 1):
+            b = a + s * math.pi / 4
+            d.line([(bx, by), (bx + r * .32 * math.cos(b), by + r * .32 * math.sin(b))], fill=color, width=w)
 
-def christmas_512():
-    base = Image.open(f"{SRC}/icon-512.png").convert("RGBA").resize((W, W), Image.LANCZOS)
-    # snowflakes in the dark areas
-    snow = Image.new("RGBA", (W, W), (0, 0, 0, 0))
-    d = ImageDraw.Draw(snow)
-    for (x, y, r, c) in [(452, 236, 22, (120, 240, 255, 255)), (410, 132, 13, (255, 255, 255, 255)), (470, 338, 14, (255, 255, 255, 255)),
-                         (64, 470, 15, (120, 240, 255, 255)), (452, 462, 11, (255, 255, 255, 255)), (38, 300, 9, (255, 255, 255, 255)),
-                         (330, 492, 8, (120, 240, 255, 255)), (476, 52, 10, (120, 240, 255, 255))]:
+def snowflakes(out, spots):
+    lay = Image.new("RGBA", (W, W), (0, 0, 0, 0)); d = ImageDraw.Draw(lay)
+    for x, y, r, c in spots:
         flake(d, x * S, y * S, r * S, c, max(2, int(r / 6)) * S)
-    # tiny snow dots
-    for (x, y, r) in [(420, 300, 3), (480, 160, 2.5), (100, 500, 2.5), (20, 400, 2), (390, 470, 2.5), (495, 420, 2), (22, 200, 2)]:
-        d.ellipse([(x - r) * S, (y - r) * S, (x + r) * S, (y + r) * S], fill=(255, 255, 255, 230))
-    out = base
-    out = Image.alpha_composite(out, glow(snow, 6, 1.6))
-    out = Image.alpha_composite(out, snow)
-    # hat, tilted, sitting on the top left of the C
-    ANG, scale, target = float(sys.argv[2]) if len(sys.argv) > 2 else 38, float(sys.argv[3]) if len(sys.argv) > 3 else 0.52, (float(sys.argv[4]) if len(sys.argv) > 4 else 150, float(sys.argv[5]) if len(sys.argv) > 5 else 86)
-    raw = hat_layer(); cw, ch = raw.size
-    hat = raw.rotate(ANG, resample=Image.BICUBIC, expand=True)
-    # where the brim centre (140, 233) lands after rotating around the canvas centre
-    bx, by = 140 * S - cw / 2, 233 * S - ch / 2; t = math.radians(ANG)
-    rx, ry = bx * math.cos(t) + by * math.sin(t), -bx * math.sin(t) + by * math.cos(t)
-    rx, ry = rx + hat.width / 2, ry + hat.height / 2
-    hat = hat.resize((int(hat.width * scale), int(hat.height * scale)), Image.LANCZOS)
-    pos = (int(target[0] * S - rx * scale), int(target[1] * S - ry * scale))
-    hl = Image.new("RGBA", (W, W), (0, 0, 0, 0)); hl.alpha_composite(hat, pos)
-    red_glow = Image.new("RGBA", (W, W), (255, 30, 70, 0)); red_glow.putalpha(hl.getchannel("A"))
-    out = Image.alpha_composite(out, glow(red_glow, 14, 1.3))
-    out = Image.alpha_composite(out, hl)
-    return out.resize((512, 512), Image.LANCZOS)
+    return neon(out, lay, 5, 1.5)
 
-icon = christmas_512()
-icon.convert("RGB").save(f"{OUT}/icon-512.png", optimize=True)
-icon.resize((192, 192), Image.LANCZOS).convert("RGB").save(f"{OUT}/icon-192.png", optimize=True)
-icon.resize((180, 180), Image.LANCZOS).convert("RGB").save(f"{OUT}/apple-touch-icon.png", optimize=True)
-icon.resize((64, 64), Image.LANCZOS).convert("RGB").save(f"{OUT}/favicon-64.png", optimize=True)
-# maskable: same layout as the original maskable icon (logo at 72% on the dark background)
-mask = Image.open(f"{SRC}/icon-maskable-512.png").convert("RGB")
-bg = mask.getpixel((4, 4))
-m = Image.new("RGB", (512, 512), bg)
-small = icon.resize((368, 368), Image.LANCZOS).convert("RGB")
-m.paste(small, ((512 - 368) // 2, (512 - 368) // 2))
-m.save(f"{OUT}/icon-maskable-512.png", optimize=True)
-print("done", bg)
+ICE, WHITE = (140, 240, 255, 255), (255, 255, 255, 255)
+FLAKES = [(452, 236, 18, ICE), (412, 130, 11, WHITE), (470, 336, 12, WHITE), (60, 470, 13, ICE), (455, 462, 10, WHITE), (476, 52, 10, ICE)]
+
+# ---------- A: neon outline Santa hat ----------
+def variant_a():
+    out = base()
+    hat = Image.new("RGBA", (300 * S, 300 * S), (0, 0, 0, 0)); d = ImageDraw.Draw(hat)
+    f = lambda pts: [(x * S, y * S) for x, y in pts]
+    cone = f([(48, 214), (84, 148), (122, 94), (168, 56), (216, 40), (258, 52), (244, 74), (220, 96), (212, 142), (230, 214)])
+    d.polygon(cone, fill=(150, 0, 40, 150))
+    d.line(cone + [cone[0]], fill=(255, 60, 95, 255), width=12 * S, joint="curve")
+    d.rounded_rectangle([20 * S, 204 * S, 260 * S, 254 * S], radius=25 * S, fill=(60, 70, 90, 170), outline=WHITE, width=11 * S)
+    d.ellipse([232 * S, 34 * S, 284 * S, 86 * S], fill=(60, 70, 90, 170), outline=WHITE, width=11 * S)
+    ang, sc, tx, ty = 22, .47, 188, 120
+    cw, ch = hat.size; rot = hat.rotate(ang, resample=Image.BICUBIC, expand=True)
+    bx, by = 140 * S - cw / 2, 229 * S - ch / 2; t = math.radians(ang)
+    rx, ry = bx * math.cos(t) + by * math.sin(t) + rot.width / 2, -bx * math.sin(t) + by * math.cos(t) + rot.height / 2
+    rot = rot.resize((int(rot.width * sc), int(rot.height * sc)), Image.LANCZOS)
+    lay = Image.new("RGBA", (W, W), (0, 0, 0, 0)); lay.alpha_composite(rot, (int(tx * S - rx * sc), int(ty * S - ry * sc)))
+    out = neon(out, lay, 10, 2.2)
+    return snowflakes(out, FLAKES)
+
+# ---------- B: string lights wrapped around the C ----------
+def variant_b():
+    out = base()
+    wire = Image.new("RGBA", (W, W), (0, 0, 0, 0)); d = ImageDraw.Draw(wire)
+    pts = []
+    for i in range(0, 241):
+        a = 55 + i * (250 / 240)                     # from lower end round the left to the top end
+        r = R_MID + math.sin(i / 240 * math.pi * 9) * 26 * S
+        pts.append(pt(a, r))
+    d.line(pts, fill=(30, 90, 50, 255), width=4 * S, joint="curve")
+    out = Image.alpha_composite(out, wire)
+    bulbs = Image.new("RGBA", (W, W), (0, 0, 0, 0)); d = ImageDraw.Draw(bulbs)
+    cols = [(255, 50, 70, 255), (80, 255, 120, 255), (255, 200, 60, 255), (90, 220, 255, 255)]
+    for k, idx in enumerate(range(6, 240, 13)):
+        x, y = pts[idx]
+        rr = 11 * S
+        d.ellipse([x - rr, y - rr * 1.25, x + rr, y + rr * 1.25], fill=cols[k % 4])
+        d.ellipse([x - rr * .4, y - rr * .8, x + rr * .1, y - rr * .2], fill=(255, 255, 255, 200))
+    out = neon(out, bulbs, 10, 1.8)
+    return snowflakes(out, FLAKES[:4])
+
+# ---------- C: snow on top of the C, holly and a gold star ----------
+def variant_c():
+    out = base()
+    snow = Image.new("RGBA", (W, W), (0, 0, 0, 0)); d = ImageDraw.Draw(snow)
+    top = [pt(a, R_OUT + 3 * S) for a in range(206, 318, 2)]
+    inner = [pt(a, R_OUT - 22 * S - abs(math.sin(math.radians(a) * 7)) * 10 * S) for a in range(316, 204, -2)]
+    d.polygon(top + inner, fill=(245, 252, 255, 255))
+    for a, ln in [(222, 16), (246, 24), (270, 14), (292, 20)]:   # drips hang straight down
+        x, y = pt(a, R_OUT - 26 * S)
+        d.line([(x, y), (x, y + ln * S)], fill=(245, 252, 255, 255), width=9 * S)
+        d.ellipse([x - 6 * S, y + ln * S - 6 * S, x + 6 * S, y + ln * S + 6 * S], fill=(245, 252, 255, 255))
+    out = neon(out, Image.composite(Image.new("RGBA", (W, W), ICE), snow, snow.getchannel("A")), 10, 1.2, core=False)
+    out = Image.alpha_composite(out, snow)
+    holly = Image.new("RGBA", (W, W), (0, 0, 0, 0)); d = ImageDraw.Draw(holly)
+    hx, hy = pt(132, R_MID)
+    def leaf(cx, cy, ang):
+        pts = []
+        for i in range(0, 361, 10):
+            t = math.radians(i); r = 1 - .18 * abs(math.sin(t * 3))
+            x, y = 44 * S * math.cos(t) * r, 17 * S * math.sin(t) * r
+            a = math.radians(ang)
+            pts.append((cx + x * math.cos(a) - y * math.sin(a), cy + x * math.sin(a) + y * math.cos(a)))
+        d.polygon(pts, fill=(40, 200, 90, 255), outline=(150, 255, 170, 255))
+    leaf(hx - 30 * S, hy + 4 * S, -30); leaf(hx + 30 * S, hy + 10 * S, 30)
+    for dx, dy in [(-8, -14), (10, -16), (1, 2)]:
+        d.ellipse([hx + (dx - 12) * S, hy + (dy - 12) * S, hx + (dx + 12) * S, hy + (dy + 12) * S], fill=(255, 40, 70, 255))
+    out = neon(out, holly, 8, 1.4)
+    star = Image.new("RGBA", (W, W), (0, 0, 0, 0)); d = ImageDraw.Draw(star)
+    sx, sy, R1, R2 = 448 * S, 70 * S, 34 * S, 13 * S
+    d.polygon([(sx + (R1 if k % 2 == 0 else R2) * math.cos(math.radians(-90 + k * 36)), sy + (R1 if k % 2 == 0 else R2) * math.sin(math.radians(-90 + k * 36))) for k in range(10)], fill=(255, 205, 80, 255))
+    out = neon(out, star, 12, 1.6)
+    return snowflakes(out, [(452, 236, 18, ICE), (470, 336, 12, WHITE), (60, 470, 13, ICE), (455, 462, 10, WHITE), (402, 150, 9, WHITE)])
+
+for name, fn in [("a", variant_a), ("b", variant_b), ("c", variant_c)]:
+    fn().resize((512, 512), Image.LANCZOS).convert("RGB").save(f"{OUT}/variant-{name}.png")
+print("ok")

@@ -3,7 +3,7 @@
 The icons in the repository root are what phones use. Two sets are kept here:
 
 - `regular/` – the normal neon C with keyhole
-- `christmas/` – the same with a Santa hat and snowflakes (winter 2026), made with `christmas/make.py`
+- `christmas/` – the same with neon string lights and snowflakes (winter 2026, variant B of `christmas/make.py`)
 
 To switch sets, copy the five PNG files of one folder into the root and change the `?v=` value
 after the icon names in `index.html` and `manifest.webmanifest`, so phones fetch the new files.
