@@ -1055,7 +1055,6 @@ const Cloud = (() => {
       unlockMilestones(null); creditReviews();
       save({ quiet: true, localOnly: true });
       await push(true);
-      await uploadReviews(c);
       await loadRoles(c);
       status = "ok"; lastSync = Date.now();
       Social.start(); Wallet.start();
@@ -1084,13 +1083,13 @@ const Cloud = (() => {
     const a = $(".avatar-btn"); if (a) a.classList.toggle("synced", status === "ok");
   }
   const isDay = d => /^\d{4}-\d{2}-\d{2}$/.test(d);
-  async function uploadReviews(c) {
-    const rows = state.reviewLog.filter(r => isDay(r.night) && clubById(r.club)).map(r => ({ user_id: user.id, club_id: r.club, night: r.night, rating: r.rating, body: (r.text || "").slice(0, 1000) }));
-    if (rows.length) await c.from("reviews").upsert(rows, { onConflict: "user_id,club_id,night" });
-  }
+  // reviews only count from people at the club right now: the server checks the distance and saves it for tonight
   async function review(r) {
-    if (!user || !isDay(r.night)) return;
-    try { const c = await client(); await c.from("reviews").upsert({ user_id: user.id, club_id: r.club, night: r.night, rating: r.rating, body: (r.text || "").slice(0, 1000) }, { onConflict: "user_id,club_id,night" }); loadStats(); } catch {}
+    const c = await client();
+    const { data, error } = await c.rpc("submit_review", { p_club: r.club, p_rating: r.rating, p_body: (r.text || "").slice(0, 1000), p_lat: r.pos.lat, p_lng: r.pos.lng, p_accuracy: r.pos.acc });
+    if (error) throw error;
+    if (data?.status === "ok") loadStats();
+    return data;
   }
   async function profile(kind, value) {
     if (!user) return true;
@@ -1443,7 +1442,6 @@ const ui = {
 
 /* ---------- rewards logic ---------- */
 const DEMO_NIGHTS = (() => { const out = [], d = new Date(); while (out.length < 4) { d.setDate(d.getDate() - 1); if (d.getDay() === 5 || d.getDay() === 6) out.push(d.toLocaleDateString("en-CA")); } return out; })();
-ui.review.night = DEMO_NIGHTS[0];
 const reviewCount = () => (Wallet.on() ? Wallet.reviews() : state.reviewLog.length);
 const nextMilestone = () => MILESTONES.find(m => m > reviewCount());
 const tierName = m => TIERS[m]?.name || "Your reward wheel";
@@ -1688,7 +1686,7 @@ function clubPage(c) {
       <section class="panel stack"><div class="row"><h2>The feel of the night</h2><span class="pill pink">Demo</span></div>${meter(c, true)}<p class="note">Illustrative trend from quiet to packed. C-Insight never shows individual guest counts.</p></section>
       <section class="panel stack"><h3>How’s your night feeling?</h3>
         <div class="mood-row" role="group" aria-label="Your mood">${[["calm", "m-calm", "Calm"], ["good", "m-good", "Good"], ["energetic", "m-energetic", "Energetic"]].map(([m, g, l]) => `<button data-act="mood" data-arg="${m}" data-club="${c.id}" aria-pressed="${myMood === m}">${ic(g)}${l}</button>`).join("")}</div>
-        <button class="btn full" data-act="review" data-arg="${c.id}">${ic("i-star")}${myReviews.length ? "Review another night here" : "Review a night · earn 100 credits"}</button>
+        <button class="btn full" data-act="review" data-arg="${c.id}">${ic("i-star")}${myReviews.length ? "Rate tonight here" : "At the club? Rate tonight · earn 100 credits"}</button>
         <button class="btn ghost full" data-act="club-drinks" data-arg="${c.id}">${ic("i-drinks")}Drink menu & ratings</button>
       </section>
     </div>
@@ -1839,8 +1837,8 @@ function rewards() {
     <div class="row"><div><p class="eyebrow">Your review journey</p><h2 class="num">${plural(n, "review")} completed</h2></div><span class="pill ${next ? "" : "pink"}">${next ? `${next - n} to “${tierName(next)}”` : "Finale unlocked"}</span></div>
     <div class="progress" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${pct}" aria-label="Progress to next milestone"><i style="width:${pct}%"></i></div>
     <div class="ladder">${MILESTONES.map(m => `<div class="rung ${n >= m ? "on" : ""}"><b class="num">${m}</b><small>${n >= m ? "Unlocked" : "reviews"}</small></div>`).join("")}</div>
-    <div class="picker"><label class="field">Which club did you visit?<select id="review-club">${CLUBS.map(c => `<option value="${c.id}">${esc(c.name)} · ${esc(c.city)}</option>`).join("")}</select></label><button class="btn" data-act="review-picked">${ic("i-star")}Review a club night</button></div>
-    <p class="note">Each club night counts once. Editing a review doesn’t raise your total.</p>
+    <div class="picker"><label class="field">Which club are you at?<select id="review-club">${CLUBS.map(c => `<option value="${c.id}">${esc(c.name)} · ${esc(c.city)}</option>`).join("")}</select></label><button class="btn" data-act="review-picked">${ic("i-star")}Review a club night</button></div>
+    <p class="note">You can only rate a club while you’re there: the app checks your location once and doesn’t save it. Each club night counts once.</p>
   </section>
   ${streakPanel()}
   <div class="section-head"><h2>Your wallet</h2><span class="pill ${spins.length ? "cyan" : ""}">${plural(spins.length, "spin")} ready</span></div>
@@ -2490,48 +2488,93 @@ const Manage = (() => {
 /* =========================================================
    Dialogs
    ========================================================= */
+// a review needs the guest to be at the club: 150 m around it, plus up to 150 m for GPS inaccuracy indoors
+const HERE_M = 150;
+function checkHere() {
+  const r = ui.review, club = r.club;
+  if (!CLOUD_ON) { r.loc = { state: "ok", demo: true }; return reviewDialog(); }
+  if (!navigator.geolocation) { r.loc = { state: "error" }; return reviewDialog(); }
+  r.loc = { state: "checking" }; reviewDialog();
+  navigator.geolocation.getCurrentPosition(pos => {
+    if (ui.review !== r || r.club !== club) return;
+    const pt = [pos.coords.latitude, pos.coords.longitude], acc = Math.round(pos.coords.accuracy || 0);
+    const c = clubById(club), m = kmBetween(pt, c.coord) * 1000, allowed = HERE_M + Math.min(Math.max(acc, 0), 150);
+    const near = CLUBS.filter(x => x.id !== club && kmBetween(pt, x.coord) * 1000 <= HERE_M + Math.min(acc, 150)).sort((a, b) => kmBetween(pt, a.coord) - kmBetween(pt, b.coord))[0];
+    r.loc = acc > 1000 ? { state: "inaccurate" } : m <= allowed ? { state: "ok", pos: { lat: pt[0], lng: pt[1], acc } } : { state: "far", dist: m, near: near?.id };
+    if ($("#review-form")) reviewDialog();
+  }, err => {
+    if (ui.review !== r) return;
+    r.loc = { state: err.code === 1 ? "denied" : "error" };
+    if ($("#review-form")) reviewDialog();
+  }, { enableHighAccuracy: true, timeout: 15000, maximumAge: 0 });
+}
+function hereBox(c) {
+  const l = ui.review.loc || {};
+  if (l.state === "ok") return `<p class="callout" style="border-color:#5fe0a066;background:#5fe0a012"><strong style="color:var(--ok)">${ic("i-check")} ${l.demo ? "Demo: location check skipped" : "You’re at " + esc(c.name)}</strong><span class="sub">${l.demo ? "In the app you can only rate a club while you’re there." : "Location checked. It isn’t saved."}</span></p>`;
+  if (l.state === "checking") return `<p class="callout"><strong role="status">${ic("i-locate")} Checking that you’re at ${esc(c.name)}…</strong><span class="sub">Allow location when your phone asks. It’s only used for this check and isn’t saved.</span></p>`;
+  const why = l.state === "far" ? `You’re ${distLabel(l.dist / 1000)} away from ${esc(c.name)}. You can only rate a club night while you’re there.`
+    : l.state === "denied" ? "Location is off for this site. On iPhone: Settings › Privacy & Security › Location Services › Safari Websites › While Using. Then try again."
+    : l.state === "inaccurate" ? "Your location is too rough right now. Step near the entrance or a window and try again."
+    : "Couldn’t get your location. Try again in a moment.";
+  const other = l.near != null && clubById(l.near);
+  return `<div class="callout pink"><strong>${ic("i-locate")} Only at the club</strong><span class="sub">${why}</span><div class="row start"><button type="button" class="btn ghost small" data-act="review-here">Try again</button>${other ? `<button type="button" class="btn small" data-act="review" data-arg="${other.id}">You’re at ${esc(other.name)} · rate it</button>` : ""}</div></div>`;
+}
 function reviewDialog() {
   const r = ui.review, c = clubById(r.club), key = c.id + ":" + r.night;
   const existing = state.reviewLog.find(x => x.key === key);
   const after = reviewCount() + (existing ? 0 : 1), ms = MILESTONES.find(m => m === after);
   openDialog(`<form class="stack" id="review-form"><p class="eyebrow">Review a club night</p><h2 id="dlg-title">${esc(c.name)}</h2>
-    <label class="field">Which night?<select id="review-night">${DEMO_NIGHTS.map(n => `<option value="${n}" ${n === r.night ? "selected" : ""}>${new Date(n + "T12:00:00").toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short" })}${state.reviewLog.some(x => x.key === c.id + ":" + n) ? " · reviewed" : ""}</option>`).join("")}</select></label>
+    <p class="sub">Tonight · ${new Date(r.night + "T12:00:00").toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long" })}</p>
+    ${hereBox(c)}
     <div class="star-row" role="radiogroup" aria-label="Star rating">${[1, 2, 3, 4, 5].map(n => `<button type="button" role="radio" class="${n <= r.stars ? "on" : ""}" aria-checked="${n === r.stars}" aria-label="${n} star${n > 1 ? "s" : ""}" data-act="star" data-arg="${n}">${ic("i-star")}</button>`).join("")}</div>
     <label class="field">Your experience (optional)<textarea id="review-text" maxlength="1000" rows="3" placeholder="The music, the crowd, the door…">${esc(r.text)}</textarea></label>
     <div class="callout ${ms ? "pink" : ""}"><strong>${existing ? "You already reviewed this night." : ms ? "This review unlocks “" + tierName(ms) + "”." : nextMilestone() ? `${nextMilestone() - after} more after this until your next spin.` : "You’ve reached the finale."}</strong>
-      <span class="sub">${existing ? "Edits update your review. Credits and total stay the same." : "+" + CREDIT_PER_REVIEW + " credits for this new review" + (Wallet.on() ? " (up to 4 a week, nights from the last 3 weeks)." : ".")} Signed-in reviews are shared with the club anonymously.</span></div>
-    <div class="dlg-actions"><button type="button" class="btn ghost" data-act="close">Cancel</button><button class="btn" ${r.stars ? "" : "disabled"} id="review-submit">${existing ? "Update review" : ms ? "Submit & unlock spin" : "Submit review"}</button></div></form>`);
+      <span class="sub">${existing ? "Edits update your review. Credits and total stay the same." : "+" + CREDIT_PER_REVIEW + " credits for this new review" + (Wallet.on() ? " (up to 4 a week)." : ".")} Signed-in reviews are shared with the club anonymously.</span></div>
+    <div class="dlg-actions"><button type="button" class="btn ghost" data-act="close">Cancel</button><button class="btn" ${r.stars && r.loc?.state === "ok" ? "" : "disabled"} id="review-submit">${existing ? "Update review" : ms ? "Submit & unlock spin" : "Submit review"}</button></div></form>`);
 }
 function startReview(clubId) {
-  const id = +clubId, night = ui.review.night || DEMO_NIGHTS[0];
+  const id = +clubId, night = tonightKey();
   const ex = state.reviewLog.find(x => x.key === id + ":" + night);
-  ui.review = { club: id, night, stars: ex?.rating || 0, text: ex?.text || "" };
-  reviewDialog();
+  ui.review = { club: id, night, stars: ex?.rating || 0, text: ex?.text || "", loc: { state: "checking" } };
+  checkHere();
 }
-function submitReview() {
+async function submitReview() {
   const r = ui.review; if (!r.stars) return toast("Pick a star rating first.", "i-star");
+  if (r.loc?.state !== "ok") return toast("You can only rate a club while you’re there.", "i-locate");
   const key = r.club + ":" + r.night, ex = state.reviewLog.find(x => x.key === key);
-  if (ex) { ex.rating = r.stars; ex.text = r.text.trim(); }
-  else state.reviewLog.push({ key, club: r.club, night: r.night, rating: r.stars, text: r.text.trim(), at: Date.now() });
-  markReviewDay();
-  if (Wallet.on()) {
-    creditReviews(); unlockMilestones(r.club); save(); render();
+  const keepLocal = () => {
+    if (ex) { ex.rating = r.stars; ex.text = r.text.trim(); }
+    else state.reviewLog.push({ key, club: r.club, night: r.night, rating: r.stars, text: r.text.trim(), at: Date.now() });
+    markReviewDay();
+  };
+  if (Cloud.signedIn()) {
+    const b = $("#review-submit"); if (b) { b.disabled = true; b.textContent = "Checking…"; }
     const before = new Set(Wallet.items().map(x => x.id)), bal = Wallet.balance();
+    let res;
+    try { res = await Cloud.review({ club: r.club, rating: r.stars, text: r.text, pos: r.loc.pos }); }
+    catch { if (b) { b.disabled = false; b.textContent = "Try again"; } return toast("Couldn’t save your review. Check your connection.", "i-close"); }
+    if (res?.status !== "ok") {
+      r.loc = res?.status === "too_far" ? { state: "far", dist: res.distance } : res?.status === "inaccurate" ? { state: "inaccurate" } : { state: "error" };
+      return reviewDialog();
+    }
+    if (res.night) r.night = res.night;
+    keepLocal(); creditReviews(); unlockMilestones(r.club); save(); render();
+    if (!Wallet.on()) { closeDialog(); return toast("Review saved. Thanks for rating tonight!", "i-check"); }
     openDialog(`<div class="stack"><p class="eyebrow">Saving</p><h2 id="dlg-title">Counting your night…</h2><p class="sub" role="status">One moment.</p></div>`);
-    Cloud.review({ club: r.club, night: r.night, rating: r.stars, text: r.text }).then(() => Wallet.load()).then(() => {
+    Wallet.load().then(() => {
       const fresh = Wallet.items().filter(x => !before.has(x.id) && x.type === "spin"), earned = Wallet.balance() - bal;
       render();
       if (fresh.length) { confetti(); return wheelDialog(fresh.at(-1).id, earned > 0 ? `+${earned} credits earned` : ""); }
       openDialog(`<div class="stack"><p class="eyebrow">${ex ? "Review updated" : "Review saved"}</p><h2 id="dlg-title">${ex ? "Updated. Memory sharpened." : "Noted. That night counts."}</h2>
-        <p class="callout pink"><strong>${earned > 0 ? "+" + earned + " credits" : ex ? "No new credits · already counted" : "No new credits this time"}</strong>${earned > 0 || ex ? "" : `<span class="sub">Credits count for up to 4 reviews a week, for nights from the last 3 weeks.</span>`}</p>
+        <p class="callout pink"><strong>${earned > 0 ? "+" + earned + " credits" : ex ? "No new credits · already counted" : "No new credits this time"}</strong>${earned > 0 || ex ? "" : `<span class="sub">Credits count for up to 4 reviews a week.</span>`}</p>
         <p class="sub">${plural(reviewCount(), "counted review")}. ${nextMilestone() ? nextMilestone() - reviewCount() + " more to your next spin." : "You reached the 20-review finale."}</p>
         <div class="dlg-actions"><button class="btn ghost" data-act="go-close" data-arg="credits">Mystery packs</button><button class="btn" data-act="go-close" data-arg="rewards">See my progress</button></div></div>`);
     });
     return;
   }
+  keepLocal();
   const earned = creditReviews(), unlocked = unlockMilestones(r.club);
   save(); render();
-  Cloud.review({ club: r.club, night: r.night, rating: r.stars, text: r.text });
   if (unlocked.length) { confetti(); wheelDialog(unlocked.at(-1).id, earned ? `+${earned} credits earned` : ""); return; }
   openDialog(`<div class="stack"><p class="eyebrow">${ex ? "Review updated" : "Review saved"}</p><h2 id="dlg-title">${ex ? "Updated. Memory sharpened." : "Noted. That night counts."}</h2>
     <p class="callout pink"><strong>${earned ? "+" + earned + " credits" : "No new credits · already counted"}</strong></p>
@@ -2780,6 +2823,7 @@ const A = {
   "confirm-remove": a => { state.tickets = state.tickets.filter(t => t.id !== +a); save(); closeDialog(); render(); toast("Ticket removed.", "i-trash"); },
   review: a => startReview(a),
   "review-picked": () => startReview($("#review-club").value),
+  "review-here": () => checkHere(),
   star: a => { ui.review.stars = +a; ui.review.text = $("#review-text")?.value ?? ui.review.text; reviewDialog(); },
   "club-drinks": a => { ui.drinksClub = +a; ui.drinksCat = "All"; go("drinks"); },
   "map-club": a => { const c = clubById(a); ui.mapCity = c.city; ui.mapLayer = "all"; ui.mapSel = "club-" + c.id; go("map"); },
@@ -2912,7 +2956,6 @@ document.addEventListener("change", e => {
   if (t.id === "drinks-club") { ui.drinksClub = +t.value; render(); }
   if (t.id === "drinks-sort") { ui.drinksSort = t.value; render(); }
   if (t.id === "map-city") { ui.mapCity = t.value; Map2.refresh(); }
-  if (t.id === "review-night") { const ex = state.reviewLog.find(x => x.key === ui.review.club + ":" + t.value); ui.review.night = t.value; ui.review.stars = ex?.rating || 0; ui.review.text = ex?.text || ""; reviewDialog(); }
   if (t.name === "stars") syncDrinkStars();
 });
 let searchT;

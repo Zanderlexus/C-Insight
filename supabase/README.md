@@ -8,7 +8,7 @@ so the schema is reviewable and reproducible.
 |---|---|---|
 | `clubs`, `events` | everyone | the club's team (events, details) and admins |
 | `profiles` | the owner | the owner (name, username) |
-| `reviews` | the owner; everyone else only sees totals via `club_review_stats()` | the owner |
+| `reviews` | the owner; everyone else only sees totals via `club_review_stats()` | only via `submit_review`, at the club (the owner can delete) |
 | `user_state` | the owner | the owner (synced app state) |
 | `drinks` | everyone (active drinks); the club team also sees hidden ones | the club team |
 | `club_staff` | each person sees their own memberships | admins, via `grant_club_access` / `revoke_club_access` |
@@ -30,7 +30,11 @@ message each other. `my_contacts()` and `my_conversations()` give the app names,
 New messages and plan answers reach the app live through Supabase Realtime (`messages`, `plan_rsvps`, and `crew_events` for new and accepted crew requests);
 the same row-level security decides who receives them.
 
-Credits and vouchers (step 4): `my_wallet()` adds 100 credits per club night (once per club and night,
+Reviews on site: `submit_review(club, rating, text, lat, lng, accuracy)` only saves a review when the phone is
+within 150 m of the club (plus up to 150 m for GPS inaccuracy), always for tonight (a night runs until 8 am
+Berlin time). The position is not stored. Only these verified reviews earn credits.
+
+Credits and vouchers (step 4): `my_wallet()` adds 100 credits per verified club night (once per club and night,
 at most 4 a week, nights from the last 3 weeks) and the milestone spins, then returns balance, history and
 vouchers. Prizes are drawn on the server (`spin_reward`, `open_pack`). A spin can be a safe spin (always wins) or a risk spin (`p_risk`: half the segments win nothing, the others hold better prizes). Club teams check and redeem voucher
 codes at the door with `check_voucher` and `redeem_voucher`; a code works once, and redemptions are counted
