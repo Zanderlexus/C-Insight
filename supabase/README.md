@@ -31,7 +31,7 @@ New messages and plan answers reach the app live through Supabase Realtime (`mes
 the same row-level security decides who receives them.
 
 Reviews on site: `submit_review(club, rating, text, lat, lng, accuracy)` only saves a review when the phone is
-within 150 m of the club (plus up to 150 m for GPS inaccuracy), always for tonight (a night runs until 8 am
+within 40 m of the club, i.e. inside it (plus up to 40 m for GPS inaccuracy, at most 80 m; positions less accurate than 150 m are refused; migration `20261205014053_review_inside_club`), always for tonight (a night runs until 8 am
 Berlin time). The position is not stored. Only these verified reviews earn credits.
 
 Credits and vouchers (step 4): `my_wallet()` adds 100 credits per verified club night (once per club and night,

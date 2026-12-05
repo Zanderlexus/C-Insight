@@ -1853,7 +1853,7 @@ function rewards() {
     <div class="progress" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${pct}" aria-label="Progress to next milestone"><i style="width:${pct}%"></i></div>
     <div class="ladder">${MILESTONES.map(m => `<div class="rung ${n >= m ? "on" : ""}"><b class="num">${m}</b><small>${n >= m ? "Unlocked" : "reviews"}</small></div>`).join("")}</div>
     <div class="picker"><label class="field">Which club are you at?<select id="review-club">${CLUBS.map(c => `<option value="${c.id}">${esc(c.name)} · ${esc(c.city)}</option>`).join("")}</select></label><button class="btn" data-act="review-picked">${ic("i-star")}Review a club night</button></div>
-    <p class="note">You can only rate a club while you’re there: the app checks your location once and doesn’t save it. Each club night counts once.</p>
+    <p class="note">You can only rate a club while you’re inside: the app checks your location once and doesn’t save it. Each club night counts once.</p>
   </section>
   ${streakPanel()}
   <div class="section-head"><h2>Your wallet</h2><span class="pill ${spins.length ? "cyan" : ""}">${plural(spins.length, "spin")} ready</span></div>
@@ -2503,8 +2503,8 @@ const Manage = (() => {
 /* =========================================================
    Dialogs
    ========================================================= */
-// a review needs the guest to be at the club: 150 m around it, plus up to 150 m for GPS inaccuracy indoors
-const HERE_M = 150;
+// a review needs the guest to be inside the club: 40 m around it, plus up to 40 m for GPS inaccuracy indoors (same rule on the server)
+const HERE_M = 40, HERE_SLACK = 40, HERE_MAX_ACC = 150;
 function checkHere() {
   const r = ui.review, club = r.club;
   if (!CLOUD_ON) { r.loc = { state: "ok", demo: true }; return reviewDialog(); }
@@ -2513,9 +2513,9 @@ function checkHere() {
   navigator.geolocation.getCurrentPosition(pos => {
     if (ui.review !== r || r.club !== club) return;
     const pt = [pos.coords.latitude, pos.coords.longitude], acc = Math.round(pos.coords.accuracy || 0);
-    const c = clubById(club), m = kmBetween(pt, c.coord) * 1000, allowed = HERE_M + Math.min(Math.max(acc, 0), 150);
-    const near = CLUBS.filter(x => x.id !== club && kmBetween(pt, x.coord) * 1000 <= HERE_M + Math.min(acc, 150)).sort((a, b) => kmBetween(pt, a.coord) - kmBetween(pt, b.coord))[0];
-    r.loc = acc > 1000 ? { state: "inaccurate" } : m <= allowed ? { state: "ok", pos: { lat: pt[0], lng: pt[1], acc } } : { state: "far", dist: m, near: near?.id };
+    const c = clubById(club), m = kmBetween(pt, c.coord) * 1000, allowed = HERE_M + Math.min(Math.max(acc, 0), HERE_SLACK);
+    const near = CLUBS.filter(x => x.id !== club && kmBetween(pt, x.coord) * 1000 <= HERE_M + Math.min(acc, HERE_SLACK)).sort((a, b) => kmBetween(pt, a.coord) - kmBetween(pt, b.coord))[0];
+    r.loc = acc > HERE_MAX_ACC ? { state: "inaccurate" } : m <= allowed ? { state: "ok", pos: { lat: pt[0], lng: pt[1], acc } } : { state: "far", dist: m, near: near?.id };
     if ($("#review-form")) reviewDialog();
   }, err => {
     if (ui.review !== r) return;
@@ -2529,7 +2529,7 @@ function hereBox(c) {
   if (l.state === "checking") return `<p class="callout"><strong role="status">${ic("i-locate")} Checking that you’re at ${esc(c.name)}…</strong><span class="sub">Allow location when your phone asks. It’s only used for this check and isn’t saved.</span></p>`;
   const why = l.state === "far" ? `You’re ${distLabel(l.dist / 1000)} away from ${esc(c.name)}. You can only rate a club night while you’re there.`
     : l.state === "denied" ? "Location is off for this site. On iPhone: Settings › Privacy & Security › Location Services › Safari Websites › While Using. Then try again."
-    : l.state === "inaccurate" ? "Your location is too rough right now. Step near the entrance or a window and try again."
+    : l.state === "inaccurate" ? "Your location is too rough right now. Turn on Wi-Fi (it helps your phone find its spot indoors), then try again."
     : "Couldn’t get your location. Try again in a moment.";
   const other = l.near != null && clubById(l.near);
   return `<div class="callout pink"><strong>${ic("i-locate")} Only at the club</strong><span class="sub">${why}</span><div class="row start"><button type="button" class="btn ghost small" data-act="review-here">Try again</button>${other ? `<button type="button" class="btn small" data-act="review" data-arg="${other.id}">You’re at ${esc(other.name)} · rate it</button>` : ""}</div></div>`;
