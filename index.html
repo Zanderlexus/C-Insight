@@ -553,7 +553,7 @@ dialog .stack{gap:14px}
 }
 @media (max-width:860px){
   aside{display:none}
-  main{margin-left:0;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))}
+  main{margin-left:0;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-bottom:calc(116px + env(safe-area-inset-bottom,0px))}
   header.top{padding-block:16px 4px;gap:8px}
   header.top .brand{display:flex}
   header.top .brand img{width:36px;height:36px}
@@ -561,9 +561,9 @@ dialog .stack{gap:14px}
   .demo-tag{display:none}
   .credit-pill{padding:8px 12px}
   .credit-pill .lbl{display:none}
-  .tabbar{display:grid;grid-template-columns:repeat(6,1fr);position:fixed;left:0;right:0;bottom:0;z-index:20;background:#0a070cf2;backdrop-filter:blur(10px);border-top:1px solid var(--line);padding:6px max(6px,env(safe-area-inset-right,0px)) calc(6px + env(safe-area-inset-bottom,0px)) max(6px,env(safe-area-inset-left,0px))}
-  .tabbar button{display:grid;justify-items:center;gap:3px;padding:7px 2px;border:0;background:none;color:var(--muted);font-size:10.5px;border-radius:10px;min-width:0}
-  .tabbar .ic{width:23px;height:23px}
+  .tabbar{display:grid;grid-template-columns:repeat(6,1fr);position:fixed;left:0;right:0;bottom:0;z-index:20;background:#0a070cf2;backdrop-filter:blur(10px);border-top:1px solid var(--line);padding:8px max(6px,env(safe-area-inset-right,0px)) calc(10px + env(safe-area-inset-bottom,0px)) max(6px,env(safe-area-inset-left,0px))}
+  .tabbar button{display:grid;justify-items:center;gap:5px;padding:10px 2px 8px;min-height:62px;border:0;background:none;color:var(--muted);font-size:12px;font-weight:600;border-radius:12px;min-width:0}
+  .tabbar .ic{width:28px;height:28px}
   .tabbar button[aria-current="page"]{color:var(--pink)}
   .tabbar button[aria-current="page"] .ic{filter:drop-shadow(0 0 6px #ff1493aa)}
   .hero{grid-template-columns:minmax(0,1fr);padding:24px 24px 52px}
@@ -589,7 +589,7 @@ dialog .stack{gap:14px}
   .m-row .m-actions{grid-column:1/-1;justify-content:flex-start}
   .m-row.slim .m-actions{grid-column:auto}
   .safe-card .btn{grid-column:1/-1}
-  #toast{bottom:calc(92px + env(safe-area-inset-bottom,0px))}
+  #toast{bottom:calc(112px + env(safe-area-inset-bottom,0px))}
 }
 @media (max-width:520px){
   .ticket{grid-template-columns:minmax(0,1fr)}
@@ -794,7 +794,7 @@ dialog .stack{gap:14px}
     <button class="avatar-btn" data-act="go" data-arg="profile" aria-label="Open profile"><span id="avatar">A</span></button>
   </header>
   <div id="view"></div>
-  <footer>Club information for Brücks, Ritter Butzke and Kowalski comes from their official websites (researched 12 October 2026). BLAUWERK and NACHTGARTEN are fictional. Fullness, sample ratings, the demo crew and rewards are demo data; chats between signed-in friends are real. C-Insight has no partnership or live connection with any club.</footer>
+  <footer>Club information comes from the clubs’ official websites (Brücks, Ritter Butzke and Kowalski researched 12 October 2026; Alando Palais and Kleine Freiheit 5 December 2026). Fullness, sample ratings, the demo crew and rewards are demo data; chats between signed-in friends are real. C-Insight has no partnership or live connection with any club.</footer>
 </main>
 <nav class="tabbar" id="tabbar" aria-label="App navigation"></nav>
 <dialog id="modal" aria-labelledby="dlg-title"></dialog>
@@ -830,10 +830,6 @@ const CLUBS = [
       contact: "office@bruecks.club", website: "https://www.bruecks.club/", eventsUrl: "https://www.bruecks.club/events",
       sources: [{ label: "Concept & music", url: "https://www.bruecks.club/about" }, { label: "Address & contact", url: "https://www.bruecks.club/kontakt" },
         { label: "Event & admission", url: "https://www.bruecks.club/events/dynamite-main-2000er-2010er-kubik-techno-outdoor-house-16-10-2026" }] } },
-  { id: 1, name: "BLAUWERK", city: "Osnabrück", genre: "Techno", art: "g-techno", tone: "cyan", mood: 88, rating: 4.8, reviews: 96,
-    event: "Electric Motion", dow: 6, time: "23:00", price: 16, level: "Filling up", bars: [1,1,2,2,3,3,2,2], coord: [52.2745, 8.0505], drinkDelta: 0.5 },
-  { id: 2, name: "NACHTGARTEN", city: "Mainz", genre: "Hip-Hop", art: "g-hiphop", tone: "gold", mood: 79, rating: 4.5, reviews: 84,
-    event: "Good Times", dow: 6, time: "22:00", price: 10, level: "Quiet", bars: [1,1,1,2,1,1,1,1], coord: [50.0022, 8.2693], drinkDelta: 0 },
   { id: 3, name: "Ritter Butzke", city: "Berlin", genre: "Electronic", art: "g-electronic", tone: "violet", mood: 91, rating: 4.6, reviews: 112,
     event: "Berlin After Dark", dow: 6, time: "23:00", price: 18, entryAge: 18, level: "Packed", bars: [1,2,2,3,4,4,4,4], coord: [52.5030121, 13.4081361], drinkDelta: 1,
     info: { description: "A club in Berlin-Kreuzberg with an electronic music programme. When events run at the same time, one ticket gives access to all open dance floors.",
@@ -849,8 +845,16 @@ const CLUBS = [
       entry: "Ages 18 and over according to the club website; additional conditions vary by event.",
       music: "Afro House · Deep House · Melodic · Minimal · Tech House · Techno", highlights: ["Terrace", "Near Central Station", "Funktion-One sound"],
       contact: "info@kowalskistuttgart.de", website: "https://kowalskistuttgart.de/", eventsUrl: "https://kowalskistuttgart.de/",
-      sources: [{ label: "Club, music & admission", url: "https://kowalskistuttgart.de/kowa-about/" }, { label: "Address, hours & contact", url: "https://kowalskistuttgart.de/infos-contact/" }] } }
+      sources: [{ label: "Club, music & admission", url: "https://kowalskistuttgart.de/kowa-about/" }, { label: "Address, hours & contact", url: "https://kowalskistuttgart.de/infos-contact/" }] } },
+  { id: 5, name: "Alando Palais", city: "Osnabrück", genre: "Party · Charts · Theme nights", art: "g-hiphop", tone: "cyan", mood: 86, rating: null, reviews: 0,
+    event: "Alando Club Nacht", dow: 6, time: "22:00", price: 10, entryAge: 18, level: "Busy", bars: [1,1,2,3,3,4,3,3], coord: [52.2712368, 8.0562127], drinkDelta: 0,
+    info: {"label": "Official club information", "researched": "5 December 2026", "description": "Osnabrück's largest club, built into a remodelled former indoor swimming pool. Club nights, theme parties, Ü30 parties, concerts and comedy across several areas.", "address": "Pottgraben 60, 49074 Osnabrück", "hours": "Most club nights start at 22:00; Ü30 parties earlier. Check the event calendar.", "entry": "Age limits depend on the event. Check each event's entry rules.", "music": "Club nights · theme parties (90s, Schlager, Mallorca) · Ü30 · concerts and comedy", "highlights": ["Largest club in Osnabrück", "Former indoor swimming pool", "Theme parties and Ü30", "Hotel 100 m away"], "contact": "alando-palais.de/kontakt", "website": "https://alando-palais.de/", "eventsUrl": "https://alando-palais.de/club-events-osnabrueck/", "sources": [{"label": "Club & events", "url": "https://alando-palais.de/club-events-osnabrueck/"}, {"label": "Address", "url": "https://alando-palais.de/kontakt/"}, {"label": "City of Osnabrück", "url": "https://erleben.osnabrueck.de/en/experience-city/worth-seeing/alando-palais/"}]} },
+  { id: 6, name: "Kleine Freiheit", city: "Osnabrück", genre: "Pop · Hip-Hop · Electro · Live", art: "g-electronic", tone: "gold", mood: 84, rating: null, reviews: 0,
+    event: "Kleiner Freitag", dow: 4, time: "22:00", price: 5, entryAge: 18, level: "Filling up", bars: [1,1,2,2,3,3,3,2], coord: [52.2679423, 8.0587698], drinkDelta: 0,
+    info: {"label": "Official club information", "researched": "5 December 2026", "description": "A club and live venue in Osnabrück-Fledder. Every Thursday is “Kleiner Freitag” with pop, hip-hop and electro from the house DJs; weekends bring parties and live concerts.", "address": "Dammstraße 2, 49084 Osnabrück", "hours": "Event nights vary; check the calendar. Many club nights start at 22:00 or later.", "entry": "Kleiner Freitag: €5 entry. Age limits depend on the event; many club nights are 18+.", "music": "Pop · Hip-Hop · Electro on Thursdays; parties and live concerts at weekends", "highlights": ["Kleiner Freitag every Thursday", "Live concerts", "Near Brücks"], "contact": "Phone 0541 93131278", "website": "https://www.kleinefreiheit.info/", "eventsUrl": "https://www.kleinefreiheit.info/", "sources": [{"label": "Programme, address & phone", "url": "https://www.kleinefreiheit.info/"}, {"label": "Event example (18+)", "url": "https://de.ra.co/events/2455995"}]} }
 ];
+// ids of clubs that were removed; old favourites, tickets and reviews for them are dropped on load
+const GONE_CLUBS = [1, 2];
 const LEVEL_RANK = { Quiet: 1, "Filling up": 2, Busy: 3, Packed: 4 };
 function nextDate(dow, time) { const [h, m] = time.split(":").map(Number), d = new Date(); d.setSeconds(0, 0); d.setDate(d.getDate() + ((dow - d.getDay() + 7) % 7)); d.setHours(h, m); if (d < new Date(Date.now() - 6 * 3600e3)) d.setDate(d.getDate() + 7); return d; }
 CLUBS.forEach(c => { c.start = nextDate(c.dow, c.time); c.date = c.start.toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long" }) + " · " + c.time; });
@@ -944,6 +948,15 @@ function load() {
   if (!s.tab || !Array.isArray(s.tab.items)) s.tab = { night: "", items: [] };
   ["paired", "pulse", "color", "hue", "wheelRadius", "ratings", "reviewTexts", "group"].forEach(k => delete s[k]);
   s.schema = 3;
+  return pruneGone(s);
+}
+function pruneGone(s) {
+  if (!s) return s;
+  const ok = id => !GONE_CLUBS.includes(+id);
+  if (Array.isArray(s.favorites)) s.favorites = s.favorites.filter(ok);
+  if (Array.isArray(s.visited)) s.visited = s.visited.filter(ok);
+  if (Array.isArray(s.tickets)) s.tickets = s.tickets.filter(t => ok(t.club));
+  if (Array.isArray(s.reviewLog)) s.reviewLog = s.reviewLog.filter(r => ok(r.club));
   return s;
 }
 function save(opts) {
@@ -1045,7 +1058,7 @@ const Cloud = (() => {
         c.from("profiles").select("handle, display_name").eq("id", user.id).maybeSingle()
       ]);
       if (e1 || e2) throw e1 || e2;
-      state = merge(state, row?.data);
+      state = pruneGone(merge(state, row?.data));
       if (prof?.handle) state.handle = prof.handle;
       if (prof?.display_name && !(row?.data)) {
         // first sign-in on any device: keep the name chosen in the app
@@ -1144,6 +1157,8 @@ const Cloud = (() => {
   /* ---- clubs and events from the database ---- */
   function applyCatalog(cat) {
     if (!cat?.clubs?.length) return false;
+    const live = new Set(cat.clubs.map(r => r.id));
+    for (let i = CLUBS.length - 1; i >= 0; i--) if (!live.has(CLUBS[i].id)) CLUBS.splice(i, 1);
     const fmt = d => d.toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long" }) + " · " + d.toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" });
     for (const r of cat.clubs) {
       let c = clubById(r.id);
@@ -1591,7 +1606,7 @@ function clubCard(c) {
     <div class="card-body">
       <div class="row"><span class="sub">${ic("i-map")} ${esc(c.city)}${ui.me ? ` · <span class="dist">${distTo(c.coord)}</span>` : ""}</span><span class="pill num">${ic("i-star")} ${ratingText(c)}</span></div>
       <div class="event-line">${ic("i-calendar")}<span><b>${esc(c.event)}</b> · ${c.start.toLocaleDateString("en-GB", { weekday: "short" })} ${c.time}</span>${has ? `<span class="pill ok">${ic("i-tickets")}Ticket</span>` : ""}</div>
-      ${c.info ? `<p class="desc">${esc(c.info.description)}</p><span class="source-tag">Info from the official club website</span>` : `<p class="desc">${esc(c.event)} · ${esc(c.genre)}. A fictional club used to show the app.</p><span class="source-tag">Fictional demo club</span>`}
+      ${c.info ? `<p class="desc">${esc(c.info.description)}</p><span class="source-tag">Info from the official club website</span>` : `<p class="desc">${esc(c.event)} · ${esc(c.genre)}.</p><span class="source-tag">Club details coming soon</span>`}
       ${meter(c)}
       <button class="btn ghost full" data-act="go" data-arg="club-${c.id}">Explore ${esc(c.name)}</button>
     </div></article>`;
@@ -1678,9 +1693,9 @@ function clubPage(c) {
       <div class="chips">${i.highlights.map(h => `<span class="pill">${esc(h)}</span>`).join("")}</div>
       <dl class="facts">${facts.map(([k, v]) => `<div><dt>${k}</dt><dd>${esc(v)}</dd></div>`).join("")}</dl>
       <div class="row start">${safeUrl(i.website) ? `<a class="btn" href="${esc(safeUrl(i.website))}" target="_blank" rel="noopener noreferrer">Club website ${ic("i-ext")}</a>` : ""}${safeUrl(i.eventsUrl) ? `<a class="btn ghost" href="${esc(safeUrl(i.eventsUrl))}" target="_blank" rel="noopener noreferrer">Real events & tickets ${ic("i-ext")}</a>` : ""}<button class="btn ghost" data-act="map-club" data-arg="${c.id}">${ic("i-map")}Show on night map</button></div>
-      <p class="sources"><span>Sources:</span>${(i.sources || []).filter(x => safeUrl(x.url)).map(x => `<a href="${esc(x.url)}" target="_blank" rel="noopener noreferrer">${esc(x.label)}</a>`).join("")}<span>Researched 12 October 2026. Check hours and entry rules with the club before you go.</span></p>
+      <p class="sources"><span>Sources:</span>${(i.sources || []).filter(x => safeUrl(x.url)).map(x => `<a href="${esc(x.url)}" target="_blank" rel="noopener noreferrer">${esc(x.label)}</a>`).join("")}<span>Researched ${esc(i.researched || "12 October 2026")}. Check hours and entry rules with the club before you go.</span></p>
     </section>`
-    : `<section class="panel stack"><p class="eyebrow">Demo club</p><p class="sub">${esc(c.name)} is fictional. There is no real address, opening hours or club information.</p><div><button class="btn ghost" data-act="map-club" data-arg="${c.id}">${ic("i-map")}Show example pin on map</button></div></section>`}
+    : `<section class="panel stack"><p class="eyebrow">Club details</p><p class="sub">The team of ${esc(c.name)} hasn’t added address, opening hours or club information yet.</p><div><button class="btn ghost" data-act="map-club" data-arg="${c.id}">${ic("i-map")}Show on map</button></div></section>`}
   <div class="two">
     <div class="stack" style="gap:22px">
       <section class="panel stack"><div class="row"><h2>The feel of the night</h2><span class="pill pink">Demo</span></div>${meter(c, true)}<p class="note">Illustrative trend from quiet to packed. C-Insight never shows individual guest counts.</p></section>
@@ -1927,7 +1942,7 @@ setInterval(() => $$("[data-countdown]").forEach(el => (el.textContent = untilTe
    self-drawn schematic map as the fallback (offline, or inside claude.ai).
    ========================================================= */
 const REAL_MAP = true; // the claude.ai build sets this to false: that host blocks map tiles
-const MAP_CITIES = { "Osnabrück": [52.2735, 8.052], Berlin: [52.505, 13.405], Stuttgart: [48.7848, 9.1785], Mainz: [50.001, 8.271] };
+const MAP_CITIES = { "Osnabrück": [52.2735, 8.052], Berlin: [52.505, 13.405], Stuttgart: [48.7848, 9.1785] };
 const GERMANY = [[55.05,8.4],[54.9,8.68],[54.8,9.43],[54.8,9.93],[54.6,10.05],[54.45,10.2],[54.35,10.15],[54.45,11.1],[54.0,10.85],[53.95,11.3],[53.9,11.45],[54.18,12.1],[54.45,12.5],[54.65,13.4],[54.5,13.7],[54.1,13.9],[53.95,14.25],[53.5,14.2],[53.0,14.35],[52.5,14.6],[52.1,14.7],[51.8,14.75],[51.5,14.95],[51.15,14.95],[50.9,14.8],[50.85,14.3],[50.75,13.9],[50.4,12.9],[50.25,12.5],[50.3,12.1],[50.1,12.1],[49.7,12.5],[49.55,12.6],[49.0,13.8],[48.75,13.85],[48.57,13.45],[48.3,13.0],[47.85,12.97],[47.55,12.95],[47.6,12.3],[47.57,11.4],[47.42,10.98],[47.55,10.4],[47.55,10.2],[47.55,9.7],[47.65,9.2],[47.6,8.8],[47.57,7.6],[48.0,7.55],[48.58,7.8],[48.9,8.2],[49.05,8.2],[49.2,7.05],[49.45,6.4],[49.55,6.35],[50.1,6.1],[50.4,6.0],[50.8,6.05],[51.0,5.95],[51.4,6.2],[51.85,6.0],[52.15,7.05],[52.6,7.05],[53.2,7.2],[53.35,7.2],[53.55,8.1],[53.87,8.7],[54.0,8.85],[54.3,8.85],[54.5,8.9],[54.9,8.6]];
 const RIVERS = [[[47.57,7.6],[48.6,7.8],[49.0,8.2],[49.5,8.45],[50.0,8.3],[50.4,7.6],[50.94,6.96],[51.45,6.7],[51.85,6.1]],[[50.9,14.2],[51.05,13.74],[51.8,12.2],[52.1,11.65],[53.0,11.9],[53.5,10.0],[53.87,8.7]],[[47.95,8.5],[48.4,9.99],[48.75,11.4],[49.0,12.1],[48.57,13.45]],[[50.0,8.3],[50.1,8.68],[49.8,9.9],[49.9,10.9]],[[53.0,14.35],[52.5,14.6],[51.8,14.75]]];
 const REF_CITIES = [["Hamburg",53.55,9.99],["Munich",48.14,11.58],["Cologne",50.94,6.96],["Frankfurt",50.11,8.68],["Dresden",51.05,13.74],["Leipzig",51.34,12.37],["Hannover",52.37,9.73],["Düsseldorf",51.23,6.78],["Nuremberg",49.45,11.08],["Bremen",53.08,8.8],["Dortmund",51.51,7.47]];
@@ -2235,7 +2250,7 @@ const Map2 = (() => {
   function note() {
     const n = $("#map-note"); if (!n) return;
     n.textContent = active === Real
-      ? "Street map by OpenFreeMap, data © OpenStreetMap contributors. Brücks, Ritter Butzke and Kowalski are at their real addresses; BLAUWERK, NACHTGARTEN and crew pins are examples. Your location is only used on this phone."
+      ? "Street map by OpenFreeMap, data © OpenStreetMap contributors. Clubs are at their real addresses; crew pins are examples. Your location is only used on this phone."
       : "Offline map drawn in the app: borders, rivers and street texture are schematic. Use Directions for the exact address. Crew pins are examples.";
   }
   function useSchem() { active = Schem; Schem.init(); note(); }

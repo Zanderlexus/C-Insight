@@ -44,6 +44,10 @@ per club for billing.
 
 The seed migration `20261201201100_seed_clubs_and_events` (5 clubs and 16 weeks of demo
 events) is stored in the project and is not repeated here.
+`20261205013227_real_osnabrueck_clubs` removes the two fictional clubs (ids 1 and 2) and adds
+Alando Palais (5) and Kleine Freiheit (6) in Osnabrück, with event dates from their own calendars
+(prices are examples, so those events are marked demo). The app drops old favourites, tickets and
+reviews for ids 1 and 2 (`GONE_CLUBS` in index.html).
 
 ## Before launch
 
