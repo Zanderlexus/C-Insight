@@ -865,7 +865,8 @@ def make_audio(path):
         add(np.sin(2 * np.pi * (90 * np.exp(-tt * 9) + 40) * tt) * np.exp(-tt * 9), t0, g)
 
     def bell(t0, f=1568, g=0.08):
-        add(tone(f, 0.8, "sine", 5) + 0.5 * tone(f * 2.76, 0.4, "sine", 9), t0, g)
+        add(tone(f, 0.8, "sine", 5), t0, g)
+        add(tone(f * 2.76, 0.4, "sine", 9), t0, g * 0.5)
 
     def squeak(t0, g=0.12):
         tt = np.arange(int(0.18 * SR)) / SR
