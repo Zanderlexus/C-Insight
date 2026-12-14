@@ -355,7 +355,7 @@ textarea{resize:vertical}
 .bubble b.from{display:block;font-size:12px;color:var(--cyan)}
 .bubble small{display:block;font-size:11px;color:var(--muted);margin-top:4px}
 .bubble.own{align-self:flex-end;background:var(--pink);color:var(--on-pink);border-color:var(--pink);border-radius:16px 16px 4px 16px}
-.bubble.own small{color:#5b0f34}
+.bubble.own small{color:#3a0720}
 .bubble.sys{align-self:center;background:#5fe0a012;border-color:#5fe0a044;color:var(--ok);border-radius:12px;text-align:center;font-size:14px}
 .plan-card{align-self:flex-end;width:min(330px,92%);border-radius:18px;overflow:hidden;border:1px solid var(--pink-line);background:var(--panel-2)}
 .plan-card .plan-top{padding:14px 16px;display:grid;gap:4px}
@@ -494,7 +494,7 @@ textarea{resize:vertical}
 .check.terms{align-items:flex-start;line-height:1.45}.check.terms input{margin-top:3px;flex-shrink:0}
 .check .link,.note .link{display:inline;padding:0;font-size:inherit}
 .legal{max-width:78ch}.legal h1{font-size:clamp(28px,5vw,40px);margin:4px 0 10px}.legal h2{font-size:18px;margin:22px 0 6px}.legal p{color:var(--fg);line-height:1.6;margin:0 0 8px}
-.legal-nav{margin:6px 0 8px}.legal-nav [aria-current]{border-color:var(--cyan);color:var(--cyan)}
+.legal ul{margin:0 0 8px;padding-left:20px;line-height:1.6}.legal-nav{margin:6px 0 8px}.legal-nav [aria-current]{border-color:var(--cyan);color:var(--cyan)}
 mark.todo{background:#ffc45c33;color:var(--gold);border-radius:4px;padding:0 4px}
 .age-gate{position:fixed;inset:0;z-index:200;background:#050307f2;display:grid;place-items:center;padding:24px 16px;overflow:auto}
 .age-gate .panel{max-width:420px;width:100%;text-align:center}
@@ -546,7 +546,7 @@ dialog .stack{gap:14px}
 .dlg-actions{display:flex;gap:10px;flex-wrap:wrap;justify-content:flex-end}
 .dlg-actions .btn{flex:1 1 140px}
 .star-row{display:flex;gap:8px}
-.star-row button,.star-row .star-opt{flex:1;min-height:52px;border-radius:12px;border:1px solid var(--line-strong);background:var(--panel-2);color:#5c4f58;display:grid;place-items:center;padding:0}
+.star-row button,.star-row .star-opt{flex:1;min-height:52px;border-radius:12px;border:1px solid var(--line-strong);background:var(--panel-2);color:#857680;display:grid;place-items:center;padding:0}
 .star-row .ic{width:26px;height:26px;fill:currentColor;stroke:none}
 .star-row button.on,.star-row .star-opt.on{color:var(--gold);border-color:#ffc45c88;background:#ffc45c14}
 .star-row label{flex:1;display:flex}
@@ -804,7 +804,7 @@ dialog .stack{gap:14px}
     <button class="avatar-btn" data-act="go" data-arg="profile" aria-label="Open profile"><span id="avatar">A</span></button>
   </header>
   <div id="view"></div>
-  <footer>Club information comes from the clubs’ official websites (Brücks, Ritter Butzke and Kowalski researched 12 October 2026; Alando Palais and Kleine Freiheit 5 December 2026). Fullness, sample ratings, the demo crew and rewards are demo data; chats between signed-in friends are real. C-Insight is independent and has no partnership or live connection with any club; all information without guarantee. Ages 18+.<div class="legal-links"><a href="#imprint">Impressum</a><a href="#privacy">Datenschutz</a><a href="#terms">Nutzungsbedingungen</a></div></footer>
+  <footer>Club information comes from the clubs’ official websites (Brücks, Ritter Butzke and Kowalski researched 12 October 2026; Alando Palais and Kleine Freiheit 5 December 2026). Fullness levels, the demo crew and example events are demo data; ratings only come from real C-Insight guests who were at the club; chats between signed-in friends are real. C-Insight is independent and has no partnership or live connection with any club; all information without guarantee. Ages 18+.<div class="legal-links"><a href="#imprint">Impressum</a><a href="#privacy">Datenschutz</a><a href="#terms">Nutzungsbedingungen</a></div></footer>
 </main>
 <nav class="tabbar" id="tabbar" aria-label="App navigation"></nav>
 <dialog id="modal" aria-labelledby="dlg-title"></dialog>
@@ -831,7 +831,7 @@ const FLAME = '<svg viewBox="0 0 32 40" aria-hidden="true"><path d="M18 1C20 11 
 
 /* ---------- data: clubs ---------- */
 const CLUBS = [
-  { id: 0, name: "Brücks", city: "Osnabrück", genre: "Mixed Music · Electronic", art: "g-electronic", tone: "pink", mood: 94, rating: 4.7, reviews: 128,
+  { id: 0, name: "Brücks", city: "Osnabrück", genre: "Mixed Music · Electronic", art: "g-electronic", tone: "pink", mood: 94, rating: null, reviews: 0,
     event: "After Hours", dow: 5, time: "22:00", price: 14, entryAge: 20, level: "Busy", bars: [1,2,2,3,4,4,3,3], coord: [52.2684896, 8.0598211], drinkDelta: 0,
     info: { description: "Warehouse and street-inspired setting with two areas: mixed music in the main area and electronic music in Kubik. DJ sets blend different genres with influences from hip-hop culture.",
       address: "Frankenstraße 25a, 49082 Osnabrück", hours: "Hours vary by event; check the official event calendar for start times.",
@@ -840,7 +840,7 @@ const CLUBS = [
       contact: "office@bruecks.club", website: "https://www.bruecks.club/", eventsUrl: "https://www.bruecks.club/events",
       sources: [{ label: "Concept & music", url: "https://www.bruecks.club/about" }, { label: "Address & contact", url: "https://www.bruecks.club/kontakt" },
         { label: "Event & admission", url: "https://www.bruecks.club/events/dynamite-main-2000er-2010er-kubik-techno-outdoor-house-16-10-2026" }] } },
-  { id: 3, name: "Ritter Butzke", city: "Berlin", genre: "Electronic", art: "g-electronic", tone: "violet", mood: 91, rating: 4.6, reviews: 112,
+  { id: 3, name: "Ritter Butzke", city: "Berlin", genre: "Electronic", art: "g-electronic", tone: "violet", mood: 91, rating: null, reviews: 0,
     event: "Berlin After Dark", dow: 6, time: "23:00", price: 18, entryAge: 18, level: "Packed", bars: [1,2,2,3,4,4,4,4], coord: [52.5030121, 13.4081361], drinkDelta: 1,
     info: { description: "A club in Berlin-Kreuzberg with an electronic music programme. When events run at the same time, one ticket gives access to all open dance floors.",
       address: "Ritterstraße 24–27, 10969 Berlin", hours: "Check the official event calendar for each event’s start time and opening hours.",
@@ -848,7 +848,7 @@ const CLUBS = [
       music: "Electronic music; line-ups and styles vary by event.", highlights: ["Multiple dance floors depending on the event", "Step-reduced access", "Toilets with accessibility features"],
       contact: "info@ritterbutzke.de", website: "https://club.ritterbutzke.com/", eventsUrl: "https://club.ritterbutzke.com/events",
       sources: [{ label: "Club & programme", url: "https://club.ritterbutzke.com/" }, { label: "Admission, address & access", url: "https://club.ritterbutzke.com/kontakt" }] } },
-  { id: 4, name: "Kowalski", city: "Stuttgart", genre: "House · Techno", art: "g-house", tone: "pink", mood: 87, rating: 4.7, reviews: 103,
+  { id: 4, name: "Kowalski", city: "Stuttgart", genre: "House · Techno", art: "g-house", tone: "pink", mood: 87, rating: null, reviews: 0,
     event: "Stuttgart Sessions", dow: 5, time: "23:00", price: 15, entryAge: 18, level: "Busy", bars: [1,1,2,2,3,3,3,3], coord: [48.7848116, 9.1784692], drinkDelta: 0.5,
     info: { description: "An electronic music club near Stuttgart Central Station. International acts and local residents bring house and techno, with a terrace for the warmer months.",
       address: "Kriegsbergstraße 28, 70174 Stuttgart", hours: "Friday and Saturday from 23:00. Terrace and garden opening depends on the season, weather and event.",
@@ -880,14 +880,14 @@ function untilText(d) {
 
 /* ---------- data: drinks ---------- */
 const DRINKS = [
-  { id: "water", name: "Still water", category: "Alcohol-free", size: "330 ml", price: 3.5, art: "d-water", glow: "#35e6ff55", alc: false, fizz: false, description: "Chilled still mineral water.", score: 4.5, count: 24 },
-  { id: "cola", name: "Cola", category: "Alcohol-free", size: "330 ml", price: 4, art: "d-cola", glow: "#ff6a3d50", alc: false, fizz: true, description: "Classic cola, served over ice.", score: 4.2, count: 38 },
-  { id: "lime", name: "Lime & mint fizz", category: "Mocktails", size: "300 ml", price: 7, art: "d-lime", glow: "#5fe0a055", alc: false, fizz: true, description: "Lime, fresh mint and sparkling water. 0% alcohol.", score: 4.8, count: 52 },
-  { id: "berry", name: "Berry sunset", category: "Mocktails", size: "300 ml", price: 7.5, art: "d-berry", glow: "#ff3d9a55", alc: false, fizz: false, description: "Mixed berries, lemon and soda. 0% alcohol.", score: 4.7, count: 41 },
-  { id: "beer", name: "Draft pilsner", category: "Beer", size: "330 ml", price: 5, art: "d-beer", glow: "#ffc45c55", alc: true, fizz: true, description: "Crisp draft pilsner.", score: 4.3, count: 62 },
-  { id: "zero", name: "Alcohol-free beer", category: "Alcohol-free", size: "330 ml", price: 5, art: "d-zero", glow: "#ffc45c40", alc: false, fizz: true, description: "A refreshing alcohol-free option.", score: 4.4, count: 28 },
-  { id: "gin", name: "Gin & tonic", category: "Cocktails", size: "250 ml", price: 10, art: "d-gin", glow: "#8fd8ff50", alc: true, fizz: true, description: "Gin, tonic and a citrus garnish.", score: 4.6, count: 57 },
-  { id: "mojito", name: "Mojito", category: "Cocktails", size: "300 ml", price: 11, art: "d-mojito", glow: "#9be15d50", alc: true, fizz: false, description: "White rum, lime, mint and soda.", score: 4.7, count: 73 }
+  { id: "water", name: "Still water", category: "Alcohol-free", size: "330 ml", price: 3.5, art: "d-water", glow: "#35e6ff55", alc: false, fizz: false, description: "Chilled still mineral water.", score: null, count: 0 },
+  { id: "cola", name: "Cola", category: "Alcohol-free", size: "330 ml", price: 4, art: "d-cola", glow: "#ff6a3d50", alc: false, fizz: true, description: "Classic cola, served over ice.", score: null, count: 0 },
+  { id: "lime", name: "Lime & mint fizz", category: "Mocktails", size: "300 ml", price: 7, art: "d-lime", glow: "#5fe0a055", alc: false, fizz: true, description: "Lime, fresh mint and sparkling water. 0% alcohol.", score: null, count: 0 },
+  { id: "berry", name: "Berry sunset", category: "Mocktails", size: "300 ml", price: 7.5, art: "d-berry", glow: "#ff3d9a55", alc: false, fizz: false, description: "Mixed berries, lemon and soda. 0% alcohol.", score: null, count: 0 },
+  { id: "beer", name: "Draft pilsner", category: "Beer", size: "330 ml", price: 5, art: "d-beer", glow: "#ffc45c55", alc: true, fizz: true, description: "Crisp draft pilsner.", score: null, count: 0 },
+  { id: "zero", name: "Alcohol-free beer", category: "Alcohol-free", size: "330 ml", price: 5, art: "d-zero", glow: "#ffc45c40", alc: false, fizz: true, description: "A refreshing alcohol-free option.", score: null, count: 0 },
+  { id: "gin", name: "Gin & tonic", category: "Cocktails", size: "250 ml", price: 10, art: "d-gin", glow: "#8fd8ff50", alc: true, fizz: true, description: "Gin, tonic and a citrus garnish.", score: null, count: 0 },
+  { id: "mojito", name: "Mojito", category: "Cocktails", size: "300 ml", price: 11, art: "d-mojito", glow: "#9be15d50", alc: true, fizz: false, description: "White rum, lime, mint and soda.", score: null, count: 0 }
 ];
 const DRINK_CATS = [["All", "i-spark"], ["Alcohol-free", "i-water"], ["Mocktails", "i-mocktail"], ["Beer", "i-beer"], ["Cocktails", "p-cocktail"]];
 const drinkById = id => DRINKS.find(d => d.id === id) || CLUBS.flatMap(c => c.menu || []).find(d => d.id === id);
@@ -1695,7 +1695,7 @@ function discover() {
     <div class="section-head"><h2>Pick your floor</h2><span class="pill">Demo preview</span></div>
     <div class="disc-tools">
       <label class="field">Search<input type="search" id="search" placeholder="Club, city, genre or event" value="${esc(ui.search)}" autocomplete="off"></label>
-      <label class="field sort">Sort<select id="sort">${[["picks", "Your picks"], ["date", "Next event"], ["rating", "Top rated"], ["busy", "Busiest now"]].map(([v, l]) => `<option value="${v}" ${ui.sort === v ? "selected" : ""}>${l}</option>`).join("")}</select></label>
+      <label class="field sort">Sort<select id="sort">${[["picks", "Your picks"], ["date", "Next event"], ["rating", "Top rated"], ["busy", "Busiest (example)"]].map(([v, l]) => `<option value="${v}" ${ui.sort === v ? "selected" : ""}>${l}</option>`).join("")}</select></label>
     </div>
     <div class="chips" role="group" aria-label="Filter by city">${cities.map(f => `<button class="chip" data-act="filter" data-arg="${f}" aria-pressed="${f === ui.filter}">${f === "Favourites" ? `${ic("i-heart")} Favourites (${state.favorites.length})` : f}</button>`).join("")}</div>
     <div class="club-grid" id="clubgrid">${clubList()}</div>
@@ -1732,6 +1732,7 @@ function clubPage(c) {
         <div class="mood-row" role="group" aria-label="Your mood">${[["calm", "m-calm", "Calm"], ["good", "m-good", "Good"], ["energetic", "m-energetic", "Energetic"]].map(([m, g, l]) => `<button data-act="mood" data-arg="${m}" data-club="${c.id}" aria-pressed="${myMood === m}">${ic(g)}${l}</button>`).join("")}</div>
         <button class="btn full" data-act="review" data-arg="${c.id}">${ic("i-star")}${myReviews.length ? "Rate tonight here" : "At the club? Rate tonight · earn 100 credits"}</button>
         <button class="btn ghost full" data-act="club-drinks" data-arg="${c.id}">${ic("i-drinks")}Drink menu & ratings</button>
+        <p class="note">Ratings only come from signed-in guests whose location was checked at the club. Every rating earns the same 100 credits, good or bad.</p>
       </section>
     </div>
     <section class="panel stack"><p class="eyebrow">Demo event</p><h2>${esc(c.event)}</h2><p class="sub">${esc(c.date)}<br>${esc(c.genre)} · Ages ${c.entryAge || 18}+</p>
@@ -1775,7 +1776,7 @@ function streakPanel() {
   return `<section class="panel streak"><div class="flame ${s.cur ? "lit" : ""}">${FLAME}</div>
     <div class="stack" style="gap:6px"><p class="eyebrow">Your review streak</p><h2 class="num">${plural(s.cur, "day")} <span class="sub" style="font-size:16px">on fire</span></h2>
     <p class="sub">${s.done ? "Today counts. Come back tomorrow to keep the flame." : "Rate a club night or a drink today to " + (s.cur ? "keep your flame." : "light your flame.")}</p><p class="note">Best run: ${plural(s.best, "day")} · one step per day, Berlin time · no purchase or drinking required.</p></div>
-    <div class="week" aria-label="Last seven days">${Array.from({ length: 7 }, (_, i) => { const d = shiftDay(s.today, i - 6), on = s.set.has(d);
+    <div class="week" role="img" aria-label="Last seven days">${Array.from({ length: 7 }, (_, i) => { const d = shiftDay(s.today, i - 6), on = s.set.has(d);
       return `<span class="${on ? "done" : ""} ${d === s.today ? "today" : ""}" title="${d}: ${on ? "reviewed" : "no review"}">${new Date(d + "T12:00:00Z").toLocaleDateString("en-GB", { weekday: "narrow" })}<i>${on ? "✓" : +d.slice(-2)}</i></span>`; }).join("")}</div></section>`;
 }
 function drinkStats(d) {
@@ -1990,35 +1991,44 @@ function imprintText() {
   <h2>Verantwortlich für den Inhalt nach § 18 Abs. 2 MStV</h2><p>${lv(LEGAL.name)}, Anschrift wie oben.</p>
   <h2>Kontaktstelle nach dem Digital Services Act</h2><p>Behörden und Nutzer erreichen uns für Fragen nach Art. 11 und 12 DSA unter ${lv(LEGAL.email)}, auf Deutsch oder Englisch. Inhalte und Personen in Chats lassen sich direkt in der App melden.</p>
   <h2>Verbraucherstreitbeilegung</h2><p>Wir sind nicht verpflichtet und nicht bereit, an Streitbeilegungsverfahren vor einer Verbraucherschlichtungsstelle teilzunehmen.</p>
-  <h2>Hinweis zu den Clubs</h2><p>C-Insight ist ein unabhängiges Angebot. Wir sind mit den gezeigten Clubs nicht verbunden und keine offiziellen Partner. Namen und Marken gehören ihren Inhabern. Angaben zu Clubs, Öffnungszeiten, Events und Preisen stammen aus öffentlichen Quellen und erfolgen ohne Gewähr.</p>`;
+  <h2>Bewertungen</h2><p>Bewertungen in C-Insight stammen nur von angemeldeten Personen, deren Standort beim Bewerten im Club geprüft wurde. Wir kaufen keine Bewertungen und erfinden keine. Für eine Bewertung gibt es Credits; das beeinflusst nicht, ob sie gut oder schlecht ausfällt.</p>
+  <h2>Hinweis zu den Clubs</h2><p>C-Insight ist ein unabhängiges Angebot. Wir sind mit den gezeigten Clubs nicht verbunden und keine offiziellen Partner. Namen und Marken gehören ihren Inhabern. Angaben zu Clubs, Öffnungszeiten, Events und Preisen stammen aus öffentlichen Quellen und erfolgen ohne Gewähr.</p>
+  <h2>Bildrechte und Lizenzen</h2><p>Logo, App-Icons, Club- und Getränke-Illustrationen sind für C-Insight selbst erstellt. Es werden keine Fotos Dritter verwendet. Genutzte Software und Daten:</p>
+  <ul><li>Schriften DM Sans, Space Grotesk und JetBrains Mono: SIL Open Font License 1.1</li><li>MapLibre GL JS: BSD-3-Clause</li><li>supabase-js: MIT-Lizenz</li><li>qrcode-generator: MIT-Lizenz</li><li>jsQR: Apache License 2.0</li><li>Kartendaten: © OpenStreetMap-Mitwirkende, ODbL; Kartenstil und Kacheln: OpenFreeMap, OpenMapTiles</li></ul>
+  <h2>Barrierefreiheit</h2><p>Wir möchten, dass alle C-Insight nutzen können. Die App ist mit Tastatur und Screenreader bedienbar, hat ausreichende Farbkontraste, beschriftete Schaltflächen und Formulare und reduziert Animationen, wenn du das in deinem Gerät eingestellt hast. Stößt du trotzdem auf eine Barriere, schreib uns an ${lv(LEGAL.email)}.</p>`;
 }
 function privacyText() {
   return `<p>Wir nehmen den Schutz deiner Daten ernst. Hier steht, welche Daten C-Insight verarbeitet, warum und wie lange. C-Insight nutzt keine Werbung, kein Tracking und keine Analyse-Dienste und setzt keine Cookies.</p>
   <h2>1. Verantwortlicher</h2>${legalAddress()}
   <h2>2. Aufruf der App (Hosting)</h2><p>Die App wird über GitHub Pages bereitgestellt (GitHub, Inc., 88 Colin P. Kelly Jr. St., San Francisco, CA 94107, USA). Beim Aufruf verarbeitet GitHub technisch notwendige Daten wie IP-Adresse, Zeitpunkt und Browser-Kennung, um die App auszuliefern und vor Missbrauch zu schützen. Rechtsgrundlage ist Art. 6 Abs. 1 lit. f DSGVO (berechtigtes Interesse an einer sicheren Bereitstellung). GitHub ist nach dem EU-US Data Privacy Framework zertifiziert. Schriften und Programmbibliotheken werden von unserem eigenen Server geladen, nicht von Google oder anderen Anbietern.</p>
-  <h2>3. Speicherung auf deinem Gerät</h2><p>Ohne Konto speichert die App deine Einstellungen, Favoriten, Demo-Tickets, Bewertungen und deinen Drink-Tab nur im Speicher deines Browsers (Local Storage) und legt einen Offline-Zwischenspeicher an. Diese Daten verlassen dein Gerät nicht. Du kannst sie jederzeit über „Reset demo“ oder die Browser-Einstellungen löschen. Rechtsgrundlage ist § 25 Abs. 2 Nr. 2 TDDDG (unbedingt erforderlich für die von dir genutzte Funktion).</p>
+  <h2>3. Cookies und Speicherung auf deinem Gerät</h2><p>C-Insight setzt keine Cookies. Die App nutzt den Speicher deines Browsers (Local Storage) und einen Offline-Zwischenspeicher, aber nur für Dinge, die für die App nötig sind:</p>
+  <ul><li>deine App-Daten (Einstellungen, Favoriten, Demo-Tickets, Bewertungen, Drink-Tab, Demo-Chats)</li><li>deine Bestätigung, dass du 18 oder älter bist</li><li>deine Wahl, ob die Straßenkarte geladen werden darf</li><li>wenn du angemeldet bist: deine Anmeldung (Sitzungs-Token von Supabase)</li><li>die Club- und Eventliste und die App-Dateien, damit die App auch offline startet</li></ul>
+  <p>Ohne Konto verlassen diese Daten dein Gerät nicht. Du kannst sie jederzeit über „Reset demo“, durch Abmelden oder in den Browser-Einstellungen löschen. Rechtsgrundlage ist § 25 Abs. 2 Nr. 2 TDDDG (unbedingt erforderlich für den von dir gewünschten Dienst). Deshalb gibt es keinen Cookie-Banner. Für das Einzige, was nicht unbedingt nötig ist, die Straßenkarte, fragen wir dich vorher (siehe Punkt 7).</p>
   <h2>4. Konto</h2><p>Wenn du dich anmeldest, speichern wir deine E-Mail-Adresse, deinen Benutzernamen, deinen Anzeigenamen, den Zeitpunkt deiner Bestätigung, dass du mindestens 18 Jahre alt bist, und die Version der akzeptierten Nutzungsbedingungen. Außerdem synchronisieren wir deine App-Daten (z. B. Favoriten, Tickets, Rewards, Drink-Tab), damit du sie auf allen Geräten hast. Anmelde-Codes schicken wir per E-Mail. Dienstleister ist Supabase Inc. (970 Toa Payoh North #07-04, Singapur); die Daten liegen auf Servern in der EU (Irland). Mit Supabase besteht ein Vertrag zur Auftragsverarbeitung nach Art. 28 DSGVO. Rechtsgrundlage ist Art. 6 Abs. 1 lit. b DSGVO (Vertrag über die Nutzung der App).</p>
   <h2>5. Chats und Crew</h2><p>Freundschaftsanfragen, Freundeslisten, Gruppen, Nachrichten und Antworten auf Nachtpläne speichern wir, damit sie bei den Personen im Chat ankommen. Nur Mitglieder eines Chats können ihn lesen. Nachrichten bleiben gespeichert, bis der Chat für alle Mitglieder gelöscht ist oder du dein Konto löschst. Rechtsgrundlage ist Art. 6 Abs. 1 lit. b DSGVO.</p>
   <h2>6. Bewertungen und Standort</h2><p>Bewerten kannst du einen Club nur, wenn du gerade dort bist. Dafür fragt die App nur in diesem Moment nach deinem Standort (GPS). Die Koordinaten werden einmal an unseren Server geschickt, um die Entfernung zum Club zu prüfen, und danach nicht gespeichert. Gespeichert werden nur die Bewertung, dein Text und der Zeitpunkt der Prüfung. Andere Personen sehen nur den Durchschnitt aller Bewertungen, nicht wer was geschrieben hat. Die Standortfreigabe kannst du in deinem Browser jederzeit entziehen. Rechtsgrundlage ist deine Einwilligung (Art. 6 Abs. 1 lit. a DSGVO).</p>
-  <h2>7. Karte</h2><p>Wenn du die Karte öffnest, lädt die App Kartenbilder von OpenFreeMap (tiles.openfreemap.org). Dabei wird deine IP-Adresse an diesen Dienst übertragen. Kartendaten © OpenStreetMap-Mitwirkende. Tippst du auf „Route“, öffnet sich Google Maps; dann gelten die Datenschutzbestimmungen von Google. Rechtsgrundlage ist Art. 6 Abs. 1 lit. f DSGVO (Anzeige einer Karte auf deinen Wunsch).</p>
+  <h2>7. Karte</h2><p>Standardmäßig zeigt die App eine selbst gezeichnete Karte, für die keine Daten an andere übertragen werden. Erst wenn du auf „Load street map“ tippst, lädt die App Kartenbilder von OpenFreeMap (tiles.openfreemap.org). Dabei wird deine IP-Adresse an diesen Dienst übertragen. Kartendaten © OpenStreetMap-Mitwirkende. Deine Wahl wird auf deinem Gerät gespeichert; mit „Switch street map off“ unter der Karte widerrufst du sie. Tippst du auf „Directions“, öffnet sich Google Maps in einem neuen Fenster; dann gelten die Datenschutzbestimmungen von Google. Rechtsgrundlage ist deine Einwilligung (Art. 6 Abs. 1 lit. a DSGVO, § 25 Abs. 1 TDDDG).</p>
   <h2>8. Kamera</h2><p>Zum Scannen von QR-Codes (Profile, Gutscheine an der Tür) nutzt die App deine Kamera nur, solange der Scanner offen ist. Die Bilder werden ausschließlich auf deinem Gerät ausgewertet und nicht gespeichert oder hochgeladen.</p>
   <h2>9. Melden und Blockieren</h2><p>Wenn du eine Person meldest, speichern wir den Grund, deine optionale Notiz und als Beleg bis zu 20 der letzten Nachrichten dieser Person aus dem betreffenden Chat. Nur das C-Insight-Team sieht Meldungen. Wir löschen sie spätestens 12 Monate nach Abschluss der Prüfung. Blockierungen speichern wir, bis du sie aufhebst. Rechtsgrundlage ist Art. 6 Abs. 1 lit. c DSGVO in Verbindung mit Art. 16 DSA sowie Art. 6 Abs. 1 lit. f DSGVO (Schutz unserer Nutzer).</p>
   <h2>10. Rewards und Gutscheine</h2><p>Credits, Spins und Gutscheine verwalten wir auf unserem Server, damit sie nicht manipuliert werden können. Wird ein Gutschein an der Tür eingelöst, sieht das Club-Team den Gutschein und dessen Status, aber nicht dein Profil.</p>
-  <h2>11. Speicherdauer</h2><p>Wir speichern Daten nur so lange, wie es für den jeweiligen Zweck nötig ist. Löschst du dein Konto, löschen wir alle Kontodaten sofort, mit Ausnahme von Meldungen (siehe Punkt 9), soweit diese noch geprüft werden.</p>
-  <h2>12. Deine Rechte</h2><p>Du hast das Recht auf Auskunft (Art. 15 DSGVO), Berichtigung (Art. 16), Löschung (Art. 17), Einschränkung der Verarbeitung (Art. 18), Datenübertragbarkeit (Art. 20) und Widerspruch (Art. 21). Eine Einwilligung kannst du jederzeit für die Zukunft widerrufen. Schreib uns dafür an ${lv(LEGAL.email)}. Dein Konto kannst du jederzeit selbst im Profil löschen. Außerdem kannst du dich bei einer Datenschutz-Aufsichtsbehörde beschweren, zum Beispiel bei der Behörde in deinem Bundesland.</p>`;
+  <h2>11. Statistik ohne Tracking</h2><p>Wir verfolgen nicht, was du in der App tust. Um die App zu verbessern, zählen wir nur zusammengefasst aus unserer Datenbank, zum Beispiel wie viele Konten es gibt, wie viele Bewertungen und Gutscheine pro Club, ohne Rückschluss auf einzelne Personen. Rechtsgrundlage ist Art. 6 Abs. 1 lit. f DSGVO.</p>
+  <h2>12. Datensparsamkeit</h2><p>Wir fragen nur nach dem, was die App braucht: eine E-Mail-Adresse zum Anmelden, einen Benutzernamen und einen Anzeigenamen, den du frei wählst. Wir fragen nicht nach Geburtsdatum, Telefonnummer, Foto oder Anschrift.</p>
+  <h2>13. Speicherdauer</h2><p>Wir speichern Daten nur so lange, wie es für den jeweiligen Zweck nötig ist. Löschst du dein Konto, löschen wir alle Kontodaten sofort, mit Ausnahme von Meldungen (siehe Punkt 9), soweit diese noch geprüft werden.</p>
+  <h2>14. Deine Rechte</h2><p>Du hast das Recht auf Auskunft (Art. 15 DSGVO), Berichtigung (Art. 16), Löschung (Art. 17), Einschränkung der Verarbeitung (Art. 18), Datenübertragbarkeit (Art. 20) und Widerspruch (Art. 21). Eine Einwilligung kannst du jederzeit für die Zukunft widerrufen. Schreib uns dafür an ${lv(LEGAL.email)}. Dein Konto kannst du jederzeit selbst im Profil löschen. Außerdem kannst du dich bei einer Datenschutz-Aufsichtsbehörde beschweren, zum Beispiel bei der Behörde in deinem Bundesland.</p>`;
 }
 function termsText() {
   return `<p>Diese Nutzungsbedingungen gelten für die App C-Insight, angeboten von ${lv(LEGAL.name)} (Kontakt siehe Impressum).</p>
   <h2>1. Mindestalter</h2><p>C-Insight richtet sich ausschließlich an Personen ab 18 Jahren. Die App enthält Informationen über Clubs und alkoholische Getränke. Mit der Nutzung bestätigst du, dass du mindestens 18 Jahre alt bist.</p>
   <h2>2. Konto</h2><p>Für Chats, Crew und Rewards brauchst du ein Konto. Halte deine Angaben korrekt und gib deine Anmelde-Codes nicht weiter. Pro Person ist ein Konto erlaubt. Du kannst dein Konto jederzeit im Profil löschen.</p>
-  <h2>3. Regeln für ein gutes Miteinander</h2><p>Nicht erlaubt sind insbesondere: Belästigung, Drohungen, Hassrede, Diskriminierung, sexuelle Inhalte ohne Zustimmung, Spam, Betrug, falsche Bewertungen und alles, was gegen geltendes Recht verstößt. Bewerte nur Clubs, in denen du wirklich bist.</p>
+  <h2>3. Regeln für ein gutes Miteinander</h2><p>Nicht erlaubt sind insbesondere: Belästigung, Drohungen, Hassrede, Diskriminierung, sexuelle Inhalte ohne Zustimmung, Spam, Betrug, falsche Bewertungen und alles, was gegen geltendes Recht verstößt. Bewerte nur Clubs, in denen du wirklich bist, und nur nach deiner eigenen Erfahrung. Gekaufte, getauschte oder gefälschte Bewertungen sind verboten.</p>
   <h2>4. Melden und Sperren</h2><p>Du kannst Personen in Chats melden und blockieren. Wir prüfen Meldungen zeitnah und können Inhalte entfernen und Konten vorübergehend oder dauerhaft sperren, wenn gegen diese Regeln oder gegen Gesetze verstoßen wird. Wir informieren Betroffene über eine Sperre und deren Gründe, soweit das gesetzlich vorgesehen ist, und sie können dagegen per E-Mail Widerspruch einlegen.</p>
   <h2>5. Credits, Spins und Gutscheine</h2><p>Credits, Spins und Rewards sind kostenlos. Sie können nicht mit Geld gekauft, verkauft, übertragen oder ausgezahlt werden und haben keinen Geldwert. Gutscheine gelten nur, solange der jeweilige Club teilnimmt, und können verfallen. Im Risiko-Modus des Glücksrads ist ein Verlust des Spins möglich; es wird nie Geld eingesetzt. Wir können Credits und Rewards entziehen, wenn sie durch Missbrauch oder technische Fehler entstanden sind.</p>
-  <h2>6. Clubs und Events</h2><p>C-Insight ist unabhängig und kein offizieller Partner der gezeigten Clubs. Angaben zu Clubs, Öffnungszeiten, Einlass, Events, Preisen und Auslastung erfolgen ohne Gewähr; Auslastung und Beispiel-Events sind teilweise Demo-Daten. Verbindlich sind nur die Angaben der Clubs selbst. Die Entscheidung über den Einlass trifft immer der Club.</p>
-  <h2>7. Verantwortungsvoller Umgang mit Alkohol</h2><p>Der Drink-Tab und die Getränkekarten dienen nur der Übersicht. Trink verantwortungsvoll, trink Wasser zwischendurch und fahr nach Alkoholkonsum kein Fahrzeug. Im Notfall: 112.</p>
-  <h2>8. Haftung</h2><p>Wir haften unbeschränkt bei Vorsatz und grober Fahrlässigkeit sowie bei Verletzung von Leben, Körper oder Gesundheit. Bei leichter Fahrlässigkeit haften wir nur bei Verletzung wesentlicher Pflichten und begrenzt auf den typischen, vorhersehbaren Schaden. Die App ist kostenlos und wird ohne Garantie auf ständige Verfügbarkeit angeboten.</p>
-  <h2>9. Änderungen</h2><p>Wir können diese Bedingungen ändern, wenn es dafür einen sachlichen Grund gibt (z. B. neue Funktionen oder Gesetze). Über wesentliche Änderungen informieren wir dich in der App und bitten dich, sie zu bestätigen.</p>
-  <h2>10. Schlussbestimmungen</h2><p>Es gilt deutsches Recht. Zwingende Verbraucherschutzvorschriften deines Wohnsitzstaates bleiben unberührt.</p>`;
+  <h2>6. Kosten, Tickets und Erstattung</h2><p>C-Insight ist kostenlos. In der App kannst du derzeit nichts kaufen, und es werden keine Zahlungen abgewickelt. Demo-Tickets sind keine echten Eintrittskarten und berechtigen nicht zum Einlass. Echte Tickets kaufst du direkt beim Club oder dessen Ticketanbieter; dann gelten deren Bedingungen für Rückgabe und Erstattung. Gutscheine aus Rewards sind kostenlos und werden nicht in Geld erstattet. Sollten wir später kostenpflichtige Funktionen anbieten, informieren wir dich vorher über Preise und dein Widerrufsrecht.</p>
+  <h2>7. Clubs und Events</h2><p>C-Insight ist unabhängig und kein offizieller Partner der gezeigten Clubs. Angaben zu Clubs, Öffnungszeiten, Einlass, Events, Preisen und Auslastung erfolgen ohne Gewähr; Auslastung und Beispiel-Events sind teilweise Demo-Daten. Verbindlich sind nur die Angaben der Clubs selbst. Die Entscheidung über den Einlass trifft immer der Club.</p>
+  <h2>8. Verantwortungsvoller Umgang mit Alkohol</h2><p>Der Drink-Tab und die Getränkekarten dienen nur der Übersicht. Trink verantwortungsvoll, trink Wasser zwischendurch und fahr nach Alkoholkonsum kein Fahrzeug. Im Notfall: 112.</p>
+  <h2>9. Haftung</h2><p>Wir haften unbeschränkt bei Vorsatz und grober Fahrlässigkeit sowie bei Verletzung von Leben, Körper oder Gesundheit. Bei leichter Fahrlässigkeit haften wir nur bei Verletzung wesentlicher Pflichten und begrenzt auf den typischen, vorhersehbaren Schaden. Die App ist kostenlos und wird ohne Garantie auf ständige Verfügbarkeit angeboten.</p>
+  <h2>10. Änderungen</h2><p>Wir können diese Bedingungen ändern, wenn es dafür einen sachlichen Grund gibt (z. B. neue Funktionen oder Gesetze). Über wesentliche Änderungen informieren wir dich in der App und bitten dich, sie zu bestätigen.</p>
+  <h2>11. Schlussbestimmungen</h2><p>Es gilt deutsches Recht. Zwingende Verbraucherschutzvorschriften deines Wohnsitzstaates bleiben unberührt.</p>`;
 }
 
 /* ---------- 18+ gate: shown once per device before the app opens ---------- */
@@ -2026,7 +2036,9 @@ const AGE_KEY = "c-insight-adult";
 let adultOk = (() => { try { return localStorage.getItem(AGE_KEY) === "1"; } catch { return false; } })();
 function ageGate(page, under) {
   let g = $("#age-gate");
-  if (adultOk || LEGAL_PAGES[page]) { g?.remove(); return; }
+  const behind = [...document.body.children].filter(el => el.id !== "age-gate" && el.tagName !== "SCRIPT" && el.tagName !== "DIALOG");
+  if (adultOk || LEGAL_PAGES[page]) { g?.remove(); behind.forEach(el => (el.inert = false)); return; }
+  behind.forEach(el => (el.inert = true));
   if (!g) { g = document.createElement("div"); g.id = "age-gate"; g.className = "age-gate"; g.setAttribute("role", "dialog"); g.setAttribute("aria-modal", "true"); g.setAttribute("aria-labelledby", "age-title"); document.body.append(g); }
   g.innerHTML = under
     ? `<section class="panel stack"><h2 id="age-title">See you in a few years.</h2><p class="sub">C-Insight is only for people aged 18 and over, because it shows clubs and drinks. Come back when you’re 18.</p><div class="legal-links"><a href="#imprint">Impressum</a><a href="#privacy">Datenschutz</a><a href="#terms">Nutzungsbedingungen</a></div></section>`
@@ -2229,7 +2241,7 @@ function mapDetail(e) {
   const c = e.club, dist = ui.me ? ` · <span class="dist">${distTo(e.pt)} away</span>` : "";
   const dest = encodeURIComponent(c?.info ? c.name + " " + c.info.address : e.pt.join(","));
   return `<div class="stack" style="gap:4px;min-width:0"><p class="eyebrow ${e.kind === "friend" ? "cyan" : ""}">${e.kind === "friend" ? "Your crew · demo location" : c.info ? "Club location" : "Fictional demo club"}</p><h2>${esc(e.name)}</h2>
-    <p class="sub">${e.kind === "friend" ? "Example meeting spot in Osnabrück. No real location is shared." : c.info ? esc(c.info.address) + " · now " + c.level.toLowerCase() : "Example pin in " + esc(e.city) + ". This club doesn’t exist. Now " + c.level.toLowerCase() + "."}${dist}</p></div>
+    <p class="sub">${e.kind === "friend" ? "Example meeting spot in Osnabrück. No real location is shared." : c.info ? esc(c.info.address) + " · example fullness: " + c.level.toLowerCase() : "Example pin in " + esc(e.city) + ". This club doesn’t exist. Now " + c.level.toLowerCase() + "."}${dist}</p></div>
     <div class="actions">${e.kind === "club" ? `<button class="btn" data-act="go" data-arg="club-${c.id}">Explore club</button>${c.info ? `<a class="btn ghost" target="_blank" rel="noopener noreferrer" href="https://www.google.com/maps/dir/?api=1&destination=${dest}">${ic("i-route")}Directions</a>` : ""}` : `<button class="btn cyan" data-act="connect" data-arg="${esc(e.name)}">${ic("i-chats")}Message ${esc(e.name)}</button>`}</div>`;
 }
 function mapSidebar() {
@@ -2378,12 +2390,12 @@ const Real = (() => {
 /* ---------- map facade ---------- */
 const Map2 = (() => {
   let active = null, token = 0;
-  const realOk = () => REAL_MAP && !ui.mapFallback && navigator.onLine !== false && !!window.WebGLRenderingContext;
+  const realOk = () => REAL_MAP && streetMapOk() && !ui.mapFallback && navigator.onLine !== false && !!window.WebGLRenderingContext;
   function note() {
     const n = $("#map-note"); if (!n) return;
-    n.textContent = active === Real
-      ? "Street map by OpenFreeMap, data © OpenStreetMap contributors. Clubs are at their real addresses; crew pins are examples. Your location is only used on this phone."
-      : "Offline map drawn in the app: borders, rivers and street texture are schematic. Use Directions for the exact address. Crew pins are examples.";
+    n.innerHTML = active === Real
+      ? `<p class="note">Street map by OpenFreeMap, data © OpenStreetMap contributors. Clubs are at their real addresses; crew pins are examples. Your location is only used on this phone. <button class="link" data-act="street-map" data-arg="off">Switch street map off</button></p>`
+      : `<p class="note">Map drawn in the app: borders, rivers and street texture are schematic. Use Directions for the exact address. Crew pins are examples.</p>${REAL_MAP && !streetMapOk() ? `<div class="callout"><strong>Want a real street map?</strong><p class="sub">It loads map images from OpenFreeMap, which then sees your IP address. Nothing else is shared. <button class="link" data-act="go" data-arg="privacy">Datenschutz</button></p><div><button class="btn cyan small" data-act="street-map" data-arg="on">${ic("i-map")}Load street map</button></div></div>` : ""}`;
   }
   function useSchem() { active = Schem; Schem.init(); note(); }
   return {
@@ -2408,6 +2420,8 @@ const Map2 = (() => {
     fallback(quiet) { if (active !== Real) return; Real.destroy(); ui.mapFallback = true; const h = $("#map-canvas"); if (!h) return; useSchem(); if (!quiet) toast("Street map can’t load right now. Showing the offline map.", "i-map"); }
   };
 })();
+const STREET_KEY = "c-insight-street-map";
+function streetMapOk() { try { return localStorage.getItem(STREET_KEY) === "1"; } catch { return false; } }
 if (REAL_MAP) (window.requestIdleCallback || (f => setTimeout(f, 2500)))(() => loadMapLib().catch(() => {}), { timeout: 5000 });
 window.addEventListener("online", () => { ui.mapFallback = false; });
 function mapPage() {
@@ -2429,7 +2443,7 @@ function mapPage() {
     </div>
     ${Map2.sidebar()}
   </div>
-  <p class="note" id="map-note"></p>`;
+  <div class="stack" style="gap:12px" id="map-note"></div>`;
 }
 
 /* =========================================================
@@ -3126,6 +3140,7 @@ const A = {
   "accept-terms": () => Cloud.acceptTerms().then(() => { closeDialog(); toast("Thanks. Enjoy your night.", "i-check"); }).catch(() => toast("Couldn’t save. Try again.", "i-close")),
   "age-yes": () => { adultOk = true; try { localStorage.setItem(AGE_KEY, "1"); } catch {} ageGate(route().page); },
   "age-no": () => ageGate(route().page, true),
+  "street-map": a => { try { a === "on" ? localStorage.setItem(STREET_KEY, "1") : localStorage.removeItem(STREET_KEY); } catch {} ui.mapFallback = false; render(); toast(a === "on" ? "Street map on." : "Street map off. Showing the drawn map.", "i-map"); },
   "crew-decline": a => Social.rpc("respond_friend", { p_other: a, p_accept: false }).then(() => Social.refresh()).catch(() => toast("Couldn’t decline. Try again.", "i-close")),
   "crew-cancel": a => Promise.all(a.split(",").map(id => Social.rpc("remove_friend", { p_other: id }))).then(() => { toast("Request cancelled.", "i-close"); return Social.refresh(); }).catch(() => toast("Couldn’t cancel. Try again.", "i-close")),
   "crew-remove": a => confirmDialog("Remove from your crew?", `${esc(Social.nameOf(a))} can’t message you directly anymore. Shared groups stay.`, "confirm-crew-remove", a, "Remove"),

@@ -62,6 +62,11 @@ reviews for ids 1 and 2 (`GONE_CLUBS` in index.html).
   (`adult`/`terms` in the user metadata) or later with `accept_terms`. When `TERMS_VERSION` in
   index.html changes, signed-in people are asked to accept again.
 
+## Data minimisation (`20261214035642_profile_name_minimal.sql`)
+
+New profiles start with the display name "Night owl" instead of the part of the email address before the @,
+so friends never see any part of someone's email.
+
 ## Before launch
 
 - Fill in `LEGAL` (name, address, email) in index.html: Impressum, Datenschutz and Nutzungsbedingungen show them.
