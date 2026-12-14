@@ -230,9 +230,9 @@ def animate(finn, pup):
         key(finn["arms"][side], "rotation_euler", T(3.2), (0, 0, 0))
         key(finn["arms"][side], "rotation_euler", T(3.5), (0, -side * math.radians(12), 0))
     # shadow puppet: matches Finn at first, then waves, then dances on its own
-    key(pup["root"], "location", T(0), (0, 0, 0))
-    key(pup["root"], "location", T(1.6), (0, 0, 0))
-    key(pup["root"], "location", T(2.4), (0.9, 0, 0))                           # steps away
+    key(pup["root"], "location", T(0), (0, 0.45, 0))
+    key(pup["root"], "location", T(1.6), (0, 0.45, 0))
+    key(pup["root"], "location", T(2.4), (0.9, 0.45, 0))                           # steps away
     for side in (-1, 1):
         key(pup["arms"][side], "rotation_euler", T(0), (0, 0, 0))
         key(pup["arms"][side], "rotation_euler", T(2.2), (0, 0, 0))
@@ -243,7 +243,7 @@ def animate(finn, pup):
         if t > 3.6:
             key(pup["arms"][-1], "rotation_euler", f, (0, math.radians(150 + 20 * wave), 0))
             key(pup["torso"], "rotation_euler", f, (0, math.radians(10 * math.sin(t * 6)), 0))
-            key(pup["root"], "location", f, (0.9 + 0.25 * math.sin(t * 3), 0, abs(math.sin(t * 6)) * 0.15))
+            key(pup["root"], "location", f, (0.9 + 0.25 * math.sin(t * 3), 0.45, abs(math.sin(t * 6)) * 0.15))
         else:
             key(pup["arms"][-1], "rotation_euler", f, (0, 0, 0))
 
