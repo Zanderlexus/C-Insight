@@ -49,7 +49,23 @@ Alando Palais (5) and Kleine Freiheit (6) in Osnabrück, with event dates from t
 (prices are examples, so those events are marked demo). The app drops old favourites, tickets and
 reviews for ids 1 and 2 (`GONE_CLUBS` in index.html).
 
+## Safety, 18+ and terms (`20261214013351_safety_reports_blocks_age.sql`)
+
+- `user_blocks` + `block_user` / `unblock_user` / `my_blocks`: a block ends the friendship, stops direct
+  messages and friend requests both ways (`are_friends` is false while a block exists), and looks like an
+  unknown username to the blocked person.
+- `reports` + `report_user`: people can report anyone they share a chat, friendship or request with. The
+  report copies the reported person's last 20 messages in that chat as evidence. Only app admins
+  (`app_admins`) can read and handle reports (`status`: open, action_taken, no_action). Check open reports
+  in the Supabase table editor: table `reports`, filter `status = open`.
+- `profiles.adult_confirmed_at` / `terms_version`: set at sign-up from the sign-in form's 18+ checkbox
+  (`adult`/`terms` in the user metadata) or later with `accept_terms`. When `TERMS_VERSION` in
+  index.html changes, signed-in people are asked to accept again.
+
 ## Before launch
+
+- Fill in `LEGAL` (name, address, email) in index.html: Impressum, Datenschutz and Nutzungsbedingungen show them.
+- Have the legal texts checked by a lawyer.
 
 - Authentication → Emails → Magic Link template must contain `{{ .Token }}` (the app signs in with the numeric code; 6–10 digits are accepted).
 - Authentication → URL Configuration: Site URL `https://zanderlexus.github.io/C-Insight/`.

@@ -14,9 +14,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#050307">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&family=Space+Grotesk:wght@500;700&family=JetBrains+Mono:wght@500&display=swap">
+<link rel="stylesheet" href="fonts/fonts.css">
 <style>
 :root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 img{max-width:100%}
@@ -493,6 +491,16 @@ textarea{resize:vertical}
 .art-pick label:has(input:checked){border-color:var(--cyan);box-shadow:0 0 0 2px #35e6ff55}
 .art-pick label:has(input:focus-visible){outline:2px solid var(--cyan);outline-offset:2px}
 .check{display:flex;gap:8px;align-items:center;font-size:14px}
+.check.terms{align-items:flex-start;line-height:1.45}.check.terms input{margin-top:3px;flex-shrink:0}
+.check .link,.note .link{display:inline;padding:0;font-size:inherit}
+.legal{max-width:78ch}.legal h1{font-size:clamp(28px,5vw,40px);margin:4px 0 10px}.legal h2{font-size:18px;margin:22px 0 6px}.legal p{color:var(--fg);line-height:1.6;margin:0 0 8px}
+.legal-nav{margin:6px 0 8px}.legal-nav [aria-current]{border-color:var(--cyan);color:var(--cyan)}
+mark.todo{background:#ffc45c33;color:var(--gold);border-radius:4px;padding:0 4px}
+.age-gate{position:fixed;inset:0;z-index:200;background:#050307f2;display:grid;place-items:center;padding:24px 16px;overflow:auto}
+.age-gate .panel{max-width:420px;width:100%;text-align:center}
+.legal-links{display:flex;flex-wrap:wrap;gap:6px 14px;justify-content:center;margin-top:10px}
+.report-reasons{display:grid;gap:6px;border:0;padding:0;margin:0}
+textarea.input{width:100%;min-height:80px;resize:vertical}
 .check input{width:18px;height:18px;accent-color:var(--pink)}
 .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
 .kpi{display:grid;gap:2px}
@@ -796,7 +804,7 @@ dialog .stack{gap:14px}
     <button class="avatar-btn" data-act="go" data-arg="profile" aria-label="Open profile"><span id="avatar">A</span></button>
   </header>
   <div id="view"></div>
-  <footer>Club information comes from the clubs’ official websites (Brücks, Ritter Butzke and Kowalski researched 12 October 2026; Alando Palais and Kleine Freiheit 5 December 2026). Fullness, sample ratings, the demo crew and rewards are demo data; chats between signed-in friends are real. C-Insight has no partnership or live connection with any club.</footer>
+  <footer>Club information comes from the clubs’ official websites (Brücks, Ritter Butzke and Kowalski researched 12 October 2026; Alando Palais and Kleine Freiheit 5 December 2026). Fullness, sample ratings, the demo crew and rewards are demo data; chats between signed-in friends are real. C-Insight is independent and has no partnership or live connection with any club; all information without guarantee. Ages 18+.<div class="legal-links"><a href="#imprint">Impressum</a><a href="#privacy">Datenschutz</a><a href="#terms">Nutzungsbedingungen</a></div></footer>
 </main>
 <nav class="tabbar" id="tabbar" aria-label="App navigation"></nav>
 <dialog id="modal" aria-labelledby="dlg-title"></dialog>
@@ -975,7 +983,7 @@ function save(opts) {
 const CLOUD_ON = true; // the claude.ai build sets this to false: that host blocks connections to the database
 const SB_URL = "https://smtihdcdpuwvbaqrrzhk.supabase.co";
 const SB_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InNtdGloZGNkcHV3dmJhcXJyemhrIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYxNTExMjIsImV4cCI6MjExMTcyNzEyMn0.j1aFrkuCth-Wz6-mJCOxCwnAMtvxEcvDsuYH-K6ZIPw";
-const SB_JS = "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js";
+const SB_JS = "vendor/supabase-2.45.4/supabase.js";
 const AUTH_KEY = "ci-auth";
 const CATALOG_KEY = "ci-catalog";
 
@@ -1057,11 +1065,16 @@ const Cloud = (() => {
       const c = await client();
       const [{ data: row, error: e1 }, { data: prof, error: e2 }] = await Promise.all([
         c.from("user_state").select("data, updated_at").eq("user_id", user.id).maybeSingle(),
-        c.from("profiles").select("handle, display_name").eq("id", user.id).maybeSingle()
+        c.from("profiles").select("handle, display_name, terms_version").eq("id", user.id).maybeSingle()
       ]);
       if (e1 || e2) throw e1 || e2;
       state = pruneGone(merge(state, row?.data));
       if (prof?.handle) state.handle = prof.handle;
+      if (prof && prof.terms_version !== TERMS_VERSION) {
+        if (acceptNext) { const { error } = await c.rpc("accept_terms", { p_version: TERMS_VERSION }); if (error) console.warn("terms not saved", error); }
+        else setTimeout(termsDialog, 400);
+      }
+      acceptNext = false;
       if (prof?.display_name && !(row?.data)) {
         // first sign-in on any device: keep the name chosen in the app
         await c.from("profiles").update({ display_name: state.name.slice(0, 40) }).eq("id", user.id);
@@ -1116,15 +1129,19 @@ const Cloud = (() => {
   }
 
   /* ---- sign in with the numeric code from the email (6–10 digits, set in Supabase) ---- */
+  // set when the person just ticked "I'm 18+ and accept the terms" in the sign-in form
+  let acceptNext = false;
+  async function acceptTerms() { const c = await client(); const { error } = await c.rpc("accept_terms", { p_version: TERMS_VERSION }); if (error) throw error; }
   async function sendCode(addr) {
     const c = await client();
-    const { error } = await c.auth.signInWithOtp({ email: addr, options: { shouldCreateUser: true, emailRedirectTo: location.origin + location.pathname } });
+    const { error } = await c.auth.signInWithOtp({ email: addr, options: { shouldCreateUser: true, emailRedirectTo: location.origin + location.pathname, data: { adult: "true", terms: TERMS_VERSION } } });
     if (error) throw error;
   }
   async function verify(addr, code) {
     const c = await client();
     const { data, error } = await c.auth.verifyOtp({ email: addr, token: code, type: "email" });
     if (error) throw error;
+    acceptNext = true;
     user = data.user; email = user?.email || addr;
     await pull();
   }
@@ -1132,6 +1149,7 @@ const Cloud = (() => {
     const c = await client();
     const { data, error } = await c.auth.signInWithPassword({ email: addr, password: pw });
     if (error) throw error;
+    acceptNext = true;
     user = data.user; email = user?.email || addr;
     await pull();
   }
@@ -1220,7 +1238,7 @@ const Cloud = (() => {
   document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible" && user && Date.now() - lastSync > 60e3) pull(); else if (document.visibilityState === "hidden" && user) push(true); });
 
   return {
-    boot, pull, review, profile, sendCode, verify, passwordSignIn, signOut, deleteAccount, applyCachedCatalog, _client: client,
+    boot, pull, review, profile, sendCode, verify, passwordSignIn, acceptTerms, signOut, deleteAccount, applyCachedCatalog, _client: client,
     queue: () => { if (user) push(false); },
     signedIn: () => !!user, uid: () => user?.id || "", email: () => email, status: () => status, lastSync: () => lastSync,
     isAdmin: () => admin, canManage: cid => !!user && (admin || myClubs.includes(+cid)),
@@ -1235,10 +1253,11 @@ Cloud.applyCachedCatalog();
    Only friends can message each other; the database checks every message.
    ========================================================= */
 const Social = (() => {
-  let contacts = [], convs = [], msgs = {}, rsvps = {}, loaded = false, ch = null, pollT = 0, failed = false, refreshing = null;
+  let contacts = [], convs = [], msgs = {}, rsvps = {}, blocks = [], loaded = false, ch = null, pollT = 0, failed = false, refreshing = null;
   const on = () => Cloud.signedIn();
   const me = () => Cloud.uid();
-  const person = id => contacts.find(x => x.id === id);
+  const person = id => contacts.find(x => x.id === id) || blocks.find(x => x.id === id);
+  const isBlocked = id => blocks.some(x => x.id === id);
   const nameOf = id => id === me() ? "You" : (person(id)?.display_name || (person(id)?.handle ? "@" + person(id).handle : "Someone"));
   const title = cv => cv.kind === "group" ? cv.title : nameOf(cv.members[0]) || "Chat";
   async function refresh() {
@@ -1247,9 +1266,9 @@ const Social = (() => {
     refreshing = (async () => {
       try {
         const c = await Cloud._client();
-        const [a, b] = await Promise.all([c.rpc("my_contacts"), c.rpc("my_conversations")]);
+        const [a, b, k] = await Promise.all([c.rpc("my_contacts"), c.rpc("my_conversations"), c.rpc("my_blocks")]);
         if (a.error || b.error) throw a.error || b.error;
-        contacts = a.data; convs = b.data; loaded = true; failed = false;
+        contacts = a.data; convs = b.data; blocks = k.data || []; loaded = true; failed = false;
       } catch (e) { failed = !loaded; console.warn("social refresh failed", e); }
       refreshing = null; badge(); paint(true);
     })();
@@ -1283,7 +1302,7 @@ const Social = (() => {
       convs.sort((a, b) => (b.last_message_at > a.last_message_at ? 1 : -1));
       const open = route().page === "chats" && ui.rchat === cv.id && document.visibilityState === "visible";
       if (m.sender !== me()) {
-        if (open) read(cv.id); else if (m.kind !== "sys") { cv.unread = (cv.unread || 0) + 1; buzz(15); toast(`${nameOf(m.sender)}: ${preview(m)}`, "i-chats"); }
+        if (open) read(cv.id); else if (m.kind !== "sys" && !isBlocked(m.sender)) { cv.unread = (cv.unread || 0) + 1; buzz(15); toast(`${nameOf(m.sender)}: ${preview(m)}`, "i-chats"); }
       }
     }
     badge(); paint();
@@ -1309,7 +1328,7 @@ const Social = (() => {
   function stop() {
     clearInterval(pollT);
     if (ch) { Cloud._client().then(c => c.removeChannel(ch)).catch(() => {}); ch = null; }
-    contacts = []; convs = []; msgs = {}; rsvps = {}; loaded = false; ui.rchat = ""; badge();
+    contacts = []; convs = []; msgs = {}; rsvps = {}; blocks = []; loaded = false; ui.rchat = ""; badge();
   }
   document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible" && on() && loaded) { refresh(); if (route().page === "chats" && ui.rchat) openConv(ui.rchat); } });
   function unread() { return convs.reduce((n, c) => n + (c.unread || 0), 0) + contacts.filter(x => x.relation === "pending" && !x.requested_by_me).length; }
@@ -1337,7 +1356,7 @@ const Social = (() => {
       if (lists && !$("#msgs") && ui.rchat === "" && convs.length && !modal.open) render();
       if (lists && $("#chats-loading") && loaded) render();
     }
-    if (lists && r === "profile") { const box = $("#crew-box"); if (box) box.innerHTML = crewBox(); }
+    if (lists && r === "profile") { const box = $("#crew-box"); if (box) box.innerHTML = crewBox(); const bl = $("#blocked-box"); if (bl) bl.innerHTML = blockedBox(); }
     if (lists && r === "connect" && $("#connect-box") && !modal.open) render();
   }
   const time = at => { const d = new Date(at), today = new Date().toDateString() === d.toDateString(); return (today ? "" : d.toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short" }) + " · ") + d.toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" }); };
@@ -1359,7 +1378,8 @@ const Social = (() => {
     const list = msgs[cv.id];
     if (!list) return `<p class="sub" role="status">Loading messages…</p>`;
     if (!list.length) return `<p class="sub">Every legendary night started with “hey”.</p>`;
-    return list.map(m => m.kind === "sys" ? `<div class="bubble sys">${esc(sysText(m))}<small>${time(m.created_at)}</small></div>`
+    const hidden = list.filter(m => m.sender && isBlocked(m.sender) && m.kind !== "sys").length;
+    return (hidden ? `<p class="note" style="text-align:center">${plural(hidden, "message")} from people you blocked ${hidden === 1 ? "is" : "are"} hidden.</p>` : "") + list.filter(m => !(m.sender && isBlocked(m.sender) && m.kind !== "sys")).map(m => m.kind === "sys" ? `<div class="bubble sys">${esc(sysText(m))}<small>${time(m.created_at)}</small></div>`
       : m.kind === "plan" ? planBox(m, cv)
       : m.kind === "home" ? `<div class="bubble home">${ic("i-home")} <b>${esc(nameOf(m.sender))}</b> ${m.sender === me() ? "are" : "is"} home safe. Good night!<small>${time(m.created_at)}</small></div>`
       : `<div class="bubble ${m.sender === me() ? "own" : ""}">${m.sender !== me() && cv.kind === "group" ? `<b class="from">${esc(m.sender ? nameOf(m.sender) : "Deleted account")}</b>` : ""}${esc(m.body)}<small>${time(m.created_at)}</small></div>`).join("");
@@ -1369,14 +1389,18 @@ const Social = (() => {
   function requestsBox() {
     const inc = contacts.filter(x => x.relation === "pending" && !x.requested_by_me);
     if (!inc.length) return "";
-    return `<section class="panel stack"><p class="eyebrow cyan">Crew requests</p><div class="req-list">${inc.map(x => `<div class="person">${av(x)}${who(x)}<div class="row"><button class="btn ghost small" data-act="crew-decline" data-arg="${x.id}">Decline</button><button class="btn small" data-act="crew-accept" data-arg="${x.id}">${ic("i-check")}Accept</button></div></div>`).join("")}</div></section>`;
+    return `<section class="panel stack"><p class="eyebrow cyan">Crew requests</p><div class="req-list">${inc.map(x => `<div class="person">${av(x)}${who(x)}<div class="row"><button class="btn ghost small" data-act="crew-block" data-arg="${x.id}">Block</button><button class="btn ghost small" data-act="crew-decline" data-arg="${x.id}">Decline</button><button class="btn small" data-act="crew-accept" data-arg="${x.id}">${ic("i-check")}Accept</button></div></div>`).join("")}</div></section>`;
   }
   function crewBox() {
     if (!loaded) return `<p class="sub" role="status">${failed ? "Couldn’t load your crew. Check your connection." : "Loading your crew…"}</p>`;
     const fr = friends(), inc = contacts.filter(x => x.relation === "pending" && !x.requested_by_me), out = contacts.filter(x => x.relation === "pending" && x.requested_by_me);
-    return `${inc.length ? `<p class="eyebrow cyan">Wants to join your crew</p><div class="req-list">${inc.map(x => `<div class="person">${av(x)}${who(x)}<div class="row"><button class="btn ghost small" data-act="crew-decline" data-arg="${x.id}">Decline</button><button class="btn small" data-act="crew-accept" data-arg="${x.id}">Accept</button></div></div>`).join("")}</div>` : ""}
+    return `${inc.length ? `<p class="eyebrow cyan">Wants to join your crew</p><div class="req-list">${inc.map(x => `<div class="person">${av(x)}${who(x)}<div class="row"><button class="btn ghost small" data-act="crew-block" data-arg="${x.id}">Block</button><button class="btn ghost small" data-act="crew-decline" data-arg="${x.id}">Decline</button><button class="btn small" data-act="crew-accept" data-arg="${x.id}">Accept</button></div></div>`).join("")}</div>` : ""}
       <div class="req-list">${fr.map(x => `<div class="person">${av(x)}${who(x)}<div class="row"><button class="btn ghost small" data-act="crew-chat" data-arg="${x.id}" aria-label="Message ${esc(x.display_name || x.handle)}">${ic("i-chats")}</button><button class="btn ghost small" data-act="crew-remove" data-arg="${x.id}" aria-label="Remove ${esc(x.display_name || x.handle)}">${ic("i-close")}</button></div></div>`).join("") || `<p class="sub">No friends yet. Add someone by their username, or share yours.</p>`}</div>
       ${out.length ? `<p class="note">Waiting for: ${out.map(x => "@" + esc(x.handle)).join(", ")} <button class="link" data-act="crew-cancel" data-arg="${out.map(x => x.id).join(",")}">Cancel</button></p>` : ""}`;
+  }
+  function blockedBox() {
+    if (!blocks.length) return "";
+    return `<div class="stack" style="gap:8px"><h3 style="margin:0">Blocked</h3><div class="req-list">${blocks.map(x => `<div class="person">${av(x)}${who(x)}<button class="btn ghost small" data-act="unblock" data-arg="${x.id}">Unblock</button></div>`).join("")}</div><p class="note">Blocked people can’t message you, add you or see that they’re blocked.</p></div>`;
   }
   const friends = () => contacts.filter(x => x.relation === "accepted").sort((a, b) => (a.display_name || "").localeCompare(b.display_name || ""));
   async function rpc(fn, args) { const c = await Cloud._client(); const r = await c.rpc(fn, args); if (r.error) throw r.error; return r.data; }
@@ -1387,7 +1411,7 @@ const Social = (() => {
     incoming(data);
     return data;
   }
-  return { start, stop, refresh, openConv, send, rpc, read, paint, badge, convList, msgList, requestsBox, crewBox, friends, title, nameOf, unread,
+  return { start, stop, refresh, openConv, send, rpc, read, paint, badge, convList, msgList, requestsBox, crewBox, blockedBox, isBlocked, friends, title, nameOf, unread,
     loaded: () => loaded, failed: () => failed, convs: () => convs, conv: id => convs.find(x => x.id === id), contact: id => person(id), setRsvp: (mid, a) => { (rsvps[mid] ||= {})[me()] = a; paint(); } };
 })();
 
@@ -1395,8 +1419,8 @@ const Social = (() => {
    Wallet · credits, spins, packs and vouchers kept in the account
    Prizes are drawn by the server; clubs redeem vouchers at the door.
    ========================================================= */
-const QR_JS = "https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js";
-const JSQR_JS = "https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js";
+const QR_JS = "vendor/qrcode-generator-1.4.4.js";
+const JSQR_JS = "vendor/jsqr-1.4.0.js";
 const loadScript = (() => { const p = {}; return src => (p[src] ||= new Promise((res, rej) => { const js = document.createElement("script"); js.src = src; js.onload = res; js.onerror = () => { delete p[src]; rej(new Error("script")); }; document.head.append(js); })); })();
 const Wallet = (() => {
   let data = null, ch = null, loading = null;
@@ -1559,12 +1583,12 @@ function route() {
   if ((m = /^club-(\d+)$/.exec(h)) && clubById(m[1])) return { page: "club", club: clubById(m[1]) };
   if ((m = /^connect-(.+)$/.exec(h))) return { page: "connect", handle: m[1].replace(/-dot-/g, ".").replace(/-us-/g, "_").replace(/[^a-zA-Z0-9._-]/g, "").slice(0, 30) };
   if ((m = /^manage-(\d+)$/.exec(h)) && clubById(m[1])) return { page: "manage-club", club: clubById(m[1]) };
-  const pages = ["discover", "map", "tickets", "drinks", "chats", "rewards", "credits", "profile", "manage"];
+  const pages = ["discover", "map", "tickets", "drinks", "chats", "rewards", "credits", "profile", "manage", "imprint", "privacy", "terms"];
   return { page: pages.includes(h) ? h : "discover" };
 }
 function go(hash) { if (location.hash.slice(1) === hash) render(); else location.hash = hash; window.scrollTo({ top: 0 }); }
 function drawNav(page) {
-  const active = page === "club" ? "discover" : page === "credits" ? "rewards" : page === "connect" ? "chats" : page.startsWith("manage") ? "profile" : page;
+  const active = page === "club" ? "discover" : page === "credits" ? "rewards" : page === "connect" ? "chats" : page.startsWith("manage") || LEGAL_PAGES[page] ? "profile" : page;
   const btn = ([id, label, icon]) => `<button data-act="go" data-arg="${id}" ${active === id ? 'aria-current="page"' : ""}>${ic(icon)}<span>${label}</span></button>`;
   $("#sidenav").innerHTML = TABS.map(btn).join("");
   $("#tabbar").innerHTML = TABS.filter(t => t[0] !== "profile").map(btn).join("");
@@ -1576,13 +1600,14 @@ function render() {
   const draft = $("#rcomposer #msg"); if (draft) ui.draft = draft.value;
   const r = route(), v = $("#view");
   drawNav(r.page);
-  const views = { discover, map: mapPage, tickets, drinks, chats, rewards, credits, profile, club: () => clubPage(r.club), connect: () => connectPage(r.handle), manage: () => manageHub(), "manage-club": () => managePage(r.club) };
+  const views = { discover, map: mapPage, tickets, drinks, chats, rewards, credits, profile, club: () => clubPage(r.club), connect: () => connectPage(r.handle), manage: () => manageHub(), "manage-club": () => managePage(r.club), imprint: () => legalPage("imprint"), privacy: () => legalPage("privacy"), terms: () => legalPage("terms") };
   v.innerHTML = views[r.page]();
   const key = r.page + (r.club?.id ?? "");
   if (key !== lastPage) { v.classList.remove("enter"); void v.offsetWidth; v.classList.add("enter"); lastPage = key; }
   $("#credit-num").textContent = creditLabel();
   $("#avatar").textContent = (state.name.trim()[0] || "A").toUpperCase();
   document.title = "C-Insight";
+  ageGate(r.page);
   if (r.page === "map") Map2.init();
   if (r.page === "manage-club" && Cloud.canManage(r.club.id)) Manage.mount(r.club.id);
   if (r.page === "manage" && Cloud.isAdmin()) Manage.mountHub();
@@ -1691,12 +1716,13 @@ function clubPage(c) {
     <button class="btn ghost" style="background:#0007" data-act="fav" data-arg="${c.id}" aria-pressed="${fav}">${fav ? `<svg class="ic" style="fill:var(--pink);color:var(--pink)"><use href="#i-heart"/></svg> Saved` : ic("i-heart") + " Save"}</button></div>
     <div class="stack" style="gap:8px"><h1 class="club-name">${esc(c.name)}</h1><span class="num" style="color:#e9dfe6">★ ${c.rating == null ? "New on C-Insight" : c.rating.toFixed(1) + " · " + c.reviews + " demo reviews"}${c.real?.count ? ` · ${c.real.avg.toFixed(1)} from ${plural(c.real.count, "C-Insight review")}` : ""}${myReviews.length ? ` · ${plural(myReviews.length, "review")} by you` : ""}</span></div></section>
   ${i ? `<section class="panel stack" aria-label="About ${esc(c.name)}">
-      <div class="row"><div><p class="eyebrow">Get to know the club</p><h2>About ${esc(c.name)}</h2></div><span class="pill cyan">Official club information</span></div>
+      <div class="row"><div><p class="eyebrow">Get to know the club</p><h2>About ${esc(c.name)}</h2></div><span class="pill cyan">From the club’s website</span></div>
       <p style="max-width:70ch">${esc(i.description)}</p>
       <div class="chips">${i.highlights.map(h => `<span class="pill">${esc(h)}</span>`).join("")}</div>
       <dl class="facts">${facts.map(([k, v]) => `<div><dt>${k}</dt><dd>${esc(v)}</dd></div>`).join("")}</dl>
       <div class="row start">${safeUrl(i.website) ? `<a class="btn" href="${esc(safeUrl(i.website))}" target="_blank" rel="noopener noreferrer">Club website ${ic("i-ext")}</a>` : ""}${safeUrl(i.eventsUrl) ? `<a class="btn ghost" href="${esc(safeUrl(i.eventsUrl))}" target="_blank" rel="noopener noreferrer">Real events & tickets ${ic("i-ext")}</a>` : ""}<button class="btn ghost" data-act="map-club" data-arg="${c.id}">${ic("i-map")}Show on night map</button></div>
       <p class="sources"><span>Sources:</span>${(i.sources || []).filter(x => safeUrl(x.url)).map(x => `<a href="${esc(x.url)}" target="_blank" rel="noopener noreferrer">${esc(x.label)}</a>`).join("")}<span>Researched ${esc(i.researched || "12 October 2026")}. Check hours and entry rules with the club before you go.</span></p>
+      <p class="note">Unofficial: C-Insight is independent and not affiliated with ${esc(c.name)}. All information without guarantee.</p>
     </section>`
     : `<section class="panel stack"><p class="eyebrow">Club details</p><p class="sub">The team of ${esc(c.name)} hasn’t added address, opening hours or club information yet.</p><div><button class="btn ghost" data-act="map-club" data-arg="${c.id}">${ic("i-map")}Show on map</button></div></section>`}
   <div class="two">
@@ -1852,12 +1878,12 @@ function realChats() {
   <div class="chat-layout real ${cv ? "has-room" : ""}">
     <section class="panel conv-list" aria-label="Conversations" id="conv-list">${Social.convList()}</section>
     <section class="panel room">${cv ? `<div class="row"><div style="min-width:0"><button class="link back-link" data-act="rchat-back">← All chats</button><h2 style="overflow-wrap:anywhere">${esc(Social.title(cv))}</h2><p class="sub">${cv.kind === "group" ? "You, " + cv.members.map(id => esc(Social.nameOf(id))).join(", ") : "@" + esc(Social.contact(cv.members[0])?.handle || "")}</p></div>
-      <div class="row">${cv.kind === "group" ? `<button class="link" data-act="radd-member">Add member</button>` : ""}<button class="link" data-act="rleave" data-arg="${cv.id}">${cv.kind === "group" ? "Leave" : "Hide"}</button></div></div>
+      <div class="row">${cv.kind === "group" ? `<button class="link" data-act="radd-member">Add member</button>` : ""}<button class="link" data-act="rleave" data-arg="${cv.id}">${cv.kind === "group" ? "Leave" : "Hide"}</button><button class="link" data-act="rreport" data-arg="${cv.id}">Report</button>${cv.kind === "group" ? "" : `<button class="link" data-act="crew-block" data-arg="${cv.members[0]}|${cv.id}">Block</button>`}</div></div>
       <div class="messages" id="msgs" aria-live="polite">${Social.msgList()}</div>
       <form class="composer" id="rcomposer"><label class="sr-only" for="msg">Message</label><input id="msg" name="msg" maxlength="2000" autocomplete="off" placeholder="Write a message…" required value="${esc(ui.draft || "")}"><button class="btn" aria-label="Send">${ic("i-send")}</button></form>`
       : `<div class="empty"><h2>${convs.length ? "Pick a chat." : "Quiet in here."}</h2><p class="sub">${convs.length ? "Your conversations are on the left." : "Start a chat with a friend or build a group for the next night out."}</p></div>`}</section>
   </div>
-  <p class="note">Messages go to the people in the chat and are stored in the EU (Supabase, Ireland). Only friends can message you. Night plans and “home safe” go to the chat you pick.</p>`;
+  <p class="note">Messages go to the people in the chat and are stored in the EU (Supabase, Ireland). Only friends can message you. Night plans and “home safe” go to the chat you pick. Someone bothering you? Open the chat and tap Report or Block.</p>`;
 }
 function lastText(t) { const m = t.messages.at(-1); if (!m) return t.group ? "Group · " + (t.members.length + 1) + " members" : "Say hello"; return m.kind === "plan" ? "Night plan: " + (clubById(m.club)?.name || "") : m.text; }
 function rewards() {
@@ -1925,7 +1951,7 @@ function profile() {
       <div class="row"><h2>${esc(state.name)}</h2><button class="link" data-act="edit" data-arg="name">Edit name</button></div>
       <div class="row"><span class="handle">@${esc(state.handle)}</span><button class="link" data-act="edit" data-arg="handle">Edit username</button></div>
       <button class="btn full" data-act="share">${ic("i-share")}Share my profile</button>
-      ${Cloud.signedIn() ? `<div class="stack" style="gap:10px;margin-top:6px"><div class="row"><h3 style="margin:0">Your crew</h3><button class="link" data-act="add-crew">Add friend</button></div><div class="stack" style="gap:10px" id="crew-box">${Social.crewBox()}</div></div>` : `<div class="stack" style="gap:10px;margin-top:6px"><div class="row"><h3 style="margin:0">Your crew</h3><button class="link" data-act="add-friend">Add friend</button></div>
+      ${Cloud.signedIn() ? `<div class="stack" style="gap:10px;margin-top:6px"><div class="row"><h3 style="margin:0">Your crew</h3><button class="link" data-act="add-crew">Add friend</button></div><div class="stack" style="gap:10px" id="crew-box">${Social.crewBox()}</div><div id="blocked-box">${Social.blockedBox()}</div></div>` : `<div class="stack" style="gap:10px;margin-top:6px"><div class="row"><h3 style="margin:0">Your crew</h3><button class="link" data-act="add-friend">Add friend</button></div>
         <div class="crew">${state.friends.map((f, i) => `<span>${esc(f)}<button data-act="del-friend" data-arg="${i}" aria-label="Remove ${esc(f)}">${ic("i-close")}</button></span>`).join("") || '<span style="padding-right:12px">No friends added yet</span>'}</div>
         <p class="note">Demo crew on this device. Sign in to add real friends.</p></div>`}
       ${toggle("private", "Private mode", "Hide your profile from people you haven’t met.")}
@@ -1940,7 +1966,94 @@ function profile() {
       <div class="row start"><button class="btn ghost" data-act="go" data-arg="rewards">${ic("i-rewards")}My rewards</button><button class="btn ghost" data-act="install">${ic("i-install")}Home screen</button></div>
     </section>
   </div>
-  ${safeCard()}`;
+  ${safeCard()}
+  <section class="panel row start" aria-label="Legal"><span class="sub">Legal</span><button class="btn ghost small" data-act="go" data-arg="imprint">Impressum</button><button class="btn ghost small" data-act="go" data-arg="privacy">Datenschutz</button><button class="btn ghost small" data-act="go" data-arg="terms">Nutzungsbedingungen</button></section>`;
+}
+/* ---------- legal pages (German law: Impressum, Datenschutz, Nutzungsbedingungen) ---------- */
+const TERMS_VERSION = "2026-12-14";
+// fill these in before launch; anything still in [brackets] is shown highlighted as missing
+const LEGAL = { name: "[Vor- und Nachname]", street: "[Straße und Hausnummer]", city: "[PLZ und Ort]", email: "[E-Mail-Adresse]" };
+const lv = v => /^\[/.test(v) ? `<mark class="todo">${esc(v)}</mark>` : esc(v);
+const LEGAL_PAGES = { imprint: "Impressum", privacy: "Datenschutzerklärung", terms: "Nutzungsbedingungen" };
+function legalNav(cur) {
+  return `<div class="row start legal-nav">${Object.entries(LEGAL_PAGES).map(([k, l]) => `<button class="btn ghost small" data-act="go" data-arg="${k}" ${k === cur ? 'aria-current="page"' : ""}>${l}</button>`).join("")}</div>`;
+}
+function legalAddress() { return `<p>${lv(LEGAL.name)}<br>${lv(LEGAL.street)}<br>${lv(LEGAL.city)}<br>Deutschland</p><p>E-Mail: ${lv(LEGAL.email)}</p>`; }
+function legalPage(kind) {
+  const body = kind === "imprint" ? imprintText() : kind === "privacy" ? privacyText() : termsText();
+  return `<button class="back" data-act="go" data-arg="profile">${ic("i-back")} Profile</button>
+  <article class="panel legal" lang="de"><p class="eyebrow">Legal · German</p><h1>${LEGAL_PAGES[kind]}</h1>${legalNav(kind)}${body}
+  <p class="note">Stand: 14. Dezember 2026</p></article>`;
+}
+function imprintText() {
+  return `<h2>Angaben gemäß § 5 DDG</h2>${legalAddress()}
+  <h2>Verantwortlich für den Inhalt nach § 18 Abs. 2 MStV</h2><p>${lv(LEGAL.name)}, Anschrift wie oben.</p>
+  <h2>Kontaktstelle nach dem Digital Services Act</h2><p>Behörden und Nutzer erreichen uns für Fragen nach Art. 11 und 12 DSA unter ${lv(LEGAL.email)}, auf Deutsch oder Englisch. Inhalte und Personen in Chats lassen sich direkt in der App melden.</p>
+  <h2>Verbraucherstreitbeilegung</h2><p>Wir sind nicht verpflichtet und nicht bereit, an Streitbeilegungsverfahren vor einer Verbraucherschlichtungsstelle teilzunehmen.</p>
+  <h2>Hinweis zu den Clubs</h2><p>C-Insight ist ein unabhängiges Angebot. Wir sind mit den gezeigten Clubs nicht verbunden und keine offiziellen Partner. Namen und Marken gehören ihren Inhabern. Angaben zu Clubs, Öffnungszeiten, Events und Preisen stammen aus öffentlichen Quellen und erfolgen ohne Gewähr.</p>`;
+}
+function privacyText() {
+  return `<p>Wir nehmen den Schutz deiner Daten ernst. Hier steht, welche Daten C-Insight verarbeitet, warum und wie lange. C-Insight nutzt keine Werbung, kein Tracking und keine Analyse-Dienste und setzt keine Cookies.</p>
+  <h2>1. Verantwortlicher</h2>${legalAddress()}
+  <h2>2. Aufruf der App (Hosting)</h2><p>Die App wird über GitHub Pages bereitgestellt (GitHub, Inc., 88 Colin P. Kelly Jr. St., San Francisco, CA 94107, USA). Beim Aufruf verarbeitet GitHub technisch notwendige Daten wie IP-Adresse, Zeitpunkt und Browser-Kennung, um die App auszuliefern und vor Missbrauch zu schützen. Rechtsgrundlage ist Art. 6 Abs. 1 lit. f DSGVO (berechtigtes Interesse an einer sicheren Bereitstellung). GitHub ist nach dem EU-US Data Privacy Framework zertifiziert. Schriften und Programmbibliotheken werden von unserem eigenen Server geladen, nicht von Google oder anderen Anbietern.</p>
+  <h2>3. Speicherung auf deinem Gerät</h2><p>Ohne Konto speichert die App deine Einstellungen, Favoriten, Demo-Tickets, Bewertungen und deinen Drink-Tab nur im Speicher deines Browsers (Local Storage) und legt einen Offline-Zwischenspeicher an. Diese Daten verlassen dein Gerät nicht. Du kannst sie jederzeit über „Reset demo“ oder die Browser-Einstellungen löschen. Rechtsgrundlage ist § 25 Abs. 2 Nr. 2 TDDDG (unbedingt erforderlich für die von dir genutzte Funktion).</p>
+  <h2>4. Konto</h2><p>Wenn du dich anmeldest, speichern wir deine E-Mail-Adresse, deinen Benutzernamen, deinen Anzeigenamen, den Zeitpunkt deiner Bestätigung, dass du mindestens 18 Jahre alt bist, und die Version der akzeptierten Nutzungsbedingungen. Außerdem synchronisieren wir deine App-Daten (z. B. Favoriten, Tickets, Rewards, Drink-Tab), damit du sie auf allen Geräten hast. Anmelde-Codes schicken wir per E-Mail. Dienstleister ist Supabase Inc. (970 Toa Payoh North #07-04, Singapur); die Daten liegen auf Servern in der EU (Irland). Mit Supabase besteht ein Vertrag zur Auftragsverarbeitung nach Art. 28 DSGVO. Rechtsgrundlage ist Art. 6 Abs. 1 lit. b DSGVO (Vertrag über die Nutzung der App).</p>
+  <h2>5. Chats und Crew</h2><p>Freundschaftsanfragen, Freundeslisten, Gruppen, Nachrichten und Antworten auf Nachtpläne speichern wir, damit sie bei den Personen im Chat ankommen. Nur Mitglieder eines Chats können ihn lesen. Nachrichten bleiben gespeichert, bis der Chat für alle Mitglieder gelöscht ist oder du dein Konto löschst. Rechtsgrundlage ist Art. 6 Abs. 1 lit. b DSGVO.</p>
+  <h2>6. Bewertungen und Standort</h2><p>Bewerten kannst du einen Club nur, wenn du gerade dort bist. Dafür fragt die App nur in diesem Moment nach deinem Standort (GPS). Die Koordinaten werden einmal an unseren Server geschickt, um die Entfernung zum Club zu prüfen, und danach nicht gespeichert. Gespeichert werden nur die Bewertung, dein Text und der Zeitpunkt der Prüfung. Andere Personen sehen nur den Durchschnitt aller Bewertungen, nicht wer was geschrieben hat. Die Standortfreigabe kannst du in deinem Browser jederzeit entziehen. Rechtsgrundlage ist deine Einwilligung (Art. 6 Abs. 1 lit. a DSGVO).</p>
+  <h2>7. Karte</h2><p>Wenn du die Karte öffnest, lädt die App Kartenbilder von OpenFreeMap (tiles.openfreemap.org). Dabei wird deine IP-Adresse an diesen Dienst übertragen. Kartendaten © OpenStreetMap-Mitwirkende. Tippst du auf „Route“, öffnet sich Google Maps; dann gelten die Datenschutzbestimmungen von Google. Rechtsgrundlage ist Art. 6 Abs. 1 lit. f DSGVO (Anzeige einer Karte auf deinen Wunsch).</p>
+  <h2>8. Kamera</h2><p>Zum Scannen von QR-Codes (Profile, Gutscheine an der Tür) nutzt die App deine Kamera nur, solange der Scanner offen ist. Die Bilder werden ausschließlich auf deinem Gerät ausgewertet und nicht gespeichert oder hochgeladen.</p>
+  <h2>9. Melden und Blockieren</h2><p>Wenn du eine Person meldest, speichern wir den Grund, deine optionale Notiz und als Beleg bis zu 20 der letzten Nachrichten dieser Person aus dem betreffenden Chat. Nur das C-Insight-Team sieht Meldungen. Wir löschen sie spätestens 12 Monate nach Abschluss der Prüfung. Blockierungen speichern wir, bis du sie aufhebst. Rechtsgrundlage ist Art. 6 Abs. 1 lit. c DSGVO in Verbindung mit Art. 16 DSA sowie Art. 6 Abs. 1 lit. f DSGVO (Schutz unserer Nutzer).</p>
+  <h2>10. Rewards und Gutscheine</h2><p>Credits, Spins und Gutscheine verwalten wir auf unserem Server, damit sie nicht manipuliert werden können. Wird ein Gutschein an der Tür eingelöst, sieht das Club-Team den Gutschein und dessen Status, aber nicht dein Profil.</p>
+  <h2>11. Speicherdauer</h2><p>Wir speichern Daten nur so lange, wie es für den jeweiligen Zweck nötig ist. Löschst du dein Konto, löschen wir alle Kontodaten sofort, mit Ausnahme von Meldungen (siehe Punkt 9), soweit diese noch geprüft werden.</p>
+  <h2>12. Deine Rechte</h2><p>Du hast das Recht auf Auskunft (Art. 15 DSGVO), Berichtigung (Art. 16), Löschung (Art. 17), Einschränkung der Verarbeitung (Art. 18), Datenübertragbarkeit (Art. 20) und Widerspruch (Art. 21). Eine Einwilligung kannst du jederzeit für die Zukunft widerrufen. Schreib uns dafür an ${lv(LEGAL.email)}. Dein Konto kannst du jederzeit selbst im Profil löschen. Außerdem kannst du dich bei einer Datenschutz-Aufsichtsbehörde beschweren, zum Beispiel bei der Behörde in deinem Bundesland.</p>`;
+}
+function termsText() {
+  return `<p>Diese Nutzungsbedingungen gelten für die App C-Insight, angeboten von ${lv(LEGAL.name)} (Kontakt siehe Impressum).</p>
+  <h2>1. Mindestalter</h2><p>C-Insight richtet sich ausschließlich an Personen ab 18 Jahren. Die App enthält Informationen über Clubs und alkoholische Getränke. Mit der Nutzung bestätigst du, dass du mindestens 18 Jahre alt bist.</p>
+  <h2>2. Konto</h2><p>Für Chats, Crew und Rewards brauchst du ein Konto. Halte deine Angaben korrekt und gib deine Anmelde-Codes nicht weiter. Pro Person ist ein Konto erlaubt. Du kannst dein Konto jederzeit im Profil löschen.</p>
+  <h2>3. Regeln für ein gutes Miteinander</h2><p>Nicht erlaubt sind insbesondere: Belästigung, Drohungen, Hassrede, Diskriminierung, sexuelle Inhalte ohne Zustimmung, Spam, Betrug, falsche Bewertungen und alles, was gegen geltendes Recht verstößt. Bewerte nur Clubs, in denen du wirklich bist.</p>
+  <h2>4. Melden und Sperren</h2><p>Du kannst Personen in Chats melden und blockieren. Wir prüfen Meldungen zeitnah und können Inhalte entfernen und Konten vorübergehend oder dauerhaft sperren, wenn gegen diese Regeln oder gegen Gesetze verstoßen wird. Wir informieren Betroffene über eine Sperre und deren Gründe, soweit das gesetzlich vorgesehen ist, und sie können dagegen per E-Mail Widerspruch einlegen.</p>
+  <h2>5. Credits, Spins und Gutscheine</h2><p>Credits, Spins und Rewards sind kostenlos. Sie können nicht mit Geld gekauft, verkauft, übertragen oder ausgezahlt werden und haben keinen Geldwert. Gutscheine gelten nur, solange der jeweilige Club teilnimmt, und können verfallen. Im Risiko-Modus des Glücksrads ist ein Verlust des Spins möglich; es wird nie Geld eingesetzt. Wir können Credits und Rewards entziehen, wenn sie durch Missbrauch oder technische Fehler entstanden sind.</p>
+  <h2>6. Clubs und Events</h2><p>C-Insight ist unabhängig und kein offizieller Partner der gezeigten Clubs. Angaben zu Clubs, Öffnungszeiten, Einlass, Events, Preisen und Auslastung erfolgen ohne Gewähr; Auslastung und Beispiel-Events sind teilweise Demo-Daten. Verbindlich sind nur die Angaben der Clubs selbst. Die Entscheidung über den Einlass trifft immer der Club.</p>
+  <h2>7. Verantwortungsvoller Umgang mit Alkohol</h2><p>Der Drink-Tab und die Getränkekarten dienen nur der Übersicht. Trink verantwortungsvoll, trink Wasser zwischendurch und fahr nach Alkoholkonsum kein Fahrzeug. Im Notfall: 112.</p>
+  <h2>8. Haftung</h2><p>Wir haften unbeschränkt bei Vorsatz und grober Fahrlässigkeit sowie bei Verletzung von Leben, Körper oder Gesundheit. Bei leichter Fahrlässigkeit haften wir nur bei Verletzung wesentlicher Pflichten und begrenzt auf den typischen, vorhersehbaren Schaden. Die App ist kostenlos und wird ohne Garantie auf ständige Verfügbarkeit angeboten.</p>
+  <h2>9. Änderungen</h2><p>Wir können diese Bedingungen ändern, wenn es dafür einen sachlichen Grund gibt (z. B. neue Funktionen oder Gesetze). Über wesentliche Änderungen informieren wir dich in der App und bitten dich, sie zu bestätigen.</p>
+  <h2>10. Schlussbestimmungen</h2><p>Es gilt deutsches Recht. Zwingende Verbraucherschutzvorschriften deines Wohnsitzstaates bleiben unberührt.</p>`;
+}
+
+/* ---------- 18+ gate: shown once per device before the app opens ---------- */
+const AGE_KEY = "c-insight-adult";
+let adultOk = (() => { try { return localStorage.getItem(AGE_KEY) === "1"; } catch { return false; } })();
+function ageGate(page, under) {
+  let g = $("#age-gate");
+  if (adultOk || LEGAL_PAGES[page]) { g?.remove(); return; }
+  if (!g) { g = document.createElement("div"); g.id = "age-gate"; g.className = "age-gate"; g.setAttribute("role", "dialog"); g.setAttribute("aria-modal", "true"); g.setAttribute("aria-labelledby", "age-title"); document.body.append(g); }
+  g.innerHTML = under
+    ? `<section class="panel stack"><h2 id="age-title">See you in a few years.</h2><p class="sub">C-Insight is only for people aged 18 and over, because it shows clubs and drinks. Come back when you’re 18.</p><div class="legal-links"><a href="#imprint">Impressum</a><a href="#privacy">Datenschutz</a><a href="#terms">Nutzungsbedingungen</a></div></section>`
+    : `<section class="panel stack"><img src="${LOGO}" alt="" width="72" height="72" style="margin:0 auto;border-radius:18px"><h2 id="age-title">Are you 18 or older?</h2><p class="sub">C-Insight shows clubs, events and drinks, so it’s for adults only.</p>
+      <div class="dlg-actions" style="justify-content:center"><button class="btn ghost" data-act="age-no">No, I’m under 18</button><button class="btn" data-act="age-yes" autofocus>${ic("i-check")}Yes, I’m 18+</button></div>
+      <p class="note">By continuing you accept the <a href="#terms">Nutzungsbedingungen</a> and the <a href="#privacy">Datenschutzerklärung</a>.</p></section>`;
+  if (!under) g.querySelector("[autofocus]")?.focus();
+}
+const termsCheck = () => `<label class="check terms"><input type="checkbox" name="adult" required> <span>I’m 18 or older and accept the <button type="button" class="link" data-act="go-legal" data-arg="terms">Nutzungsbedingungen</button> and the <button type="button" class="link" data-act="go-legal" data-arg="privacy">Datenschutzerklärung</button>.</span></label>`;
+function termsDialog() {
+  if (modal.open) return;
+  openDialog(`<div class="stack"><p class="eyebrow cyan">One quick thing</p><h2 id="dlg-title">Confirm to keep going</h2><p class="sub">C-Insight is for adults. Please confirm you’re 18 or older and accept our current terms and privacy policy.</p>
+    <p class="sub"><button class="link" data-act="go-legal" data-arg="terms">Nutzungsbedingungen</button> · <button class="link" data-act="go-legal" data-arg="privacy">Datenschutzerklärung</button></p>
+    <div class="dlg-actions"><button class="btn ghost" data-act="signout">Sign out</button><button class="btn" data-act="accept-terms">${ic("i-check")}I’m 18+ and accept</button></div></div>`);
+}
+/* ---------- report and block (Digital Services Act: notice and action) ---------- */
+const REPORT_REASONS = [["harassment", "Harassment or threats"], ["sexual", "Unwanted sexual content"], ["hate", "Hate or discrimination"], ["violence", "Violence or danger"], ["spam", "Spam or scam"], ["underage", "Seems under 18"], ["other", "Something else"]];
+function reportDialog(convId, who) {
+  const cv = Social.conv(convId), people = cv ? cv.members.filter(id => id !== Cloud.uid()) : [who];
+  const pick = who || (people.length === 1 ? people[0] : "");
+  openDialog(`<form class="stack" id="report-form" data-conv="${esc(convId || "")}"><p class="eyebrow" style="color:var(--pink)">Report</p><h2 id="dlg-title">What’s wrong?</h2>
+    ${people.length > 1 ? `<label class="field">Who are you reporting?<select name="who" required><option value="">Choose a person</option>${people.map(id => `<option value="${id}" ${id === pick ? "selected" : ""}>${esc(Social.nameOf(id))}</option>`).join("")}</select></label>` : `<input type="hidden" name="who" value="${esc(pick)}"><p class="sub">You’re reporting <b>${esc(Social.nameOf(pick))}</b>.</p>`}
+    <fieldset class="report-reasons"><legend class="sr-only">Reason</legend>${REPORT_REASONS.map(([k, l], i) => `<label class="check"><input type="radio" name="reason" value="${k}" ${i ? "" : "required"}> ${l}</label>`).join("")}</fieldset>
+    <label class="field">Anything we should know? (optional)<textarea class="input" name="note" maxlength="500"></textarea></label>
+    <label class="check"><input type="checkbox" name="block" checked> Also block this person</label>
+    <p class="note">The C-Insight team gets your report and this person’s recent messages in this chat as evidence. They aren’t told who reported them. In danger? Call 112.</p>
+    <div class="dlg-actions"><button type="button" class="btn ghost" data-act="close">Cancel</button><button class="btn">${ic("i-send")}Send report</button></div></form>`);
 }
 function connectPage(handle) {
   if (Cloud.signedIn()) {
@@ -2128,8 +2241,8 @@ function mapSidebar() {
 }
 
 /* ---------- real street map (MapLibre + OpenFreeMap, no API key) ---------- */
-const ML_JS = "https://cdnjs.cloudflare.com/ajax/libs/maplibre-gl/4.7.1/maplibre-gl.min.js";
-const ML_CSS = "https://cdnjs.cloudflare.com/ajax/libs/maplibre-gl/4.7.1/maplibre-gl.min.css";
+const ML_JS = "vendor/maplibre-4.7.1/maplibre-gl.js";
+const ML_CSS = "vendor/maplibre-4.7.1/maplibre-gl.css";
 let mlPromise = null;
 function loadMapLib() {
   if (window.maplibregl) return Promise.resolve();
@@ -2720,13 +2833,15 @@ async function voucherDialog(id) {
 function signinDialog(addr = "", step = "email", note = "") {
   if (step === "email") return openDialog(`<form class="stack" id="signin-form"><p class="eyebrow cyan">Sign in · no password</p><h2 id="dlg-title">Save your nights.</h2><p class="sub">We email you a sign-in code. New here? The same code creates your account.</p>
     <label class="field">Email<input id="signin-email" name="email" type="email" inputmode="email" autocomplete="email" required autofocus value="${esc(addr)}" placeholder="you@example.com"></label>
+    ${termsCheck()}
     ${note ? `<p class="callout pink">${esc(note)}</p>` : ""}
     <div class="dlg-actions"><button type="button" class="btn ghost" data-act="close">Cancel</button><button class="btn cyan" id="signin-send">${ic("i-send")}Send code</button></div>
-    <p class="note">By signing in you agree that we store your account data in the EU (Supabase, Ireland). You can delete your account any time in your profile.</p>
+    <p class="note">Your account data is stored in the EU (Supabase, Ireland). You can delete your account any time in your profile.</p>
     <button type="button" class="link" style="align-self:center" data-act="signin-pw">Have a test account? Sign in with password</button></form>`);
   if (step === "password") return openDialog(`<form class="stack" id="pw-form"><p class="eyebrow cyan">Test account</p><h2 id="dlg-title">Sign in with password</h2>
     <label class="field">Email<input id="pw-email" name="email" type="email" inputmode="email" autocomplete="username" required autofocus value="${esc(addr)}"></label>
     <label class="field">Password<input id="pw-password" name="password" type="password" autocomplete="current-password" required></label>
+    ${termsCheck()}
     ${note ? `<p class="callout pink">${esc(note)}</p>` : ""}
     <div class="dlg-actions"><button type="button" class="btn ghost" data-act="signin">Back</button><button class="btn cyan" id="pw-go">${ic("i-check")}Sign in</button></div></form>`);
   openDialog(`<form class="stack" id="code-form" data-email="${esc(addr)}"><p class="eyebrow cyan">Check your inbox</p><h2 id="dlg-title">Enter your code</h2><p class="sub">We sent a code to <b>${esc(addr)}</b>. Type it in here instead of tapping a link. It can take a minute; check spam too.</p>
@@ -3003,6 +3118,14 @@ const A = {
   "add-crew": () => openDialog(`<form class="stack" id="crew-form"><p class="eyebrow cyan">Your crew</p><h2 id="dlg-title">Add a friend</h2><p class="sub">Type their C-Insight username. They get a request and can accept it.</p><label class="field">Username<input id="crew-handle" name="handle" required maxlength="31" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="@username" autofocus></label><button type="button" class="btn ghost full" data-act="scan-friend">${ic("i-scan")}Scan their code instead</button><p class="note">Your username is <b>@${esc(state.handle)}</b>. Show your own code under Profile › Share my profile.</p><div class="dlg-actions"><button type="button" class="btn ghost" data-act="close">Cancel</button><button class="btn" id="crew-send">${ic("i-send")}Send request</button></div></form>`),
   "crew-request": a => crewRequest(a),
   "crew-accept": a => Social.rpc("respond_friend", { p_other: a, p_accept: true }).then(() => { toast("New crew member. Plan your next night!", "i-users"); confetti(["#35e6ff", "#ff1493", "#ffffff"]); return Social.refresh(); }).catch(e => toast(socialError(e, "Couldn’t accept. Try again."), "i-close")),
+  "crew-block": a => { const [id] = String(a).split("|"); confirmDialog(`Block ${esc(Social.nameOf(id))}?`, "They can’t message you or add you again, and you won’t see their messages in groups. They aren’t told. You can unblock them in your profile.", "confirm-block", a, "Block"); },
+  "confirm-block": a => { const [id, conv] = String(a).split("|"); Social.rpc("block_user", { p_other: id }).then(async () => { if (conv) { await Social.rpc("leave_conversation", { p_conv: conv }).catch(() => {}); ui.rchat = ""; } closeDialog(); await Social.refresh(); render(); toast("Blocked.", "i-check"); }).catch(() => toast("Couldn’t block. Try again.", "i-close")); },
+  unblock: a => Social.rpc("unblock_user", { p_other: a }).then(() => Social.refresh()).then(() => toast("Unblocked.", "i-check")).catch(() => toast("Couldn’t unblock. Try again.", "i-close")),
+  rreport: a => reportDialog(a),
+  "go-legal": a => { closeDialog(); go(a); },
+  "accept-terms": () => Cloud.acceptTerms().then(() => { closeDialog(); toast("Thanks. Enjoy your night.", "i-check"); }).catch(() => toast("Couldn’t save. Try again.", "i-close")),
+  "age-yes": () => { adultOk = true; try { localStorage.setItem(AGE_KEY, "1"); } catch {} ageGate(route().page); },
+  "age-no": () => ageGate(route().page, true),
   "crew-decline": a => Social.rpc("respond_friend", { p_other: a, p_accept: false }).then(() => Social.refresh()).catch(() => toast("Couldn’t decline. Try again.", "i-close")),
   "crew-cancel": a => Promise.all(a.split(",").map(id => Social.rpc("remove_friend", { p_other: id }))).then(() => { toast("Request cancelled.", "i-close"); return Social.refresh(); }).catch(() => toast("Couldn’t cancel. Try again.", "i-close")),
   "crew-remove": a => confirmDialog("Remove from your crew?", `${esc(Social.nameOf(a))} can’t message you directly anymore. Shared groups stay.`, "confirm-crew-remove", a, "Remove"),
@@ -3056,6 +3179,14 @@ document.addEventListener("submit", e => {
   const f = e.target; e.preventDefault();
   const val = n => f.elements.namedItem(n)?.value ?? "";
   if (f.id === "review-form") submitReview();
+  if (f.id === "report-form") {
+    const who = val("who"), reason = f.querySelector("[name=reason]:checked")?.value, conv = f.dataset.conv || null, block = f.elements.namedItem("block")?.checked;
+    if (!who || !reason) return toast("Pick who and what happened.", "i-close");
+    const b = f.querySelector(".dlg-actions .btn:not(.ghost)"); if (b) b.disabled = true;
+    Social.rpc("report_user", { p_other: who, p_conv: conv, p_reason: reason, p_note: val("note").trim(), p_block: !!block })
+      .then(async () => { const cv = conv && Social.conv(conv); if (block && cv?.kind === "direct") { await Social.rpc("leave_conversation", { p_conv: conv }).catch(() => {}); ui.rchat = ""; } closeDialog(); await Social.refresh(); render(); toast(block ? "Report sent and person blocked. Thank you." : "Report sent. Thank you.", "i-check"); })
+      .catch(e => { if (b) b.disabled = false; toast(/too many/.test(e?.message || "") ? "You’ve sent a lot of reports today. Try again tomorrow." : "Couldn’t send the report. Try again.", "i-close"); });
+  }
   if (f.id === "rcomposer") {
     const inp = $("#msg"), text = val("msg").trim(), id = ui.rchat; if (!text || !id) return;
     inp.value = ""; ui.draft = "";

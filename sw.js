@@ -1,8 +1,8 @@
 // C-Insight service worker: app opens offline after the first visit.
 // Map library, map tiles and the database are not cached: they need a connection anyway,
 // and without one the app shows its drawn map and keeps your data on the device.
-const CACHE = "c-insight-v20";
-const FILES = ["./", "index.html", "manifest.webmanifest", "logo.webp", "icon-192.png", "icon-512.png", "apple-touch-icon.png", "favicon-64.png"];
+const CACHE = "c-insight-v21";
+const FILES = ["./", "index.html", "fonts/fonts.css", "manifest.webmanifest", "logo.webp", "icon-192.png", "icon-512.png", "apple-touch-icon.png", "favicon-64.png"];
 
 self.addEventListener("install", e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting()));
@@ -21,8 +21,9 @@ self.addEventListener("fetch", e => {
       .catch(() => caches.match("index.html")));
     return;
   }
-  if (url.origin === location.origin || url.hostname.endsWith("fonts.gstatic.com") || url.hostname.endsWith("fonts.googleapis.com")) {
-    e.respondWith(caches.match(req).then(hit => hit || fetch(req).then(r => { if (r.ok || r.type === "opaque") { const copy = r.clone(); caches.open(CACHE).then(c => c.put(req, copy)); } return r; })
-      .catch(() => url.hostname.endsWith("fonts.googleapis.com") ? new Response("/* offline: system fonts */", { headers: { "Content-Type": "text/css" } }) : Response.error())));
+  // fonts and libraries are served from this site too (no third-party requests), cached after first use
+  if (url.origin === location.origin) {
+    e.respondWith(caches.match(req).then(hit => hit || fetch(req).then(r => { if (r.ok) { const copy = r.clone(); caches.open(CACHE).then(c => c.put(req, copy)); } return r; })
+      .catch(() => Response.error())));
   }
 });
