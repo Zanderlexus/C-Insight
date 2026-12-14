@@ -500,6 +500,62 @@ def frame(i):
 
 # ---------------------------------------------------------------- audio
 SR = 44100
+MUSIC = os.environ.get("MUSIC", "bouncy")   # bouncy | slowed | none
+
+
+def reverb(x, seconds=2.8, wet=0.55, seed=3):
+    """Simple FFT convolution reverb with a decaying-noise impulse response."""
+    rng = np.random.default_rng(seed)
+    ln = int(seconds * SR)
+    ir = rng.normal(0, 1, ln) * np.exp(-np.arange(ln) / SR * (6.9 / seconds))
+    ir = np.convolve(ir, np.ones(8) / 8, mode="same")          # darker tail
+    ir /= np.sqrt((ir ** 2).sum())
+    m = len(x) + ln
+    nfft = 1 << (m - 1).bit_length()
+    y = np.fft.irfft(np.fft.rfft(x, nfft) * np.fft.rfft(ir, nfft), nfft)[:len(x)]
+    return x * (1 - wet) + y * wet * 1.6
+
+
+def slowed_bed(n):
+    """Original slowed + reverb style bed: slow dreamy chords, sub bass, soft beat, crackle."""
+    rng = np.random.default_rng(11)
+    bed = np.zeros(n)
+    bpm = 68
+    beat = 60 / bpm
+    chords = [(57, 60, 64, 67), (53, 57, 60, 64), (48, 52, 55, 59), (52, 55, 59, 62)]  # Am7 Fmaj7 Cmaj7 Em7
+
+    def put(sig, t0, g):
+        i0 = int(t0 * SR)
+        e = min(n, i0 + len(sig))
+        if 0 <= i0 < e:
+            bed[i0:e] += sig[: e - i0] * g
+
+    def keys(f, dur):
+        t = np.arange(int(dur * SR)) / SR
+        w = np.sin(2 * np.pi * f * t) + 0.3 * np.sin(4 * np.pi * f * t) * np.exp(-t * 3) + 0.1 * np.sin(6 * np.pi * f * t)
+        return w * np.exp(-t * 0.9) * np.clip(t / 0.03, 0, 1) * (1 + 0.004 * np.sin(2 * np.pi * 5 * t))
+
+    t, k = 0.0, 0
+    while t < n / SR:
+        ch = chords[k % 4]
+        for j, m in enumerate(ch):
+            put(keys(hz(m - 2), beat * 8), t + j * 0.03, 0.05)     # a whole tone down = "slowed" feel
+        put(tone(hz(ch[0] - 26), beat * 7.5, "sine", 0.4), t, 0.12)
+        for b in range(8):
+            tb = t + b * beat
+            if b % 4 == 0:
+                put(tone(50, 0.4, "sine", 9) * 2, tb, 0.10)
+            if b % 4 == 2:
+                ln = int(0.25 * SR)
+                put(np.convolve(rng.normal(0, 1, ln), np.ones(25) / 25, mode="same") * np.exp(-np.arange(ln) / SR * 14) * 3,
+                    tb, 0.05)
+            if b in (1, 3, 5, 7):
+                put(keys(hz(ch[(b // 2) % 4] + 10), beat * 1.5), tb + beat * 0.5, 0.018)
+        t += beat * 8
+        k += 1
+    crackle = (rng.random(n) > 0.9993) * rng.normal(0, 1, n) * 0.25 + rng.normal(0, 0.004, n)
+    bed = np.convolve(bed, np.ones(6) / 6, mode="same")                                  # soften the highs
+    return reverb(bed) + crackle * 0.4
 
 
 def make_audio(path):
@@ -549,7 +605,10 @@ def make_audio(path):
                  (wt("s22", "honker") - 0.4, wt("s22", "honker") + 0.6), (S("s27") - 0.2, TL["duration"])]:
         gate[int(a * SR):int(b * SR)] = 0
     gate = np.convolve(gate, np.ones(int(0.08 * SR)) / (0.08 * SR), mode="same")
-    out += mus * gate
+    if MUSIC == "slowed":
+        mus = slowed_bed(n) * 0.9
+    if MUSIC != "none":
+        out += mus * gate
 
     def whoosh(t0, g=0.06):
         ln = int(0.3 * SR)
