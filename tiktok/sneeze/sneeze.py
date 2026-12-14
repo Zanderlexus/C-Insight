@@ -685,8 +685,8 @@ def sc_endcard(v):
 
 SCENES = [
     (0.0, sc_hook, "day"), (S("s3") - 0.1, sc_milo, "pop"), (S("s4") - 0.1, sc_bea_intro, "day"),
-    (S("s5") - 0.05, bea_shout("s5"), "pop"), (S("s6") - 0.15, sc_mail, "day"), (S("s8") - 0.05, bea_shout("s8"), "pop"),
-    (S("s9") - 0.15, sc_class, "warm"), (S("s11") - 0.15, sc_party, "warm"), (S("s13") - 0.05, bea_shout("s13"), "pop"),
+    (S("s5") - 0.05, bea_shout("s5"), "pop"), (S("s6") - 0.15, sc_mail, "day"),
+    (S("s9") - 0.15, sc_class, "warm"), (S("s11") - 0.15, sc_party, "warm"),
     (S("s14") - 0.15, sc_truck, "villain"), (S("s15") - 0.1, sc_duke, "villain"), (S("s16") - 0.1, sc_duke_line, "villain"),
     (S("s17") - 0.1, sc_fire, "day"), (S("s18") - 0.15, sc_mayor_duke, "villain"), (S("s20") - 0.1, sc_grab, "pop"),
     (S("s21") - 0.1, sc_push, "day"), (S("s22") - 0.1, sc_swapback, "day"), (S("s23") - 0.05, bea_shout("s23"), "pop"),
@@ -807,7 +807,7 @@ def make_audio(path):
     swap_sfx(wt("s1", "swap"))
     bell(wt("s3", "three"), 1318, 0.05)
     bell(wt("s4", "bea"), 1568, 0.05)
-    for sid in ("s5", "s8", "s13", "s23"):
+    for sid in ("s5", "s23"):
         thud(S(sid), 0.2)
     # three escalating swaps
     for sid in ("s6", "s9", "s11"):
