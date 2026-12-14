@@ -67,6 +67,11 @@ reviews for ids 1 and 2 (`GONE_CLUBS` in index.html).
 New profiles start with the display name "Night owl" instead of the part of the email address before the @,
 so friends never see any part of someone's email.
 
+## Osnabrück only (`20261214040216_osnabrueck_only.sql`)
+
+Ritter Butzke (Berlin, id 3) and Kowalski (Stuttgart, id 4) were removed; the app now covers Osnabrück only
+(Brücks, Alando Palais, Kleine Freiheit). The street map of Osnabrück is self-hosted under `map/`.
+
 ## Before launch
 
 - Fill in `LEGAL` (name, address, email) in index.html: Impressum, Datenschutz and Nutzungsbedingungen show them.

@@ -804,7 +804,7 @@ dialog .stack{gap:14px}
     <button class="avatar-btn" data-act="go" data-arg="profile" aria-label="Open profile"><span id="avatar">A</span></button>
   </header>
   <div id="view"></div>
-  <footer>Club information comes from the clubs’ official websites (Brücks, Ritter Butzke and Kowalski researched 12 October 2026; Alando Palais and Kleine Freiheit 5 December 2026). Fullness levels, the demo crew and example events are demo data; ratings only come from real C-Insight guests who were at the club; chats between signed-in friends are real. C-Insight is independent and has no partnership or live connection with any club; all information without guarantee. Ages 18+.<div class="legal-links"><a href="#imprint">Impressum</a><a href="#privacy">Datenschutz</a><a href="#terms">Nutzungsbedingungen</a></div></footer>
+  <footer>Club information comes from the clubs’ official websites (Brücks researched 12 October 2026; Alando Palais and Kleine Freiheit 5 December 2026). Fullness levels, the demo crew and example events are demo data; ratings only come from real C-Insight guests who were at the club; chats between signed-in friends are real. C-Insight is independent and has no partnership or live connection with any club; all information without guarantee. Ages 18+.<div class="legal-links"><a href="#imprint">Impressum</a><a href="#privacy">Datenschutz</a><a href="#terms">Nutzungsbedingungen</a></div></footer>
 </main>
 <nav class="tabbar" id="tabbar" aria-label="App navigation"></nav>
 <dialog id="modal" aria-labelledby="dlg-title"></dialog>
@@ -840,22 +840,6 @@ const CLUBS = [
       contact: "office@bruecks.club", website: "https://www.bruecks.club/", eventsUrl: "https://www.bruecks.club/events",
       sources: [{ label: "Concept & music", url: "https://www.bruecks.club/about" }, { label: "Address & contact", url: "https://www.bruecks.club/kontakt" },
         { label: "Event & admission", url: "https://www.bruecks.club/events/dynamite-main-2000er-2010er-kubik-techno-outdoor-house-16-10-2026" }] } },
-  { id: 3, name: "Ritter Butzke", city: "Berlin", genre: "Electronic", art: "g-electronic", tone: "violet", mood: 91, rating: null, reviews: 0,
-    event: "Berlin After Dark", dow: 6, time: "23:00", price: 18, entryAge: 18, level: "Packed", bars: [1,2,2,3,4,4,4,4], coord: [52.5030121, 13.4081361], drinkDelta: 1,
-    info: { description: "A club in Berlin-Kreuzberg with an electronic music programme. When events run at the same time, one ticket gives access to all open dance floors.",
-      address: "Ritterstraße 24–27, 10969 Berlin", hours: "Check the official event calendar for each event’s start time and opening hours.",
-      entry: "Ages 18 and over with valid photo ID; parental authorisation does not permit entry for minors.",
-      music: "Electronic music; line-ups and styles vary by event.", highlights: ["Multiple dance floors depending on the event", "Step-reduced access", "Toilets with accessibility features"],
-      contact: "info@ritterbutzke.de", website: "https://club.ritterbutzke.com/", eventsUrl: "https://club.ritterbutzke.com/events",
-      sources: [{ label: "Club & programme", url: "https://club.ritterbutzke.com/" }, { label: "Admission, address & access", url: "https://club.ritterbutzke.com/kontakt" }] } },
-  { id: 4, name: "Kowalski", city: "Stuttgart", genre: "House · Techno", art: "g-house", tone: "pink", mood: 87, rating: null, reviews: 0,
-    event: "Stuttgart Sessions", dow: 5, time: "23:00", price: 15, entryAge: 18, level: "Busy", bars: [1,1,2,2,3,3,3,3], coord: [48.7848116, 9.1784692], drinkDelta: 0.5,
-    info: { description: "An electronic music club near Stuttgart Central Station. International acts and local residents bring house and techno, with a terrace for the warmer months.",
-      address: "Kriegsbergstraße 28, 70174 Stuttgart", hours: "Friday and Saturday from 23:00. Terrace and garden opening depends on the season, weather and event.",
-      entry: "Ages 18 and over according to the club website; additional conditions vary by event.",
-      music: "Afro House · Deep House · Melodic · Minimal · Tech House · Techno", highlights: ["Terrace", "Near Central Station", "Funktion-One sound"],
-      contact: "info@kowalskistuttgart.de", website: "https://kowalskistuttgart.de/", eventsUrl: "https://kowalskistuttgart.de/",
-      sources: [{ label: "Club, music & admission", url: "https://kowalskistuttgart.de/kowa-about/" }, { label: "Address, hours & contact", url: "https://kowalskistuttgart.de/infos-contact/" }] } },
   { id: 5, name: "Alando Palais", city: "Osnabrück", genre: "Party · Charts · Theme nights", art: "g-hiphop", tone: "cyan", mood: 86, rating: null, reviews: 0,
     event: "Alando Club Nacht", dow: 6, time: "22:00", price: 10, entryAge: 18, level: "Busy", bars: [1,1,2,3,3,4,3,3], coord: [52.2712368, 8.0562127], drinkDelta: 0,
     info: {"label": "Official club information", "researched": "5 December 2026", "description": "Osnabrück's largest club, built into a remodelled former indoor swimming pool. Club nights, theme parties, Ü30 parties, concerts and comedy across several areas.", "address": "Pottgraben 60, 49074 Osnabrück", "hours": "Most club nights start at 22:00; Ü30 parties earlier. Check the event calendar.", "entry": "Age limits depend on the event. Check each event's entry rules.", "music": "Club nights · theme parties (90s, Schlager, Mallorca) · Ü30 · concerts and comedy", "highlights": ["Largest club in Osnabrück", "Former indoor swimming pool", "Theme parties and Ü30", "Hotel 100 m away"], "contact": "alando-palais.de/kontakt", "website": "https://alando-palais.de/", "eventsUrl": "https://alando-palais.de/club-events-osnabrueck/", "sources": [{"label": "Club & events", "url": "https://alando-palais.de/club-events-osnabrueck/"}, {"label": "Address", "url": "https://alando-palais.de/kontakt/"}, {"label": "City of Osnabrück", "url": "https://erleben.osnabrueck.de/en/experience-city/worth-seeing/alando-palais/"}]} },
@@ -864,7 +848,7 @@ const CLUBS = [
     info: {"label": "Official club information", "researched": "5 December 2026", "description": "A club and live venue in Osnabrück-Fledder. Every Thursday is “Kleiner Freitag” with pop, hip-hop and electro from the house DJs; weekends bring parties and live concerts.", "address": "Dammstraße 2, 49084 Osnabrück", "hours": "Event nights vary; check the calendar. Many club nights start at 22:00 or later.", "entry": "Kleiner Freitag: €5 entry. Age limits depend on the event; many club nights are 18+.", "music": "Pop · Hip-Hop · Electro on Thursdays; parties and live concerts at weekends", "highlights": ["Kleiner Freitag every Thursday", "Live concerts", "Near Brücks"], "contact": "Phone 0541 93131278", "website": "https://www.kleinefreiheit.info/", "eventsUrl": "https://www.kleinefreiheit.info/", "sources": [{"label": "Programme, address & phone", "url": "https://www.kleinefreiheit.info/"}, {"label": "Event example (18+)", "url": "https://de.ra.co/events/2455995"}]} }
 ];
 // ids of clubs that were removed; old favourites, tickets and reviews for them are dropped on load
-const GONE_CLUBS = [1, 2];
+const GONE_CLUBS = [1, 2, 3, 4];
 const LEVEL_RANK = { Quiet: 1, "Filling up": 2, Busy: 3, Packed: 4 };
 function nextDate(dow, time) { const [h, m] = time.split(":").map(Number), d = new Date(); d.setSeconds(0, 0); d.setDate(d.getDate() + ((dow - d.getDay() + 7) % 7)); d.setHours(h, m); if (d < new Date(Date.now() - 6 * 3600e3)) d.setDate(d.getDate() + 7); return d; }
 CLUBS.forEach(c => { c.start = nextDate(c.dow, c.time); c.date = c.start.toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long" }) + " · " + c.time; });
@@ -1676,7 +1660,7 @@ function nextUp() {
     <button class="btn ${mine ? "ghost" : ""}" data-act="go" data-arg="${mine ? "tickets" : "club-" + c.id}">${mine ? ic("i-tickets") + "Show ticket" : "See event"}</button></section>`;
 }
 function discover() {
-  const cities = ["All", ...new Set(CLUBS.map(c => c.city)), "Favourites"];
+  const cityList = [...new Set(CLUBS.map(c => c.city))], cities = ["All", ...(cityList.length > 1 ? cityList : []), "Favourites"];
   const s = streak();
   const g = greeting();
   return `${head(g[0], g[1], g[2])}
@@ -1684,7 +1668,7 @@ function discover() {
     <div class="stack">
       <p class="eyebrow cyan">Bass · lights · your people</p>
       <h2 id="hero-line" class="hero-line">${HERO_LINES[heroIdx]}</h2>
-      <div class="hero-stats num"><div><b>${CLUBS.length}</b><span>clubs in ${new Set(CLUBS.map(c => c.city)).size} cities</span></div><div><b>${state.tickets.length}</b><span>${state.tickets.length === 1 ? "ticket" : "tickets"} saved</span></div><div><b>${s.cur}</b><span>day review streak</span></div></div>
+      <div class="hero-stats num"><div><b>${CLUBS.length}</b><span>${cityList.length === 1 ? "clubs in " + esc(cityList[0]) : "clubs in " + cityList.length + " cities"}</span></div><div><b>${state.tickets.length}</b><span>${state.tickets.length === 1 ? "ticket" : "tickets"} saved</span></div><div><b>${s.cur}</b><span>day review streak</span></div></div>
       <div class="row start"><button class="btn" data-act="scroll" data-arg="clubgrid">Explore clubs</button><button class="btn ghost" data-act="go" data-arg="map">${ic("i-map")}Night map</button></div>
     </div>
     <img class="hero-logo" src="${LOGO}" alt="C-Insight neon logo" width="180" height="180">
@@ -1994,7 +1978,7 @@ function imprintText() {
   <h2>Bewertungen</h2><p>Bewertungen in C-Insight stammen nur von angemeldeten Personen, deren Standort beim Bewerten im Club geprüft wurde. Wir kaufen keine Bewertungen und erfinden keine. Für eine Bewertung gibt es Credits; das beeinflusst nicht, ob sie gut oder schlecht ausfällt.</p>
   <h2>Hinweis zu den Clubs</h2><p>C-Insight ist ein unabhängiges Angebot. Wir sind mit den gezeigten Clubs nicht verbunden und keine offiziellen Partner. Namen und Marken gehören ihren Inhabern. Angaben zu Clubs, Öffnungszeiten, Events und Preisen stammen aus öffentlichen Quellen und erfolgen ohne Gewähr.</p>
   <h2>Bildrechte und Lizenzen</h2><p>Logo, App-Icons, Club- und Getränke-Illustrationen sind für C-Insight selbst erstellt. Es werden keine Fotos Dritter verwendet. Genutzte Software und Daten:</p>
-  <ul><li>Schriften DM Sans, Space Grotesk und JetBrains Mono: SIL Open Font License 1.1</li><li>MapLibre GL JS: BSD-3-Clause</li><li>supabase-js: MIT-Lizenz</li><li>qrcode-generator: MIT-Lizenz</li><li>jsQR: Apache License 2.0</li><li>Kartendaten: © OpenStreetMap-Mitwirkende, ODbL; Kartenstil und Kacheln: OpenFreeMap, OpenMapTiles</li></ul>
+  <ul><li>Schriften DM Sans, Space Grotesk und JetBrains Mono: SIL Open Font License 1.1</li><li>MapLibre GL JS: BSD-3-Clause</li><li>supabase-js: MIT-Lizenz</li><li>qrcode-generator: MIT-Lizenz</li><li>jsQR: Apache License 2.0</li><li>Kartendaten: © OpenStreetMap-Mitwirkende, ODbL 1.0; Kartenstil und Kacheln: OpenFreeMap, Schema © OpenMapTiles (CC-BY 4.0); Schrift Noto Sans: SIL Open Font License 1.1</li></ul>
   <h2>Barrierefreiheit</h2><p>Wir möchten, dass alle C-Insight nutzen können. Die App ist mit Tastatur und Screenreader bedienbar, hat ausreichende Farbkontraste, beschriftete Schaltflächen und Formulare und reduziert Animationen, wenn du das in deinem Gerät eingestellt hast. Stößt du trotzdem auf eine Barriere, schreib uns an ${lv(LEGAL.email)}.</p>`;
 }
 function privacyText() {
@@ -2002,12 +1986,12 @@ function privacyText() {
   <h2>1. Verantwortlicher</h2>${legalAddress()}
   <h2>2. Aufruf der App (Hosting)</h2><p>Die App wird über GitHub Pages bereitgestellt (GitHub, Inc., 88 Colin P. Kelly Jr. St., San Francisco, CA 94107, USA). Beim Aufruf verarbeitet GitHub technisch notwendige Daten wie IP-Adresse, Zeitpunkt und Browser-Kennung, um die App auszuliefern und vor Missbrauch zu schützen. Rechtsgrundlage ist Art. 6 Abs. 1 lit. f DSGVO (berechtigtes Interesse an einer sicheren Bereitstellung). GitHub ist nach dem EU-US Data Privacy Framework zertifiziert. Schriften und Programmbibliotheken werden von unserem eigenen Server geladen, nicht von Google oder anderen Anbietern.</p>
   <h2>3. Cookies und Speicherung auf deinem Gerät</h2><p>C-Insight setzt keine Cookies. Die App nutzt den Speicher deines Browsers (Local Storage) und einen Offline-Zwischenspeicher, aber nur für Dinge, die für die App nötig sind:</p>
-  <ul><li>deine App-Daten (Einstellungen, Favoriten, Demo-Tickets, Bewertungen, Drink-Tab, Demo-Chats)</li><li>deine Bestätigung, dass du 18 oder älter bist</li><li>deine Wahl, ob die Straßenkarte geladen werden darf</li><li>wenn du angemeldet bist: deine Anmeldung (Sitzungs-Token von Supabase)</li><li>die Club- und Eventliste und die App-Dateien, damit die App auch offline startet</li></ul>
-  <p>Ohne Konto verlassen diese Daten dein Gerät nicht. Du kannst sie jederzeit über „Reset demo“, durch Abmelden oder in den Browser-Einstellungen löschen. Rechtsgrundlage ist § 25 Abs. 2 Nr. 2 TDDDG (unbedingt erforderlich für den von dir gewünschten Dienst). Deshalb gibt es keinen Cookie-Banner. Für das Einzige, was nicht unbedingt nötig ist, die Straßenkarte, fragen wir dich vorher (siehe Punkt 7).</p>
+  <ul><li>deine App-Daten (Einstellungen, Favoriten, Demo-Tickets, Bewertungen, Drink-Tab, Demo-Chats)</li><li>deine Bestätigung, dass du 18 oder älter bist</li><li>wenn du angemeldet bist: deine Anmeldung (Sitzungs-Token von Supabase)</li><li>die Club- und Eventliste und die App-Dateien, damit die App auch offline startet</li></ul>
+  <p>Ohne Konto verlassen diese Daten dein Gerät nicht. Du kannst sie jederzeit über „Reset demo“, durch Abmelden oder in den Browser-Einstellungen löschen. Rechtsgrundlage ist § 25 Abs. 2 Nr. 2 TDDDG (unbedingt erforderlich für den von dir gewünschten Dienst). Deshalb gibt es keinen Cookie-Banner.</p>
   <h2>4. Konto</h2><p>Wenn du dich anmeldest, speichern wir deine E-Mail-Adresse, deinen Benutzernamen, deinen Anzeigenamen, den Zeitpunkt deiner Bestätigung, dass du mindestens 18 Jahre alt bist, und die Version der akzeptierten Nutzungsbedingungen. Außerdem synchronisieren wir deine App-Daten (z. B. Favoriten, Tickets, Rewards, Drink-Tab), damit du sie auf allen Geräten hast. Anmelde-Codes schicken wir per E-Mail. Dienstleister ist Supabase Inc. (970 Toa Payoh North #07-04, Singapur); die Daten liegen auf Servern in der EU (Irland). Mit Supabase besteht ein Vertrag zur Auftragsverarbeitung nach Art. 28 DSGVO. Rechtsgrundlage ist Art. 6 Abs. 1 lit. b DSGVO (Vertrag über die Nutzung der App).</p>
   <h2>5. Chats und Crew</h2><p>Freundschaftsanfragen, Freundeslisten, Gruppen, Nachrichten und Antworten auf Nachtpläne speichern wir, damit sie bei den Personen im Chat ankommen. Nur Mitglieder eines Chats können ihn lesen. Nachrichten bleiben gespeichert, bis der Chat für alle Mitglieder gelöscht ist oder du dein Konto löschst. Rechtsgrundlage ist Art. 6 Abs. 1 lit. b DSGVO.</p>
   <h2>6. Bewertungen und Standort</h2><p>Bewerten kannst du einen Club nur, wenn du gerade dort bist. Dafür fragt die App nur in diesem Moment nach deinem Standort (GPS). Die Koordinaten werden einmal an unseren Server geschickt, um die Entfernung zum Club zu prüfen, und danach nicht gespeichert. Gespeichert werden nur die Bewertung, dein Text und der Zeitpunkt der Prüfung. Andere Personen sehen nur den Durchschnitt aller Bewertungen, nicht wer was geschrieben hat. Die Standortfreigabe kannst du in deinem Browser jederzeit entziehen. Rechtsgrundlage ist deine Einwilligung (Art. 6 Abs. 1 lit. a DSGVO).</p>
-  <h2>7. Karte</h2><p>Standardmäßig zeigt die App eine selbst gezeichnete Karte, für die keine Daten an andere übertragen werden. Erst wenn du auf „Load street map“ tippst, lädt die App Kartenbilder von OpenFreeMap (tiles.openfreemap.org). Dabei wird deine IP-Adresse an diesen Dienst übertragen. Kartendaten © OpenStreetMap-Mitwirkende. Deine Wahl wird auf deinem Gerät gespeichert; mit „Switch street map off“ unter der Karte widerrufst du sie. Tippst du auf „Directions“, öffnet sich Google Maps in einem neuen Fenster; dann gelten die Datenschutzbestimmungen von Google. Rechtsgrundlage ist deine Einwilligung (Art. 6 Abs. 1 lit. a DSGVO, § 25 Abs. 1 TDDDG).</p>
+  <h2>7. Karte</h2><p>Die Straßenkarte von Osnabrück liegt auf unserem eigenen Server. Beim Anzeigen der Karte werden keine Daten an einen Kartenanbieter übertragen. Kartendaten © OpenStreetMap-Mitwirkende, aufbereitet von OpenFreeMap und OpenMapTiles. Deinen Standort nutzt die Karte nur, wenn du auf „Locate me“ tippst, und nur auf deinem Gerät. Tippst du auf „Directions“, öffnet sich Google Maps in einem neuen Fenster; dann gelten die Datenschutzbestimmungen von Google.</p>
   <h2>8. Kamera</h2><p>Zum Scannen von QR-Codes (Profile, Gutscheine an der Tür) nutzt die App deine Kamera nur, solange der Scanner offen ist. Die Bilder werden ausschließlich auf deinem Gerät ausgewertet und nicht gespeichert oder hochgeladen.</p>
   <h2>9. Melden und Blockieren</h2><p>Wenn du eine Person meldest, speichern wir den Grund, deine optionale Notiz und als Beleg bis zu 20 der letzten Nachrichten dieser Person aus dem betreffenden Chat. Nur das C-Insight-Team sieht Meldungen. Wir löschen sie spätestens 12 Monate nach Abschluss der Prüfung. Blockierungen speichern wir, bis du sie aufhebst. Rechtsgrundlage ist Art. 6 Abs. 1 lit. c DSGVO in Verbindung mit Art. 16 DSA sowie Art. 6 Abs. 1 lit. f DSGVO (Schutz unserer Nutzer).</p>
   <h2>10. Rewards und Gutscheine</h2><p>Credits, Spins und Gutscheine verwalten wir auf unserem Server, damit sie nicht manipuliert werden können. Wird ein Gutschein an der Tür eingelöst, sieht das Club-Team den Gutschein und dessen Status, aber nicht dein Profil.</p>
@@ -2086,7 +2070,7 @@ setInterval(() => $$("[data-countdown]").forEach(el => (el.textContent = untilTe
    self-drawn schematic map as the fallback (offline, or inside claude.ai).
    ========================================================= */
 const REAL_MAP = true; // the claude.ai build sets this to false: that host blocks map tiles
-const MAP_CITIES = { "Osnabrück": [52.2735, 8.052], Berlin: [52.505, 13.405], Stuttgart: [48.7848, 9.1785] };
+const MAP_CITIES = { "Osnabrück": [52.2735, 8.052] };
 const GERMANY = [[55.05,8.4],[54.9,8.68],[54.8,9.43],[54.8,9.93],[54.6,10.05],[54.45,10.2],[54.35,10.15],[54.45,11.1],[54.0,10.85],[53.95,11.3],[53.9,11.45],[54.18,12.1],[54.45,12.5],[54.65,13.4],[54.5,13.7],[54.1,13.9],[53.95,14.25],[53.5,14.2],[53.0,14.35],[52.5,14.6],[52.1,14.7],[51.8,14.75],[51.5,14.95],[51.15,14.95],[50.9,14.8],[50.85,14.3],[50.75,13.9],[50.4,12.9],[50.25,12.5],[50.3,12.1],[50.1,12.1],[49.7,12.5],[49.55,12.6],[49.0,13.8],[48.75,13.85],[48.57,13.45],[48.3,13.0],[47.85,12.97],[47.55,12.95],[47.6,12.3],[47.57,11.4],[47.42,10.98],[47.55,10.4],[47.55,10.2],[47.55,9.7],[47.65,9.2],[47.6,8.8],[47.57,7.6],[48.0,7.55],[48.58,7.8],[48.9,8.2],[49.05,8.2],[49.2,7.05],[49.45,6.4],[49.55,6.35],[50.1,6.1],[50.4,6.0],[50.8,6.05],[51.0,5.95],[51.4,6.2],[51.85,6.0],[52.15,7.05],[52.6,7.05],[53.2,7.2],[53.35,7.2],[53.55,8.1],[53.87,8.7],[54.0,8.85],[54.3,8.85],[54.5,8.9],[54.9,8.6]];
 const RIVERS = [[[47.57,7.6],[48.6,7.8],[49.0,8.2],[49.5,8.45],[50.0,8.3],[50.4,7.6],[50.94,6.96],[51.45,6.7],[51.85,6.1]],[[50.9,14.2],[51.05,13.74],[51.8,12.2],[52.1,11.65],[53.0,11.9],[53.5,10.0],[53.87,8.7]],[[47.95,8.5],[48.4,9.99],[48.75,11.4],[49.0,12.1],[48.57,13.45]],[[50.0,8.3],[50.1,8.68],[49.8,9.9],[49.9,10.9]],[[53.0,14.35],[52.5,14.6],[51.8,14.75]]];
 const REF_CITIES = [["Hamburg",53.55,9.99],["Munich",48.14,11.58],["Cologne",50.94,6.96],["Frankfurt",50.11,8.68],["Dresden",51.05,13.74],["Leipzig",51.34,12.37],["Hannover",52.37,9.73],["Düsseldorf",51.23,6.78],["Nuremberg",49.45,11.08],["Bremen",53.08,8.8],["Dortmund",51.51,7.47]];
@@ -2266,7 +2250,11 @@ function loadMapLib() {
 }
 const Real = (() => {
   let map = null, markers = {}, meMarker = null, timer = 0, ready = false;
-  const GERMANY_BOUNDS = [[5.9, 47.3], [15.0, 55.0]];
+  // the street map of Osnabrück is served from this site (map/), so no map provider sees visitors
+  const AREA = [[7.93, 52.20], [8.16, 52.35]], AREA_MAX = [[7.80, 52.14], [8.29, 52.41]];
+  let styleP = null;
+  const loadStyle = () => (styleP ||= fetch("map/style.json").then(r => { if (!r.ok) throw new Error("style"); return r.text(); })
+    .then(t => JSON.parse(t.replaceAll("BASE/", new URL("map/", location.href).href))).catch(e => { styleP = null; throw e; }));
   const ll = ([lat, lng]) => [lng, lat];
   const NEON = {
     background: { "background-color": "#07050a" }, water: { "fill-color": "#0a1b26" }, waterway: { "line-color": "#14405a" },
@@ -2300,14 +2288,16 @@ const Real = (() => {
     el.addEventListener("keydown", ev => { if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); select(e.key); } });
     return el;
   }
-  function init() {
+  async function init() {
     const host = $("#map-canvas"); if (!host || !window.maplibregl) return;
     ready = false;
     const sc = $(".map-scale"); if (sc) sc.hidden = true;
+    let style; try { style = await loadStyle(); } catch { return Map2.fallback(true); }
+    if (!$("#map-canvas") || host !== $("#map-canvas")) return;
     try {
       map = new maplibregl.Map({
-        container: host, style: "https://tiles.openfreemap.org/styles/dark", bounds: GERMANY_BOUNDS, fitBoundsOptions: { padding: 20 },
-        attributionControl: false, cooperativeGestures: true, dragRotate: false, pitchWithRotate: false, maxZoom: 18.5, minZoom: 4
+        container: host, style, bounds: AREA, maxBounds: AREA_MAX, fitBoundsOptions: { padding: 20 },
+        attributionControl: false, cooperativeGestures: true, dragRotate: false, pitchWithRotate: false, maxZoom: 18.5, minZoom: 10
       });
     } catch { return Map2.fallback(); }
     map.touchZoomRotate.disableRotation();
@@ -2349,7 +2339,7 @@ const Real = (() => {
       const pts = near ? [ui.me.pt, near.pt] : [ui.me.pt];
       return map.fitBounds(bounds(pts), { ...opts, padding: 80 });
     }
-    if (ui.mapCity === "All cities" && ui.mapLayer !== "friend") return map.fitBounds(GERMANY_BOUNDS, { ...opts, padding: 20 });
+    if (ui.mapCity === "All cities" && ui.mapLayer !== "friend") return map.fitBounds(AREA, { ...opts, padding: 20 });
     const pts = mapEntries().map(e => e.pt);
     if (pts.length) map.fitBounds(bounds(pts), opts);
     else map.jumpTo({ center: ll(MAP_CITIES[ui.mapCity] || [51.2, 10.4]), zoom: 13 });
@@ -2390,12 +2380,12 @@ const Real = (() => {
 /* ---------- map facade ---------- */
 const Map2 = (() => {
   let active = null, token = 0;
-  const realOk = () => REAL_MAP && streetMapOk() && !ui.mapFallback && navigator.onLine !== false && !!window.WebGLRenderingContext;
+  const realOk = () => REAL_MAP && !ui.mapFallback && navigator.onLine !== false && !!window.WebGLRenderingContext;
   function note() {
     const n = $("#map-note"); if (!n) return;
     n.innerHTML = active === Real
-      ? `<p class="note">Street map by OpenFreeMap, data © OpenStreetMap contributors. Clubs are at their real addresses; crew pins are examples. Your location is only used on this phone. <button class="link" data-act="street-map" data-arg="off">Switch street map off</button></p>`
-      : `<p class="note">Map drawn in the app: borders, rivers and street texture are schematic. Use Directions for the exact address. Crew pins are examples.</p>${REAL_MAP && !streetMapOk() ? `<div class="callout"><strong>Want a real street map?</strong><p class="sub">It loads map images from OpenFreeMap, which then sees your IP address. Nothing else is shared. <button class="link" data-act="go" data-arg="privacy">Datenschutz</button></p><div><button class="btn cyan small" data-act="street-map" data-arg="on">${ic("i-map")}Load street map</button></div></div>` : ""}`;
+      ? `<p class="note">Street map of Osnabrück served by C-Insight itself (data © OpenStreetMap contributors, OpenFreeMap, OpenMapTiles). Clubs are at their real addresses; crew pins are examples. Your location is only used on this phone.</p>`
+      : `<p class="note">Map drawn in the app: borders, rivers and street texture are schematic. Use Directions for the exact address. Crew pins are examples.</p>`;
   }
   function useSchem() { active = Schem; Schem.init(); note(); }
   return {
@@ -2420,14 +2410,12 @@ const Map2 = (() => {
     fallback(quiet) { if (active !== Real) return; Real.destroy(); ui.mapFallback = true; const h = $("#map-canvas"); if (!h) return; useSchem(); if (!quiet) toast("Street map can’t load right now. Showing the offline map.", "i-map"); }
   };
 })();
-const STREET_KEY = "c-insight-street-map";
-function streetMapOk() { try { return localStorage.getItem(STREET_KEY) === "1"; } catch { return false; } }
 if (REAL_MAP) (window.requestIdleCallback || (f => setTimeout(f, 2500)))(() => loadMapLib().catch(() => {}), { timeout: 5000 });
 window.addEventListener("online", () => { ui.mapFallback = false; });
 function mapPage() {
   return `${head("Night radar", "Where the bass lives.", "Every floor and every friend on one map.")}
   <div class="map-tools">
-    <label class="field">City<select id="map-city">${["All cities", ...Object.keys(MAP_CITIES)].map(c => `<option ${c === ui.mapCity ? "selected" : ""}>${c}</option>`).join("")}</select></label>
+    ${Object.keys(MAP_CITIES).length > 1 ? `<label class="field">City<select id="map-city">${["All cities", ...Object.keys(MAP_CITIES)].map(c => `<option ${c === ui.mapCity ? "selected" : ""}>${c}</option>`).join("")}</select></label>` : ""}
     <div class="chips" role="group" aria-label="Show on map">${[["all", "Everything", "i-locate"], ["club", "Clubs", "i-club"], ["friend", "Crew", "i-users"]].map(([v, l, icon]) => `<button class="chip" data-act="map-layer" data-arg="${v}" aria-pressed="${ui.mapLayer === v}">${ic(icon)}${l}</button>`).join("")}</div>
     <button class="btn ghost" data-act="map-crew">${ic("i-users")}Find my crew</button>
     ${REAL_MAP && navigator.geolocation ? `<button class="btn cyan" data-act="locate">${ic("i-locate")}${ui.me ? "Update my location" : "Locate me"}</button>` : ""}
@@ -3089,7 +3077,7 @@ const A = {
     try { await Cloud.deleteAccount(); closeDialog(); render(); toast("Your account was deleted.", "i-trash"); }
     catch { toast("Couldn’t delete the account. Check your connection and try again.", "i-trash"); }
   },
-  "map-layer": a => { ui.mapLayer = a; if (a === "friend") { state.demoMapFriends = true; ui.mapCity = "Osnabrück"; save(); $("#map-city").value = ui.mapCity; } $$('[data-act="map-layer"]').forEach(b => b.setAttribute("aria-pressed", b.dataset.arg === a)); Map2.refresh(); },
+  "map-layer": a => { ui.mapLayer = a; if (a === "friend") { state.demoMapFriends = true; ui.mapCity = "Osnabrück"; save(); const sel = $("#map-city"); if (sel) sel.value = ui.mapCity; } $$('[data-act="map-layer"]').forEach(b => b.setAttribute("aria-pressed", b.dataset.arg === a)); Map2.refresh(); },
   "map-crew": () => A["map-layer"]("friend"),
   "map-focus": a => Map2.select(a),
   "map-zoom": a => a === "in" ? Map2.zoomIn() : a === "out" ? Map2.zoomOut() : Map2.recenter(),
@@ -3140,7 +3128,6 @@ const A = {
   "accept-terms": () => Cloud.acceptTerms().then(() => { closeDialog(); toast("Thanks. Enjoy your night.", "i-check"); }).catch(() => toast("Couldn’t save. Try again.", "i-close")),
   "age-yes": () => { adultOk = true; try { localStorage.setItem(AGE_KEY, "1"); } catch {} ageGate(route().page); },
   "age-no": () => ageGate(route().page, true),
-  "street-map": a => { try { a === "on" ? localStorage.setItem(STREET_KEY, "1") : localStorage.removeItem(STREET_KEY); } catch {} ui.mapFallback = false; render(); toast(a === "on" ? "Street map on." : "Street map off. Showing the drawn map.", "i-map"); },
   "crew-decline": a => Social.rpc("respond_friend", { p_other: a, p_accept: false }).then(() => Social.refresh()).catch(() => toast("Couldn’t decline. Try again.", "i-close")),
   "crew-cancel": a => Promise.all(a.split(",").map(id => Social.rpc("remove_friend", { p_other: id }))).then(() => { toast("Request cancelled.", "i-close"); return Social.refresh(); }).catch(() => toast("Couldn’t cancel. Try again.", "i-close")),
   "crew-remove": a => confirmDialog("Remove from your crew?", `${esc(Social.nameOf(a))} can’t message you directly anymore. Shared groups stay.`, "confirm-crew-remove", a, "Remove"),
