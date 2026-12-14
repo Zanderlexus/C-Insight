@@ -317,13 +317,15 @@ textarea{resize:vertical}
 .drink{display:grid;gap:10px;align-content:start}
 .drink-art{height:150px;border-radius:14px;background:radial-gradient(60% 75% at 50% 62%,var(--glow) 0%,transparent 70%),linear-gradient(180deg,#0b080d,var(--panel-2));position:relative;overflow:hidden;display:grid;place-items:center;border:1px solid #ffffff0d}
 .drink-art::after{content:"";position:absolute;left:12%;right:12%;bottom:14px;height:10px;border-radius:50%;background:var(--glow);filter:blur(8px);opacity:.8}
-.drink-art .glass{width:112px;height:112px;position:relative;z-index:1;filter:drop-shadow(0 0 10px var(--glow));transition:transform .3s}
-.drink:hover .glass{transform:translateY(-3px) rotate(-3deg)}
+.drink-art{--gs:112px}
+.drink-art .glass{width:var(--gs);height:var(--gs);position:relative;z-index:1;filter:drop-shadow(0 0 10px var(--glow));transition:transform .3s}
+.drink:hover .glass,.drink:hover .fizz{transform:translateY(-3px) rotate(-3deg)}
 .drink-art .rank{position:absolute;left:12px;top:10px;font:700 24px var(--f-display);letter-spacing:-.03em;z-index:2}
 .drink-art .price{position:absolute;right:10px;top:10px;font:700 14px var(--f-display);background:#000a;border:1px solid #ffffff1f;border-radius:8px;padding:4px 8px;z-index:2}
 .drink-art .zero{position:absolute;left:10px;bottom:10px;z-index:2}
-.bub{position:absolute;bottom:22px;width:5px;height:5px;border-radius:50%;border:1px solid #ffffffaa;z-index:2;animation:rise 2.6s linear infinite;opacity:0}
-@keyframes rise{0%{transform:translateY(0);opacity:0}15%{opacity:.9}100%{transform:translateY(-110px);opacity:0}}
+.fizz{position:absolute;left:50%;top:50%;width:var(--gs);height:var(--gs);margin:calc(var(--gs) / -2) 0 0 calc(var(--gs) / -2);z-index:2;pointer-events:none;transition:transform .3s}
+.bub{position:absolute;width:4px;height:4px;margin:0 0 -2px -2px;border-radius:50%;border:1px solid #ffffffbb;animation:rise 2.4s ease-in infinite;opacity:0}
+@keyframes rise{0%{transform:translateY(0) scale(.6);opacity:0}12%{opacity:.9}85%{opacity:.8}100%{transform:translateY(calc(var(--r) * var(--gs) * -1)) scale(1.1);opacity:0}}
 .stars{color:var(--gold);letter-spacing:1px}
 .score{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
 .score strong{font:700 20px var(--f-display);display:inline-flex;align-items:center;gap:4px}
@@ -603,7 +605,7 @@ dialog .stack{gap:14px}
   .drink-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
   .drink.panel{padding:10px;gap:7px}
   .drink-art{height:116px}
-  .drink-art .glass{width:88px;height:88px}
+  .drink-art{--gs:88px}
   .drink-art .rank{font-size:17px;left:9px;top:7px}
   .drink-art .price{font-size:12px;right:7px;top:7px;padding:3px 6px}
   .drink .desc-txt,.drink .size,.drink .score span{display:none}
@@ -1755,8 +1757,24 @@ function drinkStats(d) {
   if (d.score == null) return { own, avg: own ? own.stars : null, count: own ? 1 : 0 };
   return { own, avg: own ? (d.score * d.count + own.stars) / (d.count + 1) : d.score, count: d.count + (own ? 1 : 0) };
 }
+// Liquid area of each glass in its 64-unit viewBox: [left x, right x, bottom y, surface y].
+// Bubbles start at the bottom of the liquid and pop at its surface, so they stay inside the glass.
+const FIZZ_AREA = {
+  "d-water": [25, 39, 57, 33], "d-cola": [22, 42, 56, 29], "d-lime": [24, 40, 56, 24], "d-berry": [26, 38, 29, 15],
+  "d-beer": [25, 39, 56, 21], "d-zero": [28, 36, 56, 17], "d-gin": [27, 37, 31, 17], "d-mojito": [24, 40, 56, 21]
+};
+function fizzFor(art) {
+  const [x0, x1, yb, yt] = FIZZ_AREA[art] || FIZZ_AREA["d-cola"];
+  const rise = (yb - yt) / 64, n = rise > .4 ? 7 : 5, dur = (1.2 + rise * 3.2).toFixed(2);
+  const pct = v => (v / 64 * 100).toFixed(1) + "%";
+  return `<div class="fizz" aria-hidden="true">${Array.from({ length: n }, (_, i) => {
+    const x = x0 + (x1 - x0) * (((i * 37) % 100) / 100);
+    const y = yb - (i % 3) * 1.2;
+    return `<i class="bub" style="left:${pct(x)};top:${pct(y)};--r:${(rise - (i % 3) * 1.2 / 64).toFixed(3)};animation-duration:${dur}s;animation-delay:${(i * dur / n).toFixed(2)}s"></i>`;
+  }).join("")}</div>`;
+}
 function drinkArt(d, rank, price) {
-  const bubbles = d.fizz ? Array.from({ length: 6 }, (_, i) => `<i class="bub" style="left:${40 + ((i * 23) % 22)}%;animation-delay:${(i * .43).toFixed(2)}s"></i>`).join("") : "";
+  const bubbles = d.fizz ? fizzFor(d.art) : "";
   return `<div class="drink-art" style="--glow:${d.glow}">${rank ? `<span class="rank">${rank}</span>` : ""}${price ? `<span class="price num">${price}</span>` : ""}
     <svg class="glass" viewBox="0 0 64 64" role="img" aria-label="${esc(d.name)}"><use href="#${d.art}"/></svg>${bubbles}</div>`;
 }
