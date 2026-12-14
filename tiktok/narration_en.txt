@@ -1,0 +1,30 @@
+MARY CELESTE – English narration for ElevenLabs
+================================================
+Recommended voice: "George – Warm, Captivating Storyteller" (or "Brian – Deep, Resonant")
+Model: Eleven Multilingual v2 (or the newest English model)
+Settings: Stability ~45 %, Similarity ~80 %, Style ~35 %
+
+Paste the text below in one go (about 760 characters).
+Download as MP3 and send it back; the video will be re-timed to the voice.
+
+----- TEXT START -----
+Ten people. Vanished without a trace. In the middle of the ocean.
+
+November, eighteen seventy-two. The Mary Celeste leaves New York.
+On board: Captain Briggs, his wife, their two-year-old daughter, and seven crewmen.
+Destination: Genoa, Italy.
+
+On December fourth, another ship finds her... drifting off the Azores.
+
+The cargo? Almost untouched.
+Six months of food and water. The crew's belongings, still in place.
+Only the lifeboat is gone.
+
+The last logbook entry: November twenty-fifth.
+After that... nothing.
+Why would an experienced captain abandon a seaworthy ship? With his own family?
+
+No one was ever found.
+
+What do you think happened? Tell me in the comments. Part two: the theories.
+----- TEXT END -----

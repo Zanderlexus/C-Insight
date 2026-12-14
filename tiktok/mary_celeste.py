@@ -1,4 +1,4 @@
-"""Mary Celeste – Storytime-Mystery als TikTok-Video (1080x1920, 30 fps).
+"""Mary Celeste – storytime mystery TikTok video (English) (1080x1920, 30 fps).
 
 Alles wird per Code erzeugt: Bilder (PIL/numpy), Sound (numpy), Video (ffmpeg).
 Aufruf:  python3 mary_celeste.py  -> schreibt mary_celeste.mp4 neben dieses Skript.
@@ -31,34 +31,34 @@ S_END = (43.0, 52.0)
 
 # Untertitel: (start, ende, text)
 CAPTIONS = [
-    (5.2, 9.0, "November 1872. Die Mary Celeste verlässt New York."),
-    (9.0, 12.6, "An Bord: Kapitän Briggs, seine Frau, ihre 2-jährige Tochter und 7 Seeleute."),
-    (12.6, 15.4, "Ziel: Genua in Italien."),
-    (15.4, 18.9, "4. Dezember: Ein anderes Schiff findet sie – treibend, vor den Azoren."),
-    (19.2, 22.6, "Die Ladung? Fast vollständig."),
-    (22.6, 26.6, "Vorräte für sechs Monate. Die Sachen der Crew an ihrem Platz."),
-    (26.6, 30.8, "Nur das Rettungsboot fehlt."),
-    (31.2, 35.0, "Der letzte Eintrag im Logbuch: 25. November."),
-    (35.0, 38.6, "Danach – nichts mehr."),
-    (38.6, 42.9, "Warum verlässt ein erfahrener Kapitän ein seetüchtiges Schiff? Mit seiner Familie?"),
-    (43.3, 47.4, "Gefunden wurde nie jemand."),
+    (5.2, 9.0, "November 1872. The Mary Celeste leaves New York."),
+    (9.0, 12.6, "On board: Captain Briggs, his wife, their 2-year-old daughter and 7 crewmen."),
+    (12.6, 15.4, "Destination: Genoa, Italy."),
+    (15.4, 18.9, "December 4th: another ship finds her – drifting off the Azores."),
+    (19.2, 22.6, "The cargo? Almost untouched."),
+    (22.6, 26.6, "Six months of food and water. The crew's belongings still in place."),
+    (26.6, 30.8, "Only the lifeboat is gone."),
+    (31.2, 35.0, "The last logbook entry: November 25th."),
+    (35.0, 38.6, "After that – nothing."),
+    (38.6, 42.9, "Why would an experienced captain abandon a seaworthy ship? With his own family?"),
+    (43.3, 47.4, "No one was ever found."),
 ]
 
 # Große Einblendungen: (start, ende, text, y, größe, farbe)
 TITLES = [
-    (0.3, 4.9, "10 MENSCHEN.", 560, 104, (255, 255, 255)),
-    (1.3, 4.9, "SPURLOS", 700, 104, (255, 255, 255)),
-    (1.7, 4.9, "VERSCHWUNDEN.", 830, 92, (255, 255, 255)),
-    (2.7, 4.9, "MITTEN AUF DEM MEER.", 990, 62, (190, 215, 235)),
+    (0.3, 4.9, "10 PEOPLE.", 560, 104, (255, 255, 255)),
+    (1.3, 4.9, "VANISHED", 700, 104, (255, 255, 255)),
+    (1.7, 4.9, "WITHOUT A TRACE.", 830, 84, (255, 255, 255)),
+    (2.7, 4.9, "IN THE MIDDLE OF THE OCEAN.", 990, 50, (190, 215, 235)),
     (5.3, 9.0, "DIE MARY CELESTE", 190, 80, (60, 35, 20)),
-    (19.4, 30.8, "ESSEN FÜR 6 MONATE.", 230, 74, (255, 235, 200)),
-    (20.2, 30.8, "ALLES NOCH DA.", 330, 74, (255, 200, 120)),
-    (31.3, 42.9, "LETZTER EINTRAG:", 170, 66, (255, 255, 255)),
-    (31.7, 42.9, "25. NOVEMBER", 260, 82, (255, 90, 70)),
-    (47.8, 52.0, "Was glaubst du,", 760, 84, (255, 255, 255)),
-    (48.2, 52.0, "ist passiert?", 870, 84, (255, 255, 255)),
-    (49.2, 52.0, "Schreib's in die Kommentare ↓", 1020, 50, (200, 220, 240)),
-    (50.0, 52.0, "TEIL 2: DIE THEORIEN", 1180, 58, (255, 90, 70)),
+    (19.4, 30.8, "FOOD FOR 6 MONTHS.", 230, 74, (255, 235, 200)),
+    (20.2, 30.8, "ALL STILL THERE.", 330, 74, (255, 200, 120)),
+    (31.3, 42.9, "LAST ENTRY:", 170, 66, (255, 255, 255)),
+    (31.7, 42.9, "NOVEMBER 25", 260, 82, (255, 90, 70)),
+    (47.8, 52.0, "What do you think", 760, 84, (255, 255, 255)),
+    (48.2, 52.0, "happened?", 870, 84, (255, 255, 255)),
+    (49.2, 52.0, "Tell me in the comments ↓", 1020, 50, (200, 220, 240)),
+    (50.0, 52.0, "PART 2: THE THEORIES", 1180, 58, (255, 90, 70)),
 ]
 
 _font_cache = {}
@@ -293,9 +293,9 @@ def map_scene(t):
         d.line([(0, gy), (W, gy)], fill=(120, 90, 60, 50), width=1)
     lab = font(F_SERIF_B, 34)
     d.text((NY[0] - 230, NY[1] - 20), "NEW YORK", font=lab, fill=ink)
-    d.text((GEN[0] - 100, GEN[1] - 75), "GENUA", font=lab, fill=ink)
-    d.text((AZ[0] - 190, AZ[1] + 10), "AZOREN", font=font(F_SERIF_B, 28), fill=ink)
-    d.text((340, 1220), "ATLANTIK", font=font(F_SERIF_B, 50), fill=(120, 90, 60, 160))
+    d.text((GEN[0] - 100, GEN[1] - 75), "GENOA", font=lab, fill=ink)
+    d.text((AZ[0] - 190, AZ[1] + 10), "AZORES", font=font(F_SERIF_B, 28), fill=ink)
+    d.text((340, 1220), "ATLANTIC", font=font(F_SERIF_B, 50), fill=(120, 90, 60, 160))
     # geplante Route (gestrichelt, blass)
     full = ROUTE_A + ROUTE_B
     for i in range(0, len(full) - 1, 2):
@@ -321,9 +321,9 @@ def map_scene(t):
         d.line([(fx - s, fy - s), (fx + s, fy + s)], fill=(170, 20, 15, 255), width=9)
         d.line([(fx - s, fy + s), (fx + s, fy - s)], fill=(170, 20, 15, 255), width=9)
         a = int(255 * smooth(ft / 0.5))
-        d.text((fx - 330, fy + 70), "4. DEZ. 1872 – GEFUNDEN", font=font(F_SERIF_B, 32), fill=(150, 20, 15, a))
+        d.text((fx - 330, fy + 70), "DEC 4, 1872 – FOUND", font=font(F_SERIF_B, 32), fill=(150, 20, 15, a))
         d.text((fx - 40, fy - 140), "?", font=font(F_SERIF_B, 90), fill=(150, 20, 15, a))
-    d.text((NY[0] - 230, NY[1] + 25), "7. NOV. 1872", font=font(F_SERIF_B, 30), fill=ink)
+    d.text((NY[0] - 230, NY[1] + 25), "NOV 7, 1872", font=font(F_SERIF_B, 30), fill=ink)
     # leichtes Zoomen
     z = 1.0 + 0.06 * smooth(lt / 14)
     if z > 1.001:
@@ -409,7 +409,7 @@ def cabin_scene(t):
 
 
 # ---------------------------------------------------------------- Logbuch
-LOG_LINE = "25. Nov. 1872, 8 Uhr – Ostspitze der Insel Santa Maria in Sicht."
+LOG_LINE = "Nov 25, 1872, 8 a.m. – Eastern point of Santa Maria island in sight."
 
 
 def log_scene(t):
