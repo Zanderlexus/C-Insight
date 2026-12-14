@@ -14,7 +14,9 @@ import numpy as np
 from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
 W, H, FPS = 1080, 1920, 30
-DUR = 52.0
+DUR = 49.6
+VO_FILE = "voiceover_en.mp3"  # ElevenLabs narration, starts at VO_OFFSET
+VO_OFFSET = 0.3
 N = int(DUR * FPS)
 OUT_DIR = os.path.dirname(os.path.abspath(__file__))
 FONT_DIR = "/usr/share/fonts/truetype"
@@ -23,42 +25,42 @@ F_SERIF_B = f"{FONT_DIR}/dejavu/DejaVuSerif-Bold.ttf"
 F_HAND = f"{FONT_DIR}/liberation/LiberationSerif-Italic.ttf"
 
 # Szenen (Start, Ende) in Sekunden
-S_HOOK = (0.0, 5.0)
-S_MAP = (5.0, 19.0)
-S_CABIN = (19.0, 31.0)
-S_LOG = (31.0, 43.0)
-S_END = (43.0, 52.0)
+S_HOOK = (0.0, 4.9)
+S_MAP = (4.9, 22.2)
+S_CABIN = (22.2, 31.1)
+S_LOG = (31.1, 41.3)
+S_END = (41.3, DUR)
 
 # Untertitel: (start, ende, text)
-CAPTIONS = [
-    (5.2, 9.0, "November 1872. The Mary Celeste leaves New York."),
-    (9.0, 12.6, "On board: Captain Briggs, his wife, their 2-year-old daughter and 7 crewmen."),
-    (12.6, 15.4, "Destination: Genoa, Italy."),
-    (15.4, 18.9, "December 4th: another ship finds her – drifting off the Azores."),
-    (19.2, 22.6, "The cargo? Almost untouched."),
-    (22.6, 26.6, "Six months of food and water. The crew's belongings still in place."),
-    (26.6, 30.8, "Only the lifeboat is gone."),
-    (31.2, 35.0, "The last logbook entry: November 25th."),
-    (35.0, 38.6, "After that – nothing."),
-    (38.6, 42.9, "Why would an experienced captain abandon a seaworthy ship? With his own family?"),
-    (43.3, 47.4, "No one was ever found."),
+CAPTIONS = [  # synced to the voiceover
+    (5.3, 9.6, "November 1872. The Mary Celeste leaves New York."),
+    (9.7, 15.1, "On board: Captain Briggs, his wife, their 2-year-old daughter and 7 crewmen."),
+    (15.3, 17.9, "Destination: Genoa, Italy."),
+    (18.0, 22.1, "December 4th: another ship finds her – drifting off the Azores."),
+    (22.4, 24.7, "The cargo? Almost untouched."),
+    (24.8, 29.2, "Six months of food and water. The crew's belongings still in place."),
+    (29.3, 31.0, "Only the lifeboat is gone."),
+    (31.25, 34.2, "The last logbook entry: November 25th."),
+    (34.25, 36.3, "After that – nothing."),
+    (36.35, 41.1, "Why would an experienced captain abandon a seaworthy ship? With his own family?"),
+    (41.4, 42.95, "No one was ever found."),
 ]
 
 # Große Einblendungen: (start, ende, text, y, größe, farbe)
-TITLES = [
-    (0.3, 4.9, "10 PEOPLE.", 560, 104, (255, 255, 255)),
-    (1.3, 4.9, "VANISHED", 700, 104, (255, 255, 255)),
-    (1.7, 4.9, "WITHOUT A TRACE.", 830, 84, (255, 255, 255)),
-    (2.7, 4.9, "IN THE MIDDLE OF THE OCEAN.", 990, 50, (190, 215, 235)),
-    (5.3, 9.0, "DIE MARY CELESTE", 190, 80, (60, 35, 20)),
-    (19.4, 30.8, "FOOD FOR 6 MONTHS.", 230, 74, (255, 235, 200)),
-    (20.2, 30.8, "ALL STILL THERE.", 330, 74, (255, 200, 120)),
-    (31.3, 42.9, "LAST ENTRY:", 170, 66, (255, 255, 255)),
-    (31.7, 42.9, "NOVEMBER 25", 260, 82, (255, 90, 70)),
-    (47.8, 52.0, "What do you think", 760, 84, (255, 255, 255)),
-    (48.2, 52.0, "happened?", 870, 84, (255, 255, 255)),
-    (49.2, 52.0, "Tell me in the comments ↓", 1020, 50, (200, 220, 240)),
-    (50.0, 52.0, "PART 2: THE THEORIES", 1180, 58, (255, 90, 70)),
+TITLES = [  # synced to the voiceover
+    (0.3, 4.8, "10 PEOPLE.", 560, 104, (255, 255, 255)),
+    (1.6, 4.8, "VANISHED", 700, 104, (255, 255, 255)),
+    (2.0, 4.8, "WITHOUT A TRACE.", 830, 84, (255, 255, 255)),
+    (3.45, 4.8, "IN THE MIDDLE OF THE OCEAN.", 990, 50, (190, 215, 235)),
+    (7.7, 11.5, "THE MARY CELESTE", 190, 80, (60, 35, 20)),
+    (24.9, 31.0, "FOOD FOR 6 MONTHS.", 230, 74, (255, 235, 200)),
+    (26.0, 31.0, "ALL STILL THERE.", 330, 74, (255, 200, 120)),
+    (31.3, 41.2, "LAST ENTRY:", 170, 66, (255, 255, 255)),
+    (32.8, 41.2, "NOVEMBER 25", 260, 82, (255, 90, 70)),
+    (43.1, DUR, "What do you think", 760, 84, (255, 255, 255)),
+    (43.6, DUR, "happened?", 870, 84, (255, 255, 255)),
+    (44.5, DUR, "Tell me in the comments ↓", 1020, 50, (200, 220, 240)),
+    (45.95, DUR, "PART 2: THE THEORIES", 1180, 58, (255, 90, 70)),
 ]
 
 _font_cache = {}
@@ -301,7 +303,7 @@ def map_scene(t):
     for i in range(0, len(full) - 1, 2):
         d.line([full[i], full[i + 1]], fill=(110, 80, 55, 110), width=4)
     # gefahrene Route
-    prog = smooth((lt - 1.0) / 8.5)
+    prog = smooth((lt - 1.0) / 11.0)
     n = int(prog * (len(ROUTE_A) - 1))
     if n >= 1:
         d.line(ROUTE_A[:n + 1], fill=(150, 30, 20, 255), width=8, joint="curve")
@@ -310,8 +312,8 @@ def map_scene(t):
     for (x, y) in (NY, GEN):
         d.ellipse((x - 10, y - 10, x + 10, y + 10), fill=ink)
     # Fundort
-    if lt > 10.3:
-        ft = lt - 10.3
+    if lt > 13.1:
+        ft = lt - 13.1
         fx, fy = FOUND
         for k in range(3):
             rr = ((ft * 50 + k * 40) % 120)
@@ -325,10 +327,10 @@ def map_scene(t):
         d.text((fx - 40, fy - 140), "?", font=font(F_SERIF_B, 90), fill=(150, 20, 15, a))
     d.text((NY[0] - 230, NY[1] + 25), "NOV 7, 1872", font=font(F_SERIF_B, 30), fill=ink)
     # leichtes Zoomen
-    z = 1.0 + 0.06 * smooth(lt / 14)
+    z = 1.0 + 0.06 * smooth(lt / 17)
     if z > 1.001:
         cw, ch = int(W / z), int(H / z)
-        x0, y0 = (W - cw) // 2 + int(40 * smooth(lt / 14)), (H - ch) // 2
+        x0, y0 = (W - cw) // 2 + int(40 * smooth(lt / 17)), (H - ch) // 2
         img = img.crop((x0, y0, x0 + cw, y0 + ch)).resize((W, H), Image.BICUBIC)
     return img
 
@@ -384,7 +386,7 @@ def cabin_scene(t):
     p = pre()
     lt = t - S_CABIN[0]
     st = p["cabin"]
-    z = 1.0 + 0.10 * smooth(lt / 12)
+    z = 1.0 + 0.10 * smooth(lt / 9)
     cw, ch = int(W / z * 1.0), int(H / z * 1.0)
     sway = 18 * math.sin(lt * 0.8)
     x0 = int((st.width - cw) / 2 + sway)
@@ -440,14 +442,14 @@ def log_scene(t):
     # letzter Eintrag wird geschrieben
     hand = font(F_HAND, 52)
     lines = wrap(LOG_LINE, hand, page.width - 180)
-    chars = int(clamp((lt - 1.2) / 3.0) * len(LOG_LINE))
+    chars = int(clamp((lt - 0.4) / 2.6) * len(LOG_LINE))
     shown = 0
     for i, ln in enumerate(lines):
         part = ln[:max(0, chars - shown)]
         shown += len(ln) + 1
         d.text((90, top + (5 + i) * 100 + 4), part, font=hand, fill=(25, 20, 60, 255))
     # Kamera fährt über die leeren Zeilen nach unten
-    scroll = int(520 * smooth((lt - 4.5) / 5.5))
+    scroll = int(520 * smooth((lt - 3.1) / 5.5))
     img.alpha_composite(page.rotate(-1.5, resample=Image.BICUBIC, expand=False), dest=(40, 120 - scroll))
     arr = np.asarray(img).astype(np.float32)
     arr[..., :3] *= 0.92 + 0.05 * math.sin(lt * 11)
@@ -469,7 +471,7 @@ def frame(i):
         img = log_scene(t)
     else:
         lt = t - S_END[0]
-        drift = smooth(lt / 5)
+        drift = smooth(lt / 8)
         img = ocean(t, lifeboat=(560 + 120 * drift, 1215 - 40 * drift, 1.6 - 0.8 * drift))
         img = fog(img, t, 0.3 + 0.45 * drift)
     # Untertitel
@@ -478,7 +480,7 @@ def frame(i):
             a = fade(t, t0, t1, 0.2, 0.2)
             draw_text(img, txt, 1450, 58, (255, 255, 255), a, stroke=6, maxw=900, dy=18 * (1 - smooth((t - t0) / 0.25)))
     for t0, t1, txt, y, sz, col in TITLES:
-        if t0 <= t <= t1:
+        if t0 <= t <= t1 and t0 < 43:
             a = fade(t, t0, t1, 0.25, 0.25)
             pop = 1 - smooth((t - t0) / 0.3)
             draw_text(img, txt, y, sz, col, a, path=F_SERIF_B if col == (60, 35, 20) else F_SANS_B,
@@ -493,18 +495,17 @@ def frame(i):
     for cut in (S_MAP[0], S_CABIN[0], S_LOG[0], S_END[0]):
         k = min(k, clamp(abs(t - cut) / 0.35))
     k = min(k, smooth(t / 0.6))
-    if t > 46.6:
-        k = min(k, max(0.0, 1 - (t - 46.6) / 0.8) if t < 47.6 else 0.0)
+    if t > 42.7:
+        k = min(k, 1 - 0.65 * smooth((t - 42.7) / 0.8))
+    k = min(k, smooth((DUR - t) / 0.7))
     arr *= k
-    if t >= 47.6:  # Schluss auf Schwarz mit Text
-        im2 = Image.new("RGBA", (W, H), (0, 0, 0, 255))
-        im2 = fog(im2, t, 0.25, tint=(60, 70, 85))
+    if t >= 43.0:  # call to action on top of the darkened ending
+        im2 = Image.fromarray(np.clip(arr, 0, 255).astype(np.uint8)).convert("RGBA")
         for t0, t1, txt, y, sz, col in TITLES:
-            if t0 <= t <= t1 and t0 >= 47:
-                a = fade(t, t0, t1 + 1, 0.3, 0.3)
+            if t0 >= 43 and t >= t0:
+                a = smooth((t - t0) / 0.3) * smooth((DUR - t) / 0.5)
                 draw_text(im2, txt, y, sz, col, a, stroke=5, dy=-30 * (1 - smooth((t - t0) / 0.3)))
-        arr = np.asarray(im2.convert("RGB")).astype(np.float32) * p["vignette"]
-        arr += np.repeat(np.repeat(g, 2, 0), 2, 1)[..., None] * 0.6
+        arr = np.asarray(im2.convert("RGB")).astype(np.float32)
     return np.clip(arr, 0, 255).astype(np.uint8).tobytes()
 
 
@@ -538,8 +539,8 @@ def make_audio(path, sr=44100):
         e = min(n, i0 + ln)
         out[i0:e] += s[: e - i0]
 
-    for th in (0.3, 1.3, 2.7, S_MAP[0], 15.3, S_CABIN[0], S_LOG[0], 38.6, S_END[0], 47.8):
-        hit(th, 0.55)
+    for th in (0.3, 1.6, 3.45, S_MAP[0], 18.0, S_CABIN[0], S_LOG[0], 34.25, S_END[0], 43.1):
+        hit(th, 0.45)
     # Uhrticken im Logbuch
     for tk in np.arange(S_LOG[0] + 0.5, S_LOG[1], 1.0):
         i0 = int(tk * sr)
@@ -554,6 +555,21 @@ def make_audio(path, sr=44100):
     env = np.clip(t / 0.6, 0, 1) * np.clip((DUR - t) / 2.0, 0, 1)
     out *= env
     out /= np.abs(out).max() / 0.85
+    vo_path = os.path.join(OUT_DIR, VO_FILE)
+    if os.path.exists(vo_path):
+        raw = subprocess.run(["ffmpeg", "-loglevel", "error", "-i", vo_path, "-ac", "1", "-ar", str(sr),
+                              "-f", "f32le", "-"], capture_output=True, check=True).stdout
+        vo = np.frombuffer(raw, np.float32)
+        vo = vo / (np.abs(vo).max() + 1e-9) * 0.9
+        voice = np.zeros(n, np.float32)
+        i0 = int(VO_OFFSET * sr)
+        m = min(len(vo), n - i0)
+        voice[i0:i0 + m] = vo[:m]
+        # duck the music bed while someone speaks
+        lvl = np.convolve(np.abs(voice), np.ones(int(0.3 * sr)) / (0.3 * sr), mode="same")
+        duck = 1 - 0.6 * np.clip(lvl / 0.05, 0, 1)
+        out = out * 0.55 * duck + voice
+        out /= max(1.0, np.abs(out).max() / 0.95)
     st = np.stack([out, np.roll(out, 300)], 1)
     with wave.open(path, "wb") as wf:
         wf.setnchannels(2)
