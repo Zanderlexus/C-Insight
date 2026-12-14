@@ -27,6 +27,7 @@ GY = 1390                     # ground line (feet)
 FD = "/usr/share/fonts/truetype"
 F_BLACK = f"{FD}/dejavu/DejaVuSans-Bold.ttf"
 F_HAND = f"{FD}/liberation/LiberationSerif-Italic.ttf"
+F_ROUND = os.path.join(HERE, "fonts", "Fredoka.ttf")  # SIL OFL 1.1
 
 # Scenes in voice time (seconds)
 SCENES = [(0.0, "hook"), (5.9, "famous"), (11.1, "alone"), (14.0, "ask"), (21.2, "morning"),
@@ -39,7 +40,10 @@ _fc = {}
 def font(path, size):
     k = (path, size)
     if k not in _fc:
-        _fc[k] = ImageFont.truetype(path, size)
+        f = ImageFont.truetype(path, size)
+        if path == F_ROUND:
+            f.set_variation_by_axes([700, 100])
+        _fc[k] = f
     return _fc[k]
 
 
@@ -88,84 +92,148 @@ for i in range(14):
 NPC_NUMS = [37, 128, 9, 204, 56, 811, 73, 15, 342, 61, 1200, 88, 23, 490]
 
 
+def part(img, x0, y0, x1, y1, col, s, alpha=255, r=8, depth=True):
+    """Shaded 3D box: lit front face (gradient), lighter top face, darker side face."""
+    x0, y0, x1, y1 = int(x0), int(y0), int(x1), int(y1)
+    w, h = x1 - x0, y1 - y0
+    if w < 2 or h < 2:
+        return
+    d = ImageDraw.Draw(img)
+    c = np.array(col, np.float32)
+    if depth:
+        dx, dy = 9 * s, -7 * s
+        side = tuple(int(v) for v in np.clip(c * 0.55, 0, 255)) + (alpha,)
+        top = tuple(int(v) for v in np.clip(c * 1.18 + 12, 0, 255)) + (alpha,)
+        d.polygon([(x1 - r * 0.5, y0 + r * 0.3), (x1 + dx, y0 + dy + r * 0.3), (x1 + dx, y1 + dy - r * 0.5),
+                   (x1 - r * 0.5, y1 - r * 0.3)], fill=side)
+        d.polygon([(x0 + r * 0.6, y0 + 1), (x0 + r * 0.6 + dx, y0 + dy), (x1 + dx, y0 + dy), (x1 - r * 0.5, y0 + 1)],
+                  fill=top)
+    u = np.linspace(0, 1, w, dtype=np.float32)[None, :]
+    vv = np.linspace(0, 1, h, dtype=np.float32)[:, None]
+    k = (1.14 - 0.32 * u) * (1.06 - 0.16 * vv)
+    rgb = np.clip(c[None, None, :] * k[..., None], 0, 255).astype(np.uint8)
+    face = Image.fromarray(rgb, "RGB").convert("RGBA")
+    m = Image.new("L", (w, h), 0)
+    ImageDraw.Draw(m).rounded_rectangle((0, 0, w - 1, h - 1), max(1, int(r)), fill=alpha)
+    face.putalpha(m)
+    img.alpha_composite(face, dest=(x0, y0))
+    # rim light on the top edge
+    d.line([(x0 + r, y0 + 1), (x1 - r, y0 + 1)], fill=(255, 255, 255, int(alpha * 0.35)), width=max(1, int(2 * s)))
+
+
+_shadow = {}
+
+
+def contact_shadow(img, x, gy, s, alpha=1.0):
+    if "base" not in _shadow:
+        sh = Image.new("RGBA", (320, 110), (0, 0, 0, 0))
+        ImageDraw.Draw(sh).ellipse((40, 30, 280, 80), fill=(0, 0, 0, 150))
+        _shadow["base"] = sh.filter(ImageFilter.GaussianBlur(14))
+    w, h = max(2, int(320 * s * 0.8)), max(2, int(110 * s * 0.8))
+    sh = _shadow["base"].resize((w, h))
+    if alpha < 1:
+        sh.putalpha(sh.getchannel("A").point(lambda a: int(a * alpha)))
+    img.alpha_composite(sh, dest=(int(x - w / 2), int(gy - h / 2)))
+
+
 def draw_char(img, x, gy, s, L, phase=None, face=0.0, mood="n", alpha=255, desat=0.0, arms_up=0.0, hug=0.0):
-    """Blocky character standing on gy, centred on x. phase: walk cycle (radians) or None."""
+    """Original blocky character with shaded 3D parts. Returns y of the top of the head."""
     d = ImageDraw.Draw(img)
     col = {k: (grey(v, desat) if isinstance(v, tuple) else v) for k, v in L.items()}
-
-    def C(c, k=1.0):
-        return tuple(int(v * k) for v in c) + (alpha,)
-
+    contact_shadow(img, x + 6 * s, gy - 2 * s, s, alpha / 255)
     sw = math.sin(phase) if phase is not None else 0.0
     bob = abs(math.sin(phase)) * 6 * s if phase is not None else 0.0
-    leg_h, leg_w = 100 * s, 36 * s
-    tw, th = 84 * s, 110 * s
+    leg_h, leg_w = 96 * s, 40 * s
+    tw, th = 96 * s, 104 * s
     top = gy - leg_h - th - bob
-    # legs
     for side, k in ((-1, sw), (1, -sw)):
-        lx = x + side * 21 * s + k * 16 * s
-        d.rounded_rectangle((lx - leg_w / 2, gy - leg_h - bob, lx + leg_w / 2, gy - bob * 0.3), 6 * s,
-                            fill=C(col["pants"], 0.9 if side < 0 else 1.0))
-    # arms (back arm first)
-    aw, ah = 30 * s, 104 * s
+        lx = x + side * 23 * s + k * 16 * s
+        part(img, lx - leg_w / 2, gy - leg_h - bob, lx + leg_w / 2, gy - bob * 0.3, col["pants"], s, alpha, 7 * s)
+        part(img, lx - leg_w / 2 - 2 * s, gy - 16 * s - bob * 0.3, lx + leg_w / 2 + 3 * s, gy - bob * 0.3 + 2 * s,
+             (45, 40, 40), s, alpha, 6 * s, depth=False)
+    aw, ah = 34 * s, 100 * s
     for side, k in ((-1, -sw), (1, sw)):
-        ax = x + side * (tw / 2 + aw / 2 + 2 * s)
+        ax = x + side * (tw / 2 + aw / 2 + 1 * s)
         if arms_up > 0 or hug > 0:
             lift = max(arms_up, hug)
-            ax2 = ax - side * hug * 40 * s
-            d.rounded_rectangle((ax2 - aw / 2, top - ah * 0.55 * arms_up + 4 * s + hug * 20 * s, ax2 + aw / 2,
-                                 top + ah * (1 - 0.6 * lift)), 8 * s, fill=C(col["shirt"], 0.85))
+            ax2 = ax - side * hug * 42 * s
+            y_a = top - ah * 0.55 * arms_up + 4 * s + hug * 22 * s
+            y_b = top + ah * (1 - 0.6 * lift)
+            part(img, ax2 - aw / 2, y_a, ax2 + aw / 2, y_b, col["shirt"], s, alpha, 9 * s)
+            part(img, ax2 - aw / 2, y_a, ax2 + aw / 2, y_a + 26 * s, col["skin"], s, alpha, 9 * s, depth=False)
         else:
             ay = top + 4 * s
-            d.rounded_rectangle((ax - aw / 2 + k * 10 * s, ay, ax + aw / 2 + k * 10 * s, ay + ah), 8 * s,
-                                fill=C(col["shirt"], 0.85))
-            d.rounded_rectangle((ax - aw / 2 + k * 10 * s, ay + ah - 26 * s, ax + aw / 2 + k * 10 * s, ay + ah),
-                                8 * s, fill=C(col["skin"]))
-    # torso
-    d.rounded_rectangle((x - tw / 2, top, x + tw / 2, top + th), 10 * s, fill=C(col["shirt"]))
+            part(img, ax - aw / 2 + k * 10 * s, ay, ax + aw / 2 + k * 10 * s, ay + ah, col["shirt"], s, alpha, 9 * s)
+            part(img, ax - aw / 2 + k * 10 * s, ay + ah - 26 * s, ax + aw / 2 + k * 10 * s, ay + ah, col["skin"], s,
+                 alpha, 9 * s, depth=False)
+    part(img, x - tw / 2, top, x + tw / 2, top + th, col["shirt"], s, alpha, 12 * s)
+    # collar
+    d.polygon([(x - 18 * s, top + 1), (x, top + 16 * s), (x + 18 * s, top + 1)],
+              fill=tuple(int(v * 0.75) for v in col["shirt"]) + (alpha,))
     if "tie" in col:
-        d.polygon([(x - 8 * s, top + 6 * s), (x + 8 * s, top + 6 * s), (x + 10 * s, top + 70 * s), (x, top + 82 * s),
-                   (x - 10 * s, top + 70 * s)], fill=C(col["tie"]))
-    # head
-    hs = 74 * s
-    hx0, hy0 = x - hs / 2, top - hs - 4 * s
-    d.rounded_rectangle((hx0, hy0, hx0 + hs, hy0 + hs), 16 * s, fill=C(col["skin"]))
-    # hair
-    d.rounded_rectangle((hx0 - 3 * s, hy0 - 6 * s, hx0 + hs + 3 * s, hy0 + 18 * s), 10 * s, fill=C(col["hair"]))
+        d.polygon([(x - 8 * s, top + 8 * s), (x + 8 * s, top + 8 * s), (x + 11 * s, top + 70 * s), (x, top + 84 * s),
+                   (x - 11 * s, top + 70 * s)], fill=col["tie"] + (alpha,))
+    # head: big rounded cube
+    hs = 104 * s
+    hx0, hy0 = x - hs / 2, top - hs - 2 * s
+    part(img, x - 16 * s, top - 8 * s, x + 16 * s, top + 4 * s, col["skin"], s, alpha, 4 * s, depth=False)
+    part(img, hx0, hy0, hx0 + hs, hy0 + hs, col["skin"], s, alpha, 28 * s)
+    # hair: sculpted cap with bumps
+    hc = col["hair"]
+    if not col.get("bun") or True:
+        part(img, hx0 - 4 * s, hy0 - 10 * s, hx0 + hs + 4 * s, hy0 + 26 * s, hc, s, alpha, 18 * s)
+        for k in range(5):
+            bx = hx0 + 8 * s + k * (hs - 16 * s) / 4
+            d.ellipse((bx - 15 * s, hy0 - 20 * s, bx + 15 * s, hy0 + 8 * s),
+                      fill=tuple(int(v * (1.1 - 0.05 * k)) for v in hc) + (alpha,))
+        part(img, hx0 - 6 * s, hy0 + 4 * s, hx0 + 12 * s, hy0 + 48 * s, hc, s, alpha, 8 * s, depth=False)
     if col.get("bun"):
-        d.ellipse((x - 20 * s, hy0 - 34 * s, x + 20 * s, hy0 + 2 * s), fill=C(col["hair"]))
+        d.ellipse((x - 24 * s, hy0 - 46 * s, x + 24 * s, hy0 + 2 * s), fill=hc + (alpha,))
+        d.ellipse((x - 14 * s, hy0 - 40 * s, x + 2 * s, hy0 - 26 * s), fill=mix(hc, (255, 255, 255), 0.5) + (alpha,))
     if "cap" in col:
-        d.rounded_rectangle((hx0 - 4 * s, hy0 - 14 * s, hx0 + hs + 4 * s, hy0 + 14 * s), 10 * s, fill=C(col["cap"]))
-        bx = x + (face if face else 1) * hs * 0.45
-        d.rounded_rectangle((bx - 30 * s, hy0 + 4 * s, bx + 30 * s, hy0 + 16 * s), 5 * s, fill=C(col["cap"], 0.85))
+        part(img, hx0 - 6 * s, hy0 - 22 * s, hx0 + hs + 6 * s, hy0 + 18 * s, col["cap"], s, alpha, 16 * s)
+        bx = x + (face if face else 1) * hs * 0.42
+        part(img, bx - 36 * s, hy0 + 6 * s, bx + 36 * s, hy0 + 20 * s, tuple(int(v * 0.85) for v in col["cap"]), s,
+             alpha, 6 * s)
     if "tophat" in col:
-        d.rectangle((hx0 - 12 * s, hy0 - 4 * s, hx0 + hs + 12 * s, hy0 + 8 * s), fill=C(col["tophat"]))
-        d.rectangle((hx0 + 8 * s, hy0 - 70 * s, hx0 + hs - 8 * s, hy0 - 2 * s), fill=C(col["tophat"]))
+        part(img, hx0 - 14 * s, hy0 - 8 * s, hx0 + hs + 14 * s, hy0 + 8 * s, col["tophat"], s, alpha, 4 * s)
+        part(img, hx0 + 12 * s, hy0 - 84 * s, hx0 + hs - 12 * s, hy0 - 4 * s, col["tophat"], s, alpha, 6 * s)
+        d.rectangle((hx0 + 12 * s, hy0 - 22 * s, hx0 + hs - 12 * s, hy0 - 12 * s), fill=(160, 30, 40, alpha))
     # face
-    ex = face * 9 * s
-    cy = hy0 + hs * 0.5
+    ex = face * 10 * s
+    cy = hy0 + hs * 0.56
+    dark = (30, 26, 34, alpha)
     for side in (-1, 1):
-        d.rounded_rectangle((x + side * 15 * s - 5 * s + ex, cy - 8 * s, x + side * 15 * s + 5 * s + ex, cy + 6 * s),
-                            3 * s, fill=(25, 25, 30, alpha))
+        cx = x + side * 21 * s + ex
+        if mood == "happy":
+            d.arc((cx - 11 * s, cy - 10 * s, cx + 11 * s, cy + 10 * s), 200, 340, fill=dark, width=max(2, int(5 * s)))
+        else:
+            d.ellipse((cx - 11 * s, cy - 14 * s, cx + 11 * s, cy + 12 * s), fill=(255, 255, 255, alpha))
+            px = cx + face * 3 * s
+            d.ellipse((px - 7 * s, cy - 8 * s, px + 7 * s, cy + 9 * s), fill=dark)
+            d.ellipse((px - 4 * s, cy - 6 * s, px + 0 * s, cy - 2 * s), fill=(255, 255, 255, alpha))
+        # brows
+        tilt = {"sad": 5, "o": 3}.get(mood, 0) * s * side
+        d.line([(cx - 10 * s, cy - 24 * s - tilt), (cx + 10 * s, cy - 24 * s + tilt)], fill=dark,
+               width=max(2, int(4 * s)))
+        d.ellipse((cx - 10 * s + side * 6 * s, cy + 14 * s, cx + 10 * s + side * 6 * s, cy + 24 * s),
+                  fill=(255, 120, 120, int(alpha * 0.35)))
     if col.get("glasses"):
         for side in (-1, 1):
-            gx = x + side * 15 * s + ex
-            d.rectangle((gx - 12 * s, cy - 12 * s, gx + 12 * s, cy + 10 * s), outline=(20, 20, 20, alpha),
-                        width=max(2, int(3 * s)))
-        d.line([(x - 3 * s + ex, cy - 2 * s), (x + 3 * s + ex, cy - 2 * s)], fill=(20, 20, 20, alpha), width=2)
-    my = cy + 18 * s
+            gx = x + side * 21 * s + ex
+            d.ellipse((gx - 16 * s, cy - 17 * s, gx + 16 * s, cy + 15 * s), outline=(25, 25, 25, alpha),
+                      width=max(2, int(4 * s)))
+        d.line([(x - 5 * s + ex, cy - 2 * s), (x + 5 * s + ex, cy - 2 * s)], fill=(25, 25, 25, alpha), width=3)
+    my = cy + 26 * s
     if mood == "happy":
-        d.arc((x - 16 * s + ex, my - 14 * s, x + 16 * s + ex, my + 8 * s), 20, 160, fill=(25, 25, 30, alpha),
-              width=max(2, int(4 * s)))
+        d.chord((x - 16 * s + ex, my - 12 * s, x + 16 * s + ex, my + 12 * s), 0, 180, fill=(120, 30, 40, alpha))
     elif mood == "sad":
-        d.arc((x - 14 * s + ex, my, x + 14 * s + ex, my + 18 * s), 200, 340, fill=(25, 25, 30, alpha),
-              width=max(2, int(4 * s)))
+        d.arc((x - 12 * s + ex, my, x + 12 * s + ex, my + 16 * s), 200, 340, fill=dark, width=max(2, int(4 * s)))
     elif mood == "o":
-        d.ellipse((x - 6 * s + ex, my - 4 * s, x + 6 * s + ex, my + 10 * s), fill=(25, 25, 30, alpha))
+        d.ellipse((x - 7 * s + ex, my - 5 * s, x + 7 * s + ex, my + 10 * s), fill=(120, 30, 40, alpha))
     else:
-        d.line([(x - 10 * s + ex, my + 2 * s), (x + 10 * s + ex, my + 2 * s)], fill=(25, 25, 30, alpha),
-               width=max(2, int(4 * s)))
-    return hy0  # top of head
+        d.arc((x - 10 * s + ex, my - 8 * s, x + 10 * s + ex, my + 4 * s), 30, 150, fill=dark, width=max(2, int(4 * s)))
+    return hy0 - (80 * s if "tophat" in col else 14 * s)
 
 
 _glow = {}
@@ -178,7 +246,7 @@ def number_tag(img, text, x, y, size, color=(255, 255, 255), glow=(90, 200, 255)
     size = max(8, int(size * scale))
     key = (text, size, color, glow)
     if key not in _glow:
-        f = font(F_BLACK, size)
+        f = font(F_ROUND if text.isascii() else F_BLACK, size)
         tw = int(f.getlength(text)) + 2 * size
         lay = Image.new("RGBA", (tw, int(size * 2.6)), (0, 0, 0, 0))
         dd = ImageDraw.Draw(lay)
@@ -265,8 +333,8 @@ def town_strip():
     for xx in range(300, TWW, 900):
         d.rectangle((xx - 8, GY - 330, xx + 8, GY - 30), fill=(60, 60, 70, 255))
         d.rounded_rectangle((xx - 30, GY - 360, xx + 30, GY - 320), 8, fill=(255, 235, 160, 255))
-    _pre["town"] = img
-    return img
+    _pre["town"] = img.filter(ImageFilter.GaussianBlur(7))  # depth of field
+    return _pre["town"]
 
 
 def town_view(cam_x, tint=None, desat=0.0, zoom=1.0, focus=(540, 1100)):
@@ -691,38 +759,120 @@ def build_chunks():
 CHUNKS = build_chunks()
 
 
+def clean(w):
+    w = w.replace('"', "").replace("...", "…")
+    return w.rstrip(".,:").lower() if not w.endswith(("?", "!", "…")) else w.lower()
+
+
 def captions(img, v):
-    for st, en, idx in CHUNKS:
-        if st - 0.05 <= v < en:
-            words = [WORDS[i][0].replace('"', "").upper() for i in idx]
-            size = 84
-            f = font(F_BLACK, size)
-            gap = f.getlength(" ")
-            widths = [f.getlength(w) for w in words]
-            total = sum(widths) + gap * (len(words) - 1)
-            while total > 980 and size > 50:
-                size -= 4
-                f = font(F_BLACK, size)
-                gap = f.getlength(" ")
-                widths = [f.getlength(w) for w in words]
-                total = sum(widths) + gap * (len(words) - 1)
-            pop = back_out((v - st) / 0.18)
-            lay = Image.new("RGBA", (int(total) + 40, int(size * 1.6)), (0, 0, 0, 0))
-            d = ImageDraw.Draw(lay)
-            x = 20
-            for i, w, wd in zip(idx, words, widths):
-                active = WORDS[i][1] <= v
-                col = (255, 222, 50) if (active and (i == idx[-1] or WORDS[i + 1][1] > v)) else (255, 255, 255)
-                d.text((x, size * 0.25), w, font=f, fill=col + (255,), stroke_width=9, stroke_fill=(0, 0, 0, 255))
-                x += wd + gap
-            if pop < 0.98:
-                lay = lay.resize((max(2, int(lay.width * (0.85 + 0.15 * pop))), max(2, int(lay.height * (0.85 + 0.15 * pop)))))
-            img.alpha_composite(lay, dest=(int(540 - lay.width / 2), int(1560 - lay.height / 2)))
+    for i, (w, st, en) in enumerate(WORDS):
+        nxt = WORDS[i + 1][1] if i + 1 < len(WORDS) else en + 1.0
+        if st - 0.03 <= v < min(nxt, en + 0.35):
+            txt = clean(w)
+            size = 150
+            f = font(F_ROUND, size)
+            while f.getlength(txt) > 960 and size > 80:
+                size -= 10
+                f = font(F_ROUND, size)
+            key = ("cap", txt, size)
+            if key not in _glow:
+                tw = int(f.getlength(txt)) + 60
+                lay = Image.new("RGBA", (tw, int(size * 1.7)), (0, 0, 0, 0))
+                dd = ImageDraw.Draw(lay)
+                dd.text((30, size * 0.3 + 8), txt, font=f, fill=(0, 0, 0, 140), stroke_width=12, stroke_fill=(0, 0, 0, 140))
+                lay = lay.filter(ImageFilter.GaussianBlur(6))
+                dd = ImageDraw.Draw(lay)
+                dd.text((30, size * 0.3), txt, font=f, fill=(255, 255, 255, 255), stroke_width=11,
+                        stroke_fill=(10, 10, 14, 255))
+                _glow[key] = lay
+            lay = _glow[key]
+            pop = back_out((v - st) / 0.16)
+            sc = 0.7 + 0.3 * pop
+            if sc < 0.99:
+                lay = lay.resize((max(2, int(lay.width * sc)), max(2, int(lay.height * sc))))
+            img.alpha_composite(lay, dest=(int(540 - lay.width / 2), int(1230 - lay.height / 2)))
             break
 
 
 # ---------------------------------------------------------------- frame
 _vig = {}
+
+
+# per-scene key light: (x, y, radius, (r, g, b) tint, ambient)
+LIGHTS = dict(hook=(820, 700, 900, (1.12, 1.0, 0.82), 0.62), famous=(540, 600, 850, (1.12, 1.0, 0.85), 0.6),
+              alone=(540, 900, 520, (1.05, 1.0, 0.9), 0.28), ask=(300, 600, 950, (1.1, 1.0, 0.86), 0.62),
+              morning=(800, 500, 900, (1.0, 0.94, 0.82), 0.6), ignored=(540, 800, 900, (0.95, 1.0, 1.08), 0.55),
+              house=(740, 940, 700, (1.2, 0.95, 0.8), 0.55), photo=(560, 800, 700, (1.0, 0.92, 0.78), 0.45),
+              memory=(600, 900, 800, (1.2, 1.0, 0.85), 0.5), funeral=(540, 700, 900, (1.08, 1.0, 0.92), 0.5),
+              hug=(600, 700, 900, (1.15, 1.02, 0.85), 0.62), cta=(540, 860, 650, (1.1, 1.0, 0.95), 0.3))
+
+
+def light_map(name):
+    key = ("light", name)
+    if key not in _vig:
+        lx, ly, rad, tint, amb = LIGHTS[name]
+        yy, xx = np.mgrid[0:H, 0:W].astype(np.float32)
+        g = np.exp(-(((xx - lx) ** 2 + (yy - ly) ** 2) / (rad ** 2)))
+        lm = amb + (1.25 - amb) * g
+        r = np.sqrt(((xx - W / 2) / (W * 0.75)) ** 2 + ((yy - H / 2) / (H * 0.62)) ** 2)
+        vig = np.clip(1.12 - r ** 2 * 0.6, 0.3, 1.0)
+        _vig[key] = (lm * vig)[..., None] * np.array(tint, np.float32)
+    return _vig[key]
+
+
+# per-scene camera: (zoom, focus x, focus y)
+CAMS = dict(hook=(1.35, 540, 1250), famous=(1.3, 545, 1250), ask=(1.22, 600, 1250), ignored=(1.3, 540, 1250),
+            morning=(1.4, 420, 1150), memory=(1.2, 520, 1150), funeral=(1.18, 540, 1200), hug=(1.3, 560, 1250),
+            alone=(1.1, 540, 1200))
+BOKEH = {"hook", "famous", "hug", "funeral", "memory", "alone"}
+
+
+def camera(img, name, v):
+    if name in CAMS:
+        z, fx, fy = CAMS[name]
+        z *= 1.0 + 0.01 * math.sin(v * 0.7)          # subtle handheld breathing
+        fx += 6 * math.sin(v * 0.9)
+        cw, ch = W / z, H / z
+        x0 = min(max(0, fx - cw / 2), W - cw)
+        y0 = min(max(0, fy - ch * 0.62), H - ch)
+        img = img.crop((int(x0), int(y0), int(x0 + cw), int(y0 + ch))).resize((W, H), Image.BICUBIC)
+    if name in BOKEH:
+        if "bokeh" not in _vig:
+            lay = Image.new("RGBA", (W + 400, H), (0, 0, 0, 0))
+            dd = ImageDraw.Draw(lay)
+            rng = np.random.default_rng(9)
+            for _ in range(26):
+                x, y, r = rng.uniform(0, W + 400), rng.uniform(80, 1000), rng.uniform(25, 85)
+                c = [(255, 220, 150), (255, 190, 120), (200, 220, 255)][int(rng.integers(0, 3))]
+                dd.ellipse((x - r, y - r, x + r, y + r), fill=c + (int(rng.uniform(25, 70)),))
+                dd.ellipse((x - r * 0.8, y - r * 0.8, x + r * 0.8, y + r * 0.8), fill=c + (int(rng.uniform(10, 30)),))
+            _vig["bokeh"] = lay.filter(ImageFilter.GaussianBlur(4))
+        off = int((v * 12) % 400)
+        img.alpha_composite(_vig["bokeh"].crop((off, 0, off + W, H)))
+    return img
+
+
+def cinematic(arr, name, i):
+    arr = arr * light_map(name)
+    # bloom from bright areas (computed at quarter resolution)
+    small = Image.fromarray(np.clip(arr, 0, 255).astype(np.uint8)).resize((W // 4, H // 4), Image.BILINEAR)
+    sa = np.asarray(small).astype(np.float32)
+    bright = np.clip(sa - 170, 0, 255)
+    bl = Image.fromarray(bright.astype(np.uint8)).filter(ImageFilter.GaussianBlur(10)).resize((W, H), Image.BILINEAR)
+    arr = arr + np.asarray(bl).astype(np.float32) * 0.9
+    # split toning: teal shadows, warm highlights
+    lum = (arr @ np.array([0.3, 0.59, 0.11], np.float32))[..., None] / 255.0
+    arr = arr + (1 - lum) * np.array([-6, 4, 10], np.float32) + lum * np.array([10, 4, -8], np.float32)
+    # contrast curve
+    arr = 255 * (np.clip(arr / 255.0, 0, 1) ** 1.08)
+    if "grain" not in _vig:
+        rng = np.random.default_rng(5)
+        _vig["grain"] = [rng.normal(0, 5, (H // 2, W // 2)).astype(np.float32) for _ in range(4)]
+    g = _vig["grain"][i % 4]
+    arr = arr + np.repeat(np.repeat(g, 2, 0), 2, 1)[..., None]
+    return arr
+
+
 
 
 def frame(i):
@@ -732,14 +882,11 @@ def frame(i):
     for st, nm in SCENES:
         if v >= st:
             name, s0 = nm, st
-    img = SCENE_FN[name](v - s0, v).convert("RGBA")
+    img = camera(SCENE_FN[name](v - s0, v).convert("RGBA"), name, v)
+    arr = cinematic(np.asarray(img.convert("RGB")).astype(np.float32), name, i)
+    img = Image.fromarray(np.clip(arr, 0, 255).astype(np.uint8)).convert("RGBA")
     captions(img, v)
     arr = np.asarray(img.convert("RGB")).astype(np.float32)
-    if "v" not in _vig:
-        yy, xx = np.mgrid[0:H, 0:W].astype(np.float32)
-        r = np.sqrt(((xx - W / 2) / (W * 0.8)) ** 2 + ((yy - H / 2) / (H * 0.7)) ** 2)
-        _vig["v"] = np.clip(1.1 - r ** 2 * 0.5, 0.45, 1.0)[..., None]
-    arr *= _vig["v"]
     # quick white flash on cuts + fades
     for st, _ in SCENES[1:]:
         dt = v - st
