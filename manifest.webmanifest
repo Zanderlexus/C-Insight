@@ -1,11 +1,12 @@
 {
   "name": "C-Insight",
   "short_name": "C-Insight",
-  "description": "Discover clubs, map your night, keep your crew close.",
+  "description": "The unofficial guide to Osnabrück’s clubs: dates, night map, plans with your crew and a safe way home. 18+.",
+  "lang": "en",
+  "categories": ["entertainment", "lifestyle", "social"],
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
-  "orientation": "portrait",
   "background_color": "#050307",
   "theme_color": "#050307",
   "icons": [
@@ -27,5 +28,10 @@
       "type": "image/png",
       "purpose": "maskable"
     }
+  ],
+  "shortcuts": [
+    { "name": "Safe night", "description": "Emergency numbers and “I’m home safe”", "url": "./#safe" },
+    { "name": "My plans", "url": "./#plans" },
+    { "name": "Night map", "url": "./#map" }
   ]
 }

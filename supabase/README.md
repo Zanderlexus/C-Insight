@@ -40,7 +40,7 @@ vouchers. Prizes are drawn on the server (`spin_reward`, `open_pack`). A spin ca
 codes at the door with `check_voucher` and `redeem_voucher`; a code works once, and redemptions are counted
 per club for billing.
 
-`delete_my_account()` lets a signed-in user delete their account and everything linked to it.
+`delete_my_account()` lets a signed-in user delete their account and everything linked to it, including the messages they wrote.
 
 The seed migration `20261201201100_seed_clubs_and_events` (5 clubs and 16 weeks of demo
 events) is stored in the project and is not repeated here.
@@ -56,8 +56,8 @@ reviews for ids 1 and 2 (`GONE_CLUBS` in index.html).
   unknown username to the blocked person.
 - `reports` + `report_user`: people can report anyone they share a chat, friendship or request with. The
   report copies the reported person's last 20 messages in that chat as evidence. Only app admins
-  (`app_admins`) can read and handle reports (`status`: open, action_taken, no_action). Check open reports
-  in the Supabase table editor: table `reports`, filter `status = open`.
+  (`app_admins`) can read and handle reports (`status`: open, action_taken, no_action). Admins work through them
+  in the app (Profile > Club tools > Reports).
 - `profiles.adult_confirmed_at` / `terms_version`: set at sign-up from the sign-in form's 18+ checkbox
   (`adult`/`terms` in the user metadata) or later with `accept_terms`. When `TERMS_VERSION` in
   index.html changes, signed-in people are asked to accept again.
@@ -72,6 +72,18 @@ so friends never see any part of someone's email.
 Ritter Butzke (Berlin, id 3) and Kowalski (Stuttgart, id 4) were removed; the app now covers Osnabrück only
 (Brücks, Alando Palais, Kleine Freiheit). The street map of Osnabrück is self-hosted under `map/`.
 
+## Honest data and rights (`20261222034212_honest_data_and_rights.sql`, `20261222035443_real_programme.sql`)
+
+- `club_review_stats()` and `club_insights()` only count ratings with `verified_at`, i.e. with a location check at the
+  club. Six early test entries for Brücks have none: they stay in the table but are shown nowhere.
+- `events.source`: `club` (entered by the team), `website` (from the club's public calendar, with `url` and
+  `checked_on`) or `example` (old sample rows, never sent to guests). `price_cents` is null when the club names no
+  price, `time_known` is false when it names no start time.
+- To refresh the programme: read the three club calendars again, delete the `website` rows and insert the new ones.
+  Leave out events for under-18s.
+- `open_reports()` / `handle_report()`: the admin's report list in the app.
+- A daily job (`cron.job` purge-closed-reports) deletes reports 12 months after they were closed.
+
 ## Before launch
 
 - Fill in `LEGAL` (name, address, email) in index.html: Impressum, Datenschutz and Nutzungsbedingungen show them.
@@ -83,6 +95,6 @@ Ritter Butzke (Berlin, id 3) and Kowalski (Stuttgart, id 4) were removed; the ap
 
 ## Test accounts
 
-Two test accounts sign in with a password (link "Have a test account?" in the sign-in dialog):
+Two test accounts sign in with a password (open the app with `?test` at the end of the address, then Sign in):
 `gast@c-insight.test` (guest) and `club@c-insight.test` (team of club 0, Brücks). The passwords
 are not stored in the repository. Delete both before launch.
