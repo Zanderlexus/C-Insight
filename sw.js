@@ -1,8 +1,10 @@
 // C-Insight service worker: the app opens offline after the first visit.
 // App files are cached per version; the street map has its own cache that survives updates.
 // The database is never cached here: the app keeps its own copy of clubs and dates on the device.
-const CACHE = "c-insight-v24", MAP_CACHE = "c-insight-map-1";
-const FILES = ["./", "index.html", "fonts/fonts.css", "manifest.webmanifest", "logo.webp", "icon-192.png", "icon-512.png", "apple-touch-icon.png", "favicon-64.png"];
+const CACHE = "c-insight-v25", MAP_CACHE = "c-insight-map-1";
+const FILES = ["./", "index.html", "fonts/fonts.css", "manifest.webmanifest", "logo.webp", "icon-192.png", "icon-512.png", "apple-touch-icon.png", "favicon-64.png",
+  "fonts/big-shoulders-display-latin-wght-normal.woff2", "fonts/tilt-neon-latin-400-normal.woff2",
+  ...["logo", "pin", "calendar", "cocktail", "chat", "gift", "shield", "key", "pack-starter", "pack-silver", "pack-backstage"].map(n => `img/3d/${n}.webp`)];
 
 self.addEventListener("install", e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting()));

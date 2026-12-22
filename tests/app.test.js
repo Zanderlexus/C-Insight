@@ -11,7 +11,9 @@ const checked = day(-1).toISOString().slice(0, 10);
 const EVENTS = [
   { club_id: 0, title: "Test Night <b>bold</b>", starts_at: at(3, 23), price_cents: null, min_age: 20, source: "website", url: "https://www.bruecks.club/events/x", checked_on: checked, time_known: true },
   { club_id: 6, title: "Kleiner Freitag", starts_at: at(4, 22), price_cents: 500, min_age: null, source: "website", url: "https://www.kleinefreiheit.info/", checked_on: checked, time_known: false },
-  { club_id: 5, title: "Team Event", starts_at: at(5, 22), price_cents: 0, min_age: 18, source: "club", url: "javascript:alert(1)", checked_on: null, time_known: true }
+  { club_id: 5, title: "Team Event", starts_at: at(5, 22), price_cents: 0, min_age: 18, source: "club", url: "javascript:alert(1)", checked_on: null, time_known: true },
+  { club_id: 5, title: "Mallorca Party", starts_at: at(9, 22), price_cents: null, min_age: 18, source: "website", url: "https://www.example.com/m", checked_on: checked, time_known: true },
+  { club_id: 0, title: "A very long event title that needs a lot of room on a small poster", starts_at: at(12, 23), price_cents: null, min_age: null, source: "website", url: "https://www.example.com/l", checked_on: checked, time_known: true }
 ];
 const info = { description: "A club in Osnabrück.", address: "Teststraße 1, 49074 Osnabrück", hours: "See the calendar.", entry: "Depends on the event.", music: "Mixed", highlights: ["Two areas"], contact: "test@example.com", website: "https://www.example.com/", eventsUrl: "https://www.example.com/events", researched: "5 December 2026", sources: [{ label: "Website", url: "https://www.example.com/" }] };
 const CLUBS = [[0, "Brücks", "pink", 52.2685, 8.0598], [5, "Alando Palais", "cyan", 52.2712, 8.0562], [6, "Kleine Freiheit", "gold", 52.2679, 8.0588]].map(([id, name, tone, lat, lng]) => ({ id, name, tone, lat, lng, city: "Osnabrück", genre: "Party", art: "g-electronic", entry_age: 18, info }));
@@ -39,7 +41,8 @@ async function open(browser, device, { state, events = EVENTS, hash = "", adult 
   await page.goto(BASE + hash); await page.waitForTimeout(900);
   return { ctx, page, problems, foreign };
 }
-const text = page => page.evaluate(() => document.querySelector("#view").innerText);
+// innerText follows text-transform, so uppercase poster lettering is switched off while reading
+const text = page => page.evaluate(() => { const css = new CSSStyleSheet(); css.replaceSync("*{text-transform:none!important}"); document.adoptedStyleSheets = [css]; const t = document.querySelector("#view").innerText; document.adoptedStyleSheets = []; return t; });
 
 (async () => {
   const browser = await chromium.launch();
@@ -71,7 +74,10 @@ const text = page => page.evaluate(() => document.querySelector("#view").innerTe
     ok(/4\.3 · 3 ratings/.test(t) && /No ratings yet/.test(t), "average shows only checked ratings");
     ok(/gets 100 credits, good or bad/.test(t), "credits for ratings are disclosed next to the ratings");
     ok(await page.locator('a[href^="javascript"]').count() === 0, "unsafe links are dropped");
-    await page.click('.event-row [data-act="plan"] >> nth=0'); await page.waitForSelector("#plan-form");
+    await page.click('.poster h3 button >> nth=0'); ok(/Test Night <b>bold<\/b>/.test(await page.innerText("#modal")) && /Details and tickets at the club|Plan this night/.test(await page.innerText("#modal")), "tapping a poster opens the event"); await page.click('#modal [data-act="close"]');
+    await page.click('[data-act="all-events"]'); ok(await page.locator("#agenda .event-row").count() > 3, "the full list of dates folds out"); await page.click('[data-act="all-events"]');
+    ok(await page.evaluate(() => [...document.images].every(i => i.complete && i.naturalWidth > 0)), "all pictures load");
+    await page.click('.poster [data-act="plan"] >> nth=0'); await page.waitForSelector("#plan-form");
     ok(await page.inputValue('#plan-form [name=time]') === "23:00", "plan takes the start time");
     await page.fill('#plan-form [name=note]', "Bring ID, cash; \"black\" & Ü"); await page.click("#plan-save"); await page.waitForTimeout(300);
     t = await text(page); ok(/Test Night/.test(t) && /Bring ID/.test(t) && /Your plan/i.test(t), "plan is saved");

@@ -11,6 +11,7 @@ Live: https://zanderlexus.github.io/C-Insight/ (GitHub Pages, Branch `main`, Ord
 |---|---|
 | `index.html` | die ganze App (HTML, CSS, JavaScript ohne Framework) |
 | `sw.js` | Offline-Modus. Nach Änderungen an Dateien, die nicht `index.html` sind, `CACHE` hochzählen |
+| `img/3d/` | Eigene 3D-Objekte (Logo, Geschenk, Kalender …) für Seitenköpfe und Pakete |
 | `fonts/`, `vendor/`, `map/` | Schriften, Bibliotheken und Straßenkarte, alles selbst gehostet |
 | `icons/` | App-Icons (normal und Weihnachten), siehe `icons/README.md` |
 | `supabase/` | Datenbank: Migrationen und Beschreibung, siehe `supabase/README.md` |
