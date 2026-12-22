@@ -4,23 +4,36 @@
 /* DIN A poster, 1200x1697 CSS px; render.js exports it at higher resolution */
 *{box-sizing:border-box;margin:0}
 body{width:1200px;height:1697px;background:#060409;overflow:hidden}
-.poster{position:relative;width:1200px;height:1697px;overflow:hidden;color:#f8f2f6;text-align:center}
-.photo{position:absolute;top:-100px;left:0;width:1200px;height:1697px}
+.poster{position:relative;width:1200px;height:1697px;overflow:hidden;color:#f8f2f6}
+.photo{position:absolute;top:-78px;left:0;width:1200px;height:1697px}
 .shade{position:absolute;inset:0;background:
- linear-gradient(#060409d9 0,#06040966 15%,#06040900 24%),
- linear-gradient(#06040900 71%,#060409cc 81%,#060409 91%)}
-h1{position:absolute;top:34px;left:0;right:0;font:800 196px/1 'Big Shoulders Display';letter-spacing:-.01em;white-space:nowrap;
- text-shadow:0 0 50px #ff2b9d80,0 6px 24px #000}
-.foot{position:absolute;left:0;right:0;bottom:40px}
-.foot p{font:650 48px/1.2 'DM Sans';letter-spacing:-.01em;text-shadow:0 2px 16px #000}
-.brand{display:flex;align-items:center;justify-content:center;margin-top:22px;height:222px}
-/* the real logo (black background disappears with screen) is the C of the name */
-.brand img{width:304px;height:304px;margin:0 -50px 0 -40px;mix-blend-mode:screen;flex:none}
-.brand b{font:700 206px/1 'Space Grotesk';letter-spacing:-.05em;text-shadow:0 0 40px #ff2b9d59}
+ linear-gradient(#060409f2 0,#060409d9 13%,#06040900 23%),
+ linear-gradient(#06040900 72%,#060409d9 82%,#060409 90%)}
+svg{position:absolute;inset:0;width:1200px;height:1697px}
+.logo{position:absolute;left:42px;top:1358px;width:330px;height:330px;mix-blend-mode:screen}
+.neon{font-family:'Tilt Neon';font-size:158px;text-anchor:middle;stroke-linejoin:round;stroke-linecap:round}
+.word{position:absolute;left:302px;top:1330px;width:920px;height:367px}
+.tag{font-family:'DM Sans';font-weight:600;font-size:48px;text-anchor:middle;fill:#fff}
 </style>
 <div class="poster">
  <img class="photo" src="scene.jpg" alt=""><div class="shade"></div>
- <h1>Looks familiar?</h1>
- <div class="foot"><p>Save your money and your night by using</p>
- <div class="brand" role="img" aria-label="C-Insight"><img src="../../icons/regular/icon-512.png" alt=""><b>-Insight</b></div></div>
+ <svg viewBox="0 0 1200 1697">
+  <defs>
+   <filter id="b4" x="-20%" y="-50%" width="140%" height="200%"><feGaussianBlur stdDeviation="5"/></filter>
+   <filter id="b18" x="-20%" y="-50%" width="140%" height="200%"><feGaussianBlur stdDeviation="18"/></filter>
+   <filter id="b45" x="-30%" y="-100%" width="160%" height="300%"><feGaussianBlur stdDeviation="45"/></filter>
+   <filter id="b1" x="-20%" y="-50%" width="140%" height="200%"><feGaussianBlur stdDeviation="1.6"/></filter>
+   <text id="h" class="neon" x="600" y="184">Looks familiar?</text>
+  </defs>
+  <!-- headline: neon tube -->
+  <use href="#h" fill="#ff1493" stroke="#ff1493" stroke-width="16" filter="url(#b45)" opacity=".75"/>
+  <use href="#h" fill="#ff1493" stroke="#ff1493" stroke-width="10" filter="url(#b18)" opacity=".85"/>
+  <use href="#h" fill="#ff2b9d" stroke="#ff2b9d" stroke-width="9" filter="url(#b4)"/>
+  <use href="#h" fill="#ff5cb8" stroke="#ff5cb8" stroke-width="5"/>
+  <use href="#h" fill="#fff" filter="url(#b1)"/>
+  <use href="#h" fill="#fff"/>
+  <text class="tag" x="600" y="1346">Save your money and your night by using</text>
+ </svg>
+ <img class="word" src="wordmark.png" alt="-Insight">
+ <img class="logo" src="logo-2048.png" alt="C">
 </div></html>
