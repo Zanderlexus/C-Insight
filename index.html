@@ -281,25 +281,35 @@ textarea{resize:vertical}
 .mood-row button .ic{width:28px;height:28px;color:var(--fg)}
 .mood-row button[aria-pressed="true"]{border-color:var(--cyan);background:var(--cyan-soft);color:var(--cyan);transform:translateY(3px);box-shadow:inset 0 2px 8px #0009}
 .mood-row button[aria-pressed="true"] .ic{color:var(--cyan)}
-/* the mood of the night: four lights per hour, lit = guests reported it, outlined = our estimate */
-.bars{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;height:64px}
+/* the mood of the night: lit only where guests inside rated it. Each club has its own meter: lamps, a wave or bulbs */
+.bars,.wave{height:64px}
+.bars{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
 .bars i{display:grid;grid-template-rows:repeat(4,1fr);gap:3px;border-radius:5px}
-.bars s{border-radius:3px;background:#ffffff12}
-.bars .on{background:var(--c-soft);box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--c) 72%,transparent)}
-.bars .real .on{background:var(--c);box-shadow:0 0 11px color-mix(in srgb,var(--c) 60%,transparent)}
+.bars s{border-radius:3px;background:color-mix(in srgb,var(--c) 13%,#120c15)}
+.bars s.on{background:var(--c);box-shadow:0 0 11px color-mix(in srgb,var(--c) 60%,transparent)}
 .bars .now{background:#ffffff1a;box-shadow:0 0 0 3px #ffffff1a,0 0 0 4px #ffffff66}
 .bars .now .on{animation:glow 1.3s ease-in-out infinite alternate}
-@keyframes glow{from{filter:brightness(1)}to{filter:brightness(1.35)}}
+.bars.bulbs s{height:100%;aspect-ratio:1;border-radius:50%;justify-self:center;max-width:100%;background:none;box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--c) 34%,transparent)}
+.bars.bulbs s.on{background:radial-gradient(circle at 50% 40%,#fff,var(--c) 58%);box-shadow:0 0 12px var(--c)}
+.wave{position:relative;border-radius:8px;background:repeating-linear-gradient(0deg,color-mix(in srgb,var(--c) 20%,transparent) 0 1px,transparent 1px 25%)}
+.wave svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.wave path{fill:none;vector-effect:non-scaling-stroke;stroke-linecap:round;stroke-linejoin:round}
+.wave .calm-sea{stroke:color-mix(in srgb,var(--c) 45%,transparent);stroke-width:2}
+.wave .glow-line{stroke:var(--c);stroke-width:3.5;filter:drop-shadow(0 0 6px var(--c))}
+.wave .fill{fill:var(--c);opacity:.24}
+.wave b{position:absolute;width:12px;height:12px;margin:-6px;border-radius:50%;background:#fff;box-shadow:0 0 0 3px var(--c),0 0 14px var(--c)}
+.wave b.now{animation:glow 1.3s ease-in-out infinite alternate;width:16px;height:16px;margin:-8px}
+@keyframes glow{to{box-shadow:0 0 20px 2px var(--c)}}
 @keyframes lamp{from{opacity:.55}to{opacity:1}}
 .bars-axis{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;font-size:12px;color:var(--muted);text-align:center}
 .meter{display:grid;gap:9px;min-width:0}
 .meter-top{display:flex;justify-content:space-between;align-items:center;gap:10px}
 .meter-top strong{font:800 24px/1.05 var(--f-display)}
 .meter-sub{color:var(--muted);font-size:13.5px;line-height:1.4}
-.meter-tag{flex:none;display:inline-flex;align-items:center;gap:6px;border-radius:99px;padding:4px 10px;font-size:12.5px;font-weight:600;color:#d5ccd3;border:1px dashed #ffffff4d}
-.meter-tag.live{border:0;color:#14030b;background:var(--c)}
-.meter-tag.live::before{content:"";width:7px;height:7px;border-radius:50%;background:#14030b;animation:lamp .8s ease-in-out infinite alternate}
-.meter.large .bars{height:176px;gap:9px}
+.meter-tag{flex:none;display:inline-flex;align-items:center;gap:6px;border-radius:99px;padding:4px 10px;font-size:12.5px;font-weight:600;color:#14030b;background:var(--c)}
+.meter-tag::before{content:"";width:7px;height:7px;border-radius:50%;background:#14030b;animation:lamp .8s ease-in-out infinite alternate}
+.meter.large .bars,.meter.large .wave{height:176px}
+.meter.large .bars{gap:9px}
 .meter.large .bars-axis{gap:9px;font-size:13px}
 .meter.large .meter-top strong{font-size:clamp(30px,8.6vw,42px)}
 .meter-grid{display:grid;gap:7px}
@@ -311,7 +321,16 @@ textarea{resize:vertical}
 .mood-line .who{all:unset;cursor:pointer;font:25px/1.15 var(--f-sign);color:#fff;text-shadow:0 0 6px var(--c),0 0 18px var(--c)}
 .mood-line .who::after{content:"";position:absolute;inset:0;border-radius:16px}
 .mood-line .who:focus-visible::after{outline:3px solid var(--cyan);outline-offset:2px}
-.mood-line .bars{height:78px}
+.mood-line .bars,.mood-line .wave{height:78px}
+.mood-intro{font-size:15.5px;line-height:1.45;color:#e6dde4;max-width:62ch}
+.votes{width:100%;border-collapse:collapse;margin-top:8px;font-size:14px}
+.votes caption{text-align:left;font-weight:700;font-size:15px;padding-bottom:6px}
+.votes th{font-weight:500;text-align:left;white-space:nowrap;padding:5px 12px 5px 0;width:1%}
+.votes td{padding:5px 0}
+.votes td:last-child{width:28px;text-align:right}
+.votes i{display:block;height:9px;border-radius:5px;background:color-mix(in srgb,var(--c) 13%,#120c15)}
+.votes i u{display:block;height:100%;border-radius:5px;background:var(--c);box-shadow:0 0 9px var(--c-soft)}
+.votes tbody+tbody tr:first-child>*{padding-top:16px}
 .mood-line .now-word{display:flex;align-items:center;gap:8px;margin-top:8px;font:800 24px/1.1 var(--f-display)}
 .mood-line .now-word .ic{width:22px;height:22px;color:var(--c)}
 .level-row{grid-template-columns:repeat(4,1fr)}
@@ -1799,18 +1818,26 @@ window.addEventListener("hashchange", () => {
    Pages
    ========================================================= */
 /* ---------- the mood of the night ----------
-   Lit lamps come only from guests whose location was checked at the club. Hours without a report show a rough
-   curve worked out from the start time. That part is always marked as an estimate. */
+   Everything here comes from guests who rated the mood while they were at the club (the server checks the place).
+   Nothing is predicted: no ratings means the lights stay off. */
 const LEVELS = ["Quiet", "Filling up", "Busy", "Packed"];
 const MOODS = [["calm", "m-calm", "Calm"], ["good", "m-good", "Good"], ["energetic", "m-energetic", "Energetic"]];
-const CURVE = { late: [1, 2, 3, 4, 4, 3, 2], early: [2, 3, 4, 4, 3, 2, 1] }; // late = starts at 21:00 or later
 const HOUR = 3600e3, hourOf = t => Math.floor(t / HOUR) * HOUR, hh = t => String(new Date(t).getHours()).padStart(2, "0");
+// the address with ?demo shows a made-up night, clearly marked as an example, to present the app to clubs
+const DEMO = new URLSearchParams(location.search).has("demo");
+function demoNight() {
+  const now = Date.now(), at = m => new Date(now - m * 60e3).toISOString(), set = (club, back, levels, moods, min) => {
+    const n = levels.reduce((a, b) => a + b), avg = v => v.reduce((a, x, i) => a + x * (i + 1), 0) / n, level = avg(levels);
+    return { club, now: { reports: n, level, mood: avg(moods), at: at(min), levels, moods }, hours: [...back, level].map((v, i) => ({ hour: new Date(hourOf(now) - (back.length - i) * HOUR).toISOString(), level: v })) };
+  };
+  return [set(0, [1.2, 2.4, 3.3], [0, 0, 3, 9], [0, 2, 10], 2), set(5, [2, 3.4, 3.8, 3.1], [1, 6, 1, 0], [3, 5, 0], 9), set(6, [1, 1.7], [0, 2, 4, 0], [0, 2, 4], 6)];
+}
 const Mood = (() => {
   let live = {}, busy = false;
   async function load() {
-    if (!CLOUD_ON || busy) return;
+    if (busy || (!CLOUD_ON && !DEMO)) return;
     busy = true;
-    try { live = Object.fromEntries((await Cloud.moods()).map(r => [r.club, r])); } catch {}
+    try { live = Object.fromEntries((DEMO ? demoNight() : await Cloud.moods()).map(r => [r.club, r])); } catch {}
     busy = false; paint();
   }
   // redraws only the meters, so nothing else on the page jumps
@@ -1824,52 +1851,58 @@ const Mood = (() => {
   document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") load(); });
   return { load, paint, of: id => live[id] };
 })();
-function nightOf(c) {
-  const list = upcoming(c), e = list.filter(x => x.start <= Date.now()).at(-1) || list[0];
-  if (e) return { start: +e.start, timed: e.timed };
-  if (!c.weekly) return null;
-  const d = new Date(); d.setDate(d.getDate() + (c.weekly.dow - d.getDay() + 7) % 7); d.setHours(22, 0, 0, 0);
-  return { start: +d, timed: false, usual: true };
-}
 function moodOf(c) {
-  const now = Date.now(), n = nightOf(c), rep = Mood.of(c.id), fresh = rep?.now && now - Date.parse(rep.now.at) < 95 * 60e3 ? rep.now : null;
-  const hours = (rep?.hours || []).map(x => ({ t: hourOf(Date.parse(x.hour)), v: Math.round(x.level) })).filter(x => now - x.t < 11 * HOUR);
-  const running = !!n && n.start <= now, first = n ? hourOf(n.start) : 0;
-  const curve = n ? CURVE[new Date(n.start).getHours() >= 21 || new Date(n.start).getHours() < 5 ? "late" : "early"] : [];
-  let base = hours.length ? Math.min(hours[0].t, running ? first : hours[0].t) : n ? first : hourOf(now);
-  if (fresh || running) base = Math.max(base, hourOf(now) - 6 * HOUR);
-  const bars = Array.from({ length: 7 }, (_, i) => { const t = base + i * HOUR, real = hours.find(x => x.t === t); return { t, real: !!real, v: real ? real.v : n ? curve[Math.round((t - first) / HOUR)] || 0 : 0, now: (fresh || running) && t === hourOf(now) }; });
-  const peak = n ? hh(first + curve.indexOf(4) * HOUR) + ":00" : "";
-  if (fresh) return { live: true, rank: 10 + +fresh.level, bars, word: LEVELS[Math.min(3, Math.max(0, Math.round(fresh.level) - 1))], mood: MOODS[Math.min(2, Math.max(0, Math.round(fresh.mood) - 1))], sub: `${plural(fresh.reports, "guest")} reported it, last at ${fmtTime(new Date(fresh.at))}` };
-  if (running) {
-    const k = Math.min(6, Math.floor((now - first) / HOUR)), top = curve.indexOf(4);
-    return { rank: 5, bars, word: curve[k] === 4 ? "Peak time" : k > top ? "Winding down" : k ? "Filling up" : "Warming up", sub: "No reports yet. Are you there? Be the first." };
-  }
-  if (n) {
-    const d = new Date(n.start), s = soon(d), at = n.timed ? " from " + fmtTime(d) : "";
-    return { rank: 3 - Math.min(2, (n.start - now) / (30 * 864e5)), bars, word: (n.usual ? "Usually " + c.weekly.days : s || fmtDay(d)) + at, sub: `Peak around ${peak}${n.timed ? "" : ", if it starts at " + fmtTime(d)}` };
-  }
-  return { rank: 0, bars, word: "No party listed", sub: "Are you there? Tell the others how it is." };
+  const now = Date.now(), rep = Mood.of(c.id), fresh = rep?.now && now - Date.parse(rep.now.at) < 95 * 60e3 ? rep.now : null;
+  const list = upcoming(c), e = list.filter(x => x.start <= now).at(-1) || list[0], running = !!e && e.start <= now;
+  const hours = (rep?.hours || []).map(x => ({ t: hourOf(Date.parse(x.hour)), v: +x.level })).filter(x => now - x.t < 11 * HOUR);
+  const base = Math.max(hours.length ? hours[0].t : hourOf(now), hourOf(now) - 6 * HOUR);
+  const slots = Array.from({ length: 7 }, (_, i) => { const t = base + i * HOUR, cur = t === hourOf(now), hit = hours.find(x => x.t === t); return { t, v: hit ? hit.v : cur && fresh ? +fresh.level : 0, now: cur }; });
+  const m = { slots, rated: !!fresh || hours.length > 0, party: e ? e.title : "" };
+  if (fresh) return { ...m, live: fresh, rank: 10 + +fresh.level, word: LEVELS[Math.min(3, Math.max(0, Math.round(fresh.level) - 1))], mood: MOODS[Math.min(2, Math.max(0, Math.round(fresh.mood) - 1))], sub: `Rated by ${plural(+fresh.reports, "guest")} inside, last at ${fmtTime(new Date(fresh.at))}` };
+  if (hours.length) return { ...m, rank: 6, word: "No fresh ratings", sub: "The last ones are over 90 minutes old. Inside? Rate it now." };
+  if (running) return { ...m, rank: 5, word: e.timed ? "Started at " + fmtTime(e.start) : "Tonight", sub: "No guest has rated the mood yet. Inside? Be the first." };
+  const idle = "Lights up when guests inside rate the mood.";
+  if (e) return { ...m, rank: 3 - Math.min(2, (e.start - now) / (30 * 864e5)), word: soon(e.start) === "Tonight" ? "Tonight" + (e.timed ? ", " + fmtTime(e.start) : "") : "Next: " + eventWhen(e), sub: idle };
+  return { ...m, party: c.weekly?.title || "", rank: 0, word: c.weekly ? "Usually " + c.weekly.days : "No date listed", sub: idle };
 }
-const moodTag = m => (m.live ? '<span class="meter-tag live">Live</span>' : m.bars.some(b => b.v) ? '<span class="meter-tag">Estimate</span>' : "");
-function moodBars(m) {
-  const say = m.live ? `Now ${m.word.toLowerCase()}, mood ${m.mood[2].toLowerCase()}, reported by guests.` : m.bars.some(b => b.v) ? `Estimate: ${m.word}. ${m.sub}.` : "No values yet.";
-  return `<div class="bars" role="img" aria-label="${esc(say)}">${m.bars.map(b => `<i class="${b.real ? "real" : ""} ${b.now ? "now" : ""}">${[4, 3, 2, 1].map(n => `<s class="${n <= b.v ? "on" : ""}"></s>`).join("")}</i>`).join("")}</div>`;
+const moodTag = m => (m.live ? `<span class="meter-tag">${DEMO ? "Example" : "Live"}</span>` : "");
+const moodShapeOf = c => ["bars", "wave", "bulbs"][Math.max(0, CLUBS.indexOf(c)) % 3];
+function waveArt(m) {
+  const pts = m.slots.map((x, i) => (x.v ? { x: (i + .5) * 100, y: (4.5 - x.v) * 25, now: x.now } : null)), runs = [];
+  pts.forEach((p, i) => { if (!p) return; if (pts[i - 1]) runs.at(-1).push(p); else runs.push([p]); });
+  const line = r => (r.length === 1 ? `M${r[0].x - 38} ${r[0].y}H${r[0].x + 38}` : `M${r[0].x} ${r[0].y}` + r.slice(1).map((p, i) => `C${(r[i].x + p.x) / 2} ${r[i].y} ${(r[i].x + p.x) / 2} ${p.y} ${p.x} ${p.y}`).join(""));
+  const ends = r => (r.length === 1 ? [r[0].x - 38, r[0].x + 38] : [r[0].x, r.at(-1).x]);
+  return `<svg viewBox="0 0 700 100" preserveAspectRatio="none" aria-hidden="true">${m.rated ? "" : `<path class="calm-sea" d="M0 84${"q25 -13 50 0t50 0".repeat(7)}"/>`}${runs.map(r => `<path class="fill" d="${line(r)}V100H${ends(r)[0]}Z"/><path class="glow-line" d="${line(r)}"/>`).join("")}</svg>${pts.filter(Boolean).map(p => `<b class="${p.now ? "now" : ""}" style="left:${p.x / 7}%;top:${p.y}%"></b>`).join("")}`;
 }
-const moodAxis = m => `<div class="bars-axis num" aria-hidden="true">${m.bars.map(b => `<span>${hh(b.t)}</span>`).join("")}</div>`;
-const moodWord = m => (m.live ? `${m.word} · ${m.mood[2]}` : m.word);
+function moodArt(c, m) {
+  const kind = moodShapeOf(c), say = m.live ? `Now ${m.word.toLowerCase()}, mood ${m.mood[2].toLowerCase()}. ${m.sub}.` : m.rated ? "Earlier tonight: " + m.slots.filter(x => x.v).map(x => `${hh(x.t)}:00 ${LEVELS[Math.round(x.v) - 1].toLowerCase()}`).join(", ") : "No ratings from guests yet.";
+  const attr = `role="img" aria-label="${esc(say)}"`;
+  if (kind === "wave") return `<div class="wave" ${attr}>${waveArt(m)}</div>`;
+  return `<div class="bars ${kind}" ${attr}>${m.slots.map(x => `<i class="${x.v ? "real" : ""} ${x.now && m.rated ? "now" : ""}">${[4, 3, 2, 1].map(n => `<s class="${n <= Math.round(x.v) ? "on" : ""}"></s>`).join("")}</i>`).join("")}</div>`;
+}
+const moodAxis = m => (m.rated ? `<div class="bars-axis num" aria-hidden="true">${m.slots.map(x => `<span>${hh(x.t)}</span>`).join("")}</div>` : "");
+const moodWord = m => (m.live ? `${m.word} · ${m.mood[2]}` : esc(m.word));
+// how the answers of the guests are spread
+function voteTable(m) {
+  const { levels, moods, reports } = m.live || {}; if (!levels || !moods) return "";
+  const rows = (names, n) => `<tbody>${names.map((l, i) => `<tr><th scope="row">${l}</th><td><i><u style="width:${(n[i] / Math.max(1, reports)) * 100}%"></u></i></td><td class="num">${n[i]}</td></tr>`).reverse().join("")}</tbody>`;
+  return `<table class="votes"><caption>What the guests inside say</caption>${rows(LEVELS, levels)}${rows(MOODS.map(x => x[2]), moods)}</table>`;
+}
 function meter(c, large = false) {
   const m = moodOf(c);
   return `<div class="meter ${tone(c)} ${large ? "large" : ""}" data-meter="${c.id}"><div class="meter-top"><strong>${moodWord(m)}</strong>${moodTag(m)}</div><p class="meter-sub">${m.sub}</p>
-    <div class="meter-grid">${large ? `<div class="meter-scale" aria-hidden="true">${[...LEVELS].reverse().map(l => `<span>${l}</span>`).join("")}</div>` : ""}${moodBars(m)}${large ? "<span></span>" : ""}${moodAxis(m)}</div></div>`;
+    <div class="meter-grid">${large ? `<div class="meter-scale" aria-hidden="true">${[...LEVELS].reverse().map(l => `<span>${l}</span>`).join("")}</div>` : ""}${moodArt(c, m)}${large && m.rated ? "<span></span>" : ""}${moodAxis(m)}</div>${large ? voteTable(m) : ""}</div>`;
 }
-const pinText = c => { const m = moodOf(c); return esc(c.name) + (m.live ? `<br>${m.word}` : ""); };
-const listText = c => { const m = moodOf(c); return m.live ? `<b>${moodWord(m)}</b>` : esc(c.genre); };
-const MOOD_NOTE = "Lit lamps: reported live by guests whose location was checked at the club. Outlined lamps: our own rough estimate from the start time, not information from the club.";
+const pinText = c => { const m = moodOf(c); return esc(c.name) + (m.live ? `<br>${m.word}${DEMO ? " (example)" : ""}` : ""); };
+const listText = c => { const m = moodOf(c); return m.live ? `<b>${moodWord(m)}</b>${DEMO ? " (example)" : ""}` : esc(c.genre); };
+const MOOD_INTRO = "Rated by the guests who are inside right now. All their ratings together make this mood table.";
+const MOOD_NOTE = "“Live” counts ratings from the last 90 minutes. The app checks that everyone who rates is really at the club. Nothing here is predicted.";
+const demoNote = () => (DEMO ? `<div class="callout gold"><strong>${ic("i-spark")} Example night</strong><span class="sub">These values are made up to show how it looks on a full night. They say nothing about the real clubs.</span></div>` : "");
 function moodBoard() {
   const list = CLUBS.map(c => ({ c, m: moodOf(c) })).sort((a, b) => b.m.rank - a.m.rank);
-  return `<section class="panel stack" id="mood-board" aria-labelledby="mood-title"><div class="section-head"><h2 id="mood-title">How’s the mood?</h2><button class="btn small" data-act="mood-open" data-arg="" aria-label="Report the mood">${ic("i-send")}Report</button></div>
-    <div class="mood-board">${list.map(({ c, m }) => `<div class="mood-line ${tone(c)}"><div style="min-width:0"><div class="meter-top"><button class="who" data-act="go" data-arg="club-${c.id}">${esc(c.name)}</button>${moodTag(m)}</div><p class="now-word">${m.live ? ic(m.mood[1]) : ""}<span>${moodWord(m)}</span></p><p class="meter-sub">${m.sub}</p></div><div>${moodBars(m)}${moodAxis(m)}</div></div>`).join("")}</div>
+  return `<section class="panel stack" id="mood-board" aria-labelledby="mood-title"><div class="section-head"><h2 id="mood-title">How’s the mood?</h2><button class="btn small" data-act="mood-open" data-arg="" aria-label="Rate the mood">${ic("i-send")}Rate it</button></div>
+    <p class="mood-intro">${MOOD_INTRO}</p>${demoNote()}
+    <div class="mood-board">${list.map(({ c, m }) => `<div class="mood-line ${tone(c)}"><div style="min-width:0"><div class="meter-top"><button class="who" data-act="go" data-arg="club-${c.id}">${esc(c.name)}</button>${moodTag(m)}</div><p class="now-word">${m.live ? ic(m.mood[1]) : ""}<span>${moodWord(m)}</span></p><p class="meter-sub">${!m.live && m.party ? `<b>${esc(m.party)}</b><br>` : ""}${m.sub}</p></div><div>${moodArt(c, m)}${moodAxis(m)}</div></div>`).join("")}</div>
     <p class="note">${MOOD_NOTE}</p></section>`;
 }
 const RATE_NOTE = "Only signed-in guests whose location was checked at the club can rate it. Everyone who rates gets 100 credits, good or bad.";
@@ -2029,9 +2062,9 @@ function clubPage(c) {
   <section class="wall club-hero ${tone(c)}">${sign(c, "h1")}
     <div class="hero-tools"><button class="icon-btn" data-act="share-club" data-arg="${c.id}" aria-label="Share ${esc(c.name)}">${ic("i-share")}</button>${favBtn(c)}</div>
     <div class="floor" data-name="${esc(c.name)}"><span class="num">${esc(c.genre)}<br>★ ${ratingText(c)}${mine ? ` · ${plural(mine, "rating")} by you` : ""}</span></div></section>
-  <section class="panel stack"><h2>The feel of the night</h2>${meter(c, true)}
-    <h3 style="margin-top:6px">You’re there? How does it feel?</h3>
-    <div class="mood-row" role="group" aria-label="Report the mood at ${esc(c.name)}">${MOODS.map(([m, g, l]) => `<button data-act="mood-open" data-arg="${c.id}|${m}">${ic(g)}${l}</button>`).join("")}</div>
+  <section class="panel stack"><h2>The feel of the night</h2><p class="mood-intro">${MOOD_INTRO}</p>${demoNote()}${meter(c, true)}
+    <h3 style="margin-top:6px">You’re inside? Rate the mood</h3>
+    <div class="mood-row" role="group" aria-label="Rate the mood at ${esc(c.name)}">${MOODS.map(([m, g, l]) => `<button data-act="mood-open" data-arg="${c.id}|${m}">${ic(g)}${l}</button>`).join("")}</div>
     <p class="note">${MOOD_NOTE}</p></section>
   <p class="rate-note">${RATE_NOTE}</p>
   <div class="two">
@@ -2299,7 +2332,7 @@ function imprintText() {
   <h2>Rechtswidrige Inhalte melden</h2><p>Personen und Nachrichten in Chats kannst du direkt in der App melden. Alles andere, zum Beispiel falsche Angaben zu einem Club, kann jede Person auch ohne Konto per E-Mail an ${lv(LEGAL.email)} melden (Art. 16 DSA). Bitte beschreibe, worum es geht und wo in der App es steht, und nenne deinen Namen und deine E-Mail-Adresse. Wir prüfen die Meldung und teilen dir unsere Entscheidung mit.</p>
   <h2>Verbraucherstreitbeilegung</h2><p>Wir sind nicht verpflichtet und nicht bereit, an Streitbeilegungsverfahren vor einer Verbraucherschlichtungsstelle teilzunehmen.</p>
   <h2>Bewertungen</h2><p>Bewertungen in C-Insight stammen nur von angemeldeten Personen, deren Standort beim Bewerten im Club geprüft wurde. Nur solche geprüften Bewertungen fließen in den angezeigten Durchschnitt ein. Wer bewertet, bekommt dafür 100 Credits, höchstens viermal pro Woche und unabhängig davon, ob die Bewertung gut oder schlecht ausfällt. Clubs können Bewertungen weder kaufen noch löschen lassen, nur weil sie ihnen nicht gefallen.</p>
-  <h2>Stimmungsanzeige</h2><p>Mit „Live“ gekennzeichnete Werte (wie voll es ist, wie die Stimmung ist) sind Durchschnitte aus Meldungen angemeldeter Personen, deren Standort beim Melden im Club geprüft wurde. Die Zahl der Meldungen steht dabei. Mit „Estimate“ gekennzeichnete Werte sind unsere eigene grobe Schätzung aus der Startzeit des Events. Sie sind keine Messung und keine Angabe des Clubs.</p>
+  <h2>Stimmungsanzeige</h2><p>Die Stimmungsanzeige (wie voll es ist, wie die Stimmung ist) besteht nur aus Bewertungen angemeldeter Gäste, deren Standort beim Bewerten im Club geprüft wurde. „Live“ steht für die Bewertungen der letzten 90 Minuten; ihre Zahl steht dabei. Ohne Bewertungen bleibt die Anzeige leer. Wir sagen nichts voraus, und die Werte sind keine Angaben der Clubs.</p>
   <h2>Hinweis zu den Clubs</h2><p>C-Insight ist ein unabhängiges Angebot. Wir sind mit den gezeigten Clubs nicht verbunden und keine offiziellen Partner. Namen und Marken gehören ihren Inhabern und dienen nur dazu, die Clubs zu benennen. Angaben zu Adressen, Öffnungszeiten und Einlass stammen von den öffentlichen Websites der Clubs und erfolgen ohne Gewähr. Termine stammen aus den öffentlichen Kalendern der Clubs (mit Link und Datum der letzten Prüfung) oder vom Team des Clubs selbst. Getränkepreise zeigen wir nur, wenn das Team des Clubs sie eingetragen hat. Tickets verkaufen wir nicht.</p>
   <h2>Bildrechte und Lizenzen</h2><p>Logo, App-Icons, 3D-Objekte, Neon-Zeichnungen zu Clubs und Events sowie Getränke-Illustrationen sind für C-Insight selbst erstellt. Es sind keine Logos oder Plakate der Clubs. Es werden keine Fotos Dritter verwendet. Genutzte Software und Daten:</p>
   <ul><li>Schriften Big Shoulders Display, Tilt Neon, DM Sans, Space Grotesk und JetBrains Mono: SIL Open Font License 1.1</li><li>MapLibre GL JS: BSD-3-Clause</li><li>supabase-js: MIT-Lizenz</li><li>qrcode-generator: MIT-Lizenz</li><li>jsQR: Apache License 2.0</li><li>Kartendaten: © OpenStreetMap-Mitwirkende, ODbL 1.0; Kartenstil und Kacheln: OpenFreeMap, Schema © OpenMapTiles (CC-BY 4.0); Schrift Noto Sans: SIL Open Font License 1.1</li></ul>
@@ -2319,7 +2352,7 @@ function privacyText() {
   <h2>5. Chats und Crew</h2><p>Freundschaftsanfragen, Freundeslisten, Gruppen, Nachrichten und Antworten auf Nachtpläne speichern wir, damit sie bei den Personen im Chat ankommen. Nur Mitglieder eines Chats können ihn lesen; Nachrichten sind auf dem Übertragungsweg verschlüsselt, aber nicht Ende-zu-Ende. Verlassen alle einen Chat, wird er gelöscht. Löschst du dein Konto, löschen wir auch alle Nachrichten, die du geschrieben hast. Rechtsgrundlage ist Art. 6 Abs. 1 lit. b DSGVO.</p>
   <h2>6. Bewertungen, Stimmung und Standort</h2><p>Einen Club bewerten oder seine Stimmung melden kannst du nur, wenn du gerade dort bist. Dafür fragt die App nur in diesem Moment nach deinem Standort (GPS). Die Koordinaten werden einmal an unseren Server geschickt, um die Entfernung zum Club zu prüfen, und danach nicht gespeichert. Rechtsgrundlage ist deine Einwilligung (Art. 6 Abs. 1 lit. a DSGVO), die du mit der Standortfreigabe erteilst und in deinem Browser jederzeit für die Zukunft entziehen kannst.</p>
   <p>Gespeichert werden mit deinem Konto die Sterne, dein Text, die Nacht und der Zeitpunkt der Prüfung (Art. 6 Abs. 1 lit. b DSGVO). Andere Gäste sehen nur den Durchschnitt aller Bewertungen. Das Team des bewerteten Clubs sieht außerdem Sterne, Text und Nacht, aber nicht deinen Namen. Schreib deshalb nichts in den Text, was dich oder andere erkennbar macht. Du kannst jede Bewertung im Profil löschen.</p>
-  <p>Meldest du die Stimmung, speichern wir mit deinem Konto den Club, die Uhrzeit, wie voll es ist und wie die Stimmung ist (Art. 6 Abs. 1 lit. b DSGVO). Andere sehen nur Durchschnitte, die Zahl der Meldungen und die Uhrzeit der letzten Meldung, aber nicht, von wem sie kommen. Diese Meldungen löschen wir automatisch nach 7 Tagen.</p>
+  <p>Meldest du die Stimmung, speichern wir mit deinem Konto den Club, die Uhrzeit, wie voll es ist und wie die Stimmung ist (Art. 6 Abs. 1 lit. b DSGVO). Andere sehen nur Durchschnitte, wie oft welche Antwort gegeben wurde und die Uhrzeit der letzten Meldung, aber nicht, von wem sie kommen. Diese Meldungen löschen wir automatisch nach 7 Tagen.</p>
   <h2>7. Karte und Links</h2><p>Beim Anzeigen der Karte werden keine Daten an einen Kartenanbieter übertragen. Kartendaten © OpenStreetMap-Mitwirkende, aufbereitet von OpenFreeMap und OpenMapTiles. Tippst du auf „Locate me“, nutzt die Karte deinen Standort nur auf deinem Gerät. „Directions“ und „Find a taxi“ öffnen Google Maps, andere Links die Websites der Clubs; erst dann gelten die Datenschutzbestimmungen dieser Anbieter.</p>
   <h2>8. Kamera</h2><p>Zum Scannen von QR-Codes (Profile, Gutscheine an der Tür) nutzt die App deine Kamera nur, solange der Scanner offen ist und du sie freigegeben hast. Die Bilder werden ausschließlich auf deinem Gerät ausgewertet und nicht gespeichert oder hochgeladen.</p>
   <h2>9. Melden und Blockieren</h2><p>Wenn du eine Person meldest, speichern wir den Grund, deine optionale Notiz und als Beleg bis zu 20 der letzten Nachrichten dieser Person aus dem betreffenden Chat. Nur das C-Insight-Team sieht Meldungen. 12 Monate nach Abschluss der Prüfung werden sie automatisch gelöscht. Blockierungen speichern wir, bis du sie aufhebst. Rechtsgrundlage ist Art. 6 Abs. 1 lit. c DSGVO in Verbindung mit Art. 16 DSA sowie Art. 6 Abs. 1 lit. f DSGVO (Schutz unserer Nutzer).</p>
@@ -3022,12 +3055,12 @@ function reviewDialog() {
 }
 const accountDialog = (kicker, title, why, page) => openDialog(`<div class="stack"><p class="eyebrow">${kicker}</p><h2 id="dlg-title">${title}</h2><p class="sub">${why}</p>
     <div class="dlg-actions"><button class="btn ghost" data-act="close">Not now</button>${CLOUD_ON ? `<button class="btn cyan" data-act="signin">${ic("i-profile")}Sign in</button>` : `<a class="btn cyan" href="${APP_LIVE}#${page}" target="_blank" rel="noopener noreferrer">Open the app ${ic("i-ext")}</a>`}</div></div>`);
-/* ---- report the mood ---- */
+/* ---- rate the mood ---- */
 function openMood(arg) {
   const [id, mood] = String(arg || "").split("|");
   const near = ui.me && [...CLUBS].sort((a, b) => kmBetween(ui.me.pt, a.coord) - kmBetween(ui.me.pt, b.coord))[0], c = clubById(id || (near ? near.id : [...CLUBS].sort((a, b) => moodOf(b).rank - moodOf(a).rank)[0]?.id));
   if (!c) return;
-  if (!Cloud.signedIn()) return accountDialog("Live from the floor", "Reports need an account", "So the mood comes from real guests: you sign in, and the app checks once that you’re at the club.", "club-" + c.id);
+  if (!Cloud.signedIn()) return accountDialog("Live from the floor", "Mood ratings need an account", "So the mood comes from real guests: you sign in, and the app checks once that you’re at the club.", "club-" + c.id);
   ui.vote = { club: c.id, level: 0, mood: MOODS.findIndex(m => m[0] === mood) + 1, loc: null };
   moodDialog();
 }
@@ -3039,8 +3072,8 @@ function moodDialog() {
     <div class="mood-row level-row" role="group" aria-label="How full is it?">${LEVELS.map((t, i) => `<button type="button" data-act="mood-level" data-arg="${i + 1}" aria-pressed="${v.level === i + 1}"><span class="lamps" aria-hidden="true">${[4, 3, 2, 1].map(n => `<s class="${n <= i + 1 ? "on" : ""}"></s>`).join("")}</span>${t}</button>`).join("")}</div>
     <h3>What’s the mood?</h3>
     <div class="mood-row" role="group" aria-label="What’s the mood?">${MOODS.map(([, g, t], i) => `<button type="button" data-act="mood-feel" data-arg="${i + 1}" aria-pressed="${v.mood === i + 1}">${ic(g)}${t}</button>`).join("")}</div>
-    ${l && !busy ? `<div class="callout pink" role="alert"><strong>${ic("i-locate")} ${l.state === "offline" ? "Not sent" : "Only at the club"}</strong><span class="sub">${l.state === "offline" ? "No connection. Try again in a moment." : whyNotHere(l, c, "report the mood")}</span>${other ? `<div class="row start"><button type="button" class="btn small" data-act="mood-club" data-arg="${other.id}">I’m at ${esc(other.name)}</button></div>` : ""}</div>` : ""}
-    <p class="note">When you send, the app checks once that you’re at the club. Your location isn’t saved. Everyone sees the average, never your name. You can send a new report any time.</p>
+    ${l && !busy ? `<div class="callout pink" role="alert"><strong>${ic("i-locate")} ${l.state === "offline" ? "Not sent" : "Only at the club"}</strong><span class="sub">${l.state === "offline" ? "No connection. Try again in a moment." : whyNotHere(l, c, "rate the mood")}</span>${other ? `<div class="row start"><button type="button" class="btn small" data-act="mood-club" data-arg="${other.id}">I’m at ${esc(other.name)}</button></div>` : ""}</div>` : ""}
+    <p class="note">When you send, the app checks once that you’re at the club. Your location isn’t saved. Everyone sees the mood table, never your name. You can rate again any time; your newest answer counts.</p>
     <div class="dlg-actions"><button type="button" class="btn ghost" data-act="close">Cancel</button><button class="btn" ${v.level && v.mood && !busy ? "" : "disabled"}>${busy ? "Checking…" : ic("i-send") + "Send live"}</button></div></form>`);
 }
 function pickMood(patch, act, arg) { Object.assign(ui.vote, patch); const y = modal.scrollTop; moodDialog(); modal.scrollTop = y; $(`#mood-form [data-act="${act}"][data-arg="${arg}"]`)?.focus({ preventScroll: true }); buzz(10); }

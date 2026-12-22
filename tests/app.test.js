@@ -117,22 +117,24 @@ const text = page => page.evaluate(() => { const css = new CSSStyleSheet(); css.
     await ctx.close();
   })());
 
-  jobs.push((async () => { // the mood of the night: estimates are marked, live values come from reports
+  jobs.push((async () => { // the mood of the night comes only from ratings of guests inside
     const now = Date.now(), hour = Math.floor(now / 3600e3) * 3600e3, iso = t => new Date(t).toISOString();
     const running = [{ ...EVENTS[0], club_id: 0, starts_at: iso(hour - 2 * 3600e3) }, { ...EVENTS[1], club_id: 6, starts_at: iso(hour - 3600e3) }, EVENTS[2]];
-    const moods = [{ club: 0, now: { reports: 3, level: 3.33, mood: 2.67, at: iso(now - 6e5) }, hours: [{ hour: iso(hour - 3600e3), level: 2 }, { hour: iso(hour), level: 3.33 }] },
+    const moods = [{ club: 0, now: { reports: 3, level: 3.33, mood: 2.67, at: iso(now - 6e5), levels: [0, 0, 2, 1], moods: [0, 1, 2] }, hours: [{ hour: iso(hour - 3600e3), level: 2 }, { hour: iso(hour), level: 3.33 }] },
       { club: 6, now: { reports: 1, level: 4, mood: 3, at: iso(now - 3 * 3600e3) }, hours: [] }];
     const { ctx, page, problems } = await open(browser, phone, { events: running, moods });
     const row = n => page.locator(".mood-line", { hasText: n });
-    ok(/Live[\s\S]*Busy · Energetic[\s\S]*3 guests reported it/i.test(await row("Brücks").innerText()), "reports of guests show as live", await row("Brücks").innerText());
-    ok(await row("Brücks").locator("i.real").count() === 2 && await row("Brücks").locator("i.now.real s.on").count() === 3, "hours with reports are lit");
-    ok(/Estimate/.test(await row("Kleine Freiheit").innerText()) && !/Live|Packed/.test(await row("Kleine Freiheit").innerText()), "an old report is not shown as live", await row("Kleine Freiheit").innerText());
-    ok(/Estimate/.test(await row("Alando").innerText()) && await row("Alando").locator("i.real").count() === 0 && await row("Alando").locator("s.on").count() > 5, "without reports the curve is an estimate");
+    ok(/Live[\s\S]*Busy · Energetic[\s\S]*Rated by 3 guests inside/i.test(await row("Brücks").innerText()), "ratings of guests show as live", await row("Brücks").innerText());
+    ok(await row("Brücks").locator("i.real").count() === 2 && await row("Brücks").locator("i.now.real s.on").count() === 3, "hours with ratings are lit");
+    ok(!/Live|Packed/.test(await row("Kleine Freiheit").innerText()), "an old rating is not shown as live", await row("Kleine Freiheit").innerText());
+    ok(await row("Alando").locator(".glow-line, s.on").count() === 0 && !/Estimate|Peak/.test(await text(page)), "without ratings the lights stay off, nothing is predicted");
+    ok(await page.locator(".mood-line .bars:not(.bulbs)").count() === 1 && await page.locator(".mood-line .wave").count() === 1 && await page.locator(".mood-line .bulbs").count() === 1, "every club has its own meter");
     ok(/^Brücks/.test(await page.locator(".mood-line").first().innerText()), "the liveliest club comes first");
-    ok(/not information from the club/.test(await text(page)), "the board explains live and estimate");
+    ok(/Rated by the guests who are inside right now/.test(await text(page)), "the board says where the mood comes from");
     await page.locator(".mood-line .who").first().click(); await page.waitForTimeout(250);
     ok(/The feel of the night/.test(await text(page)) && await page.locator(".meter.large .now").count() === 1, "club page has the big meter");
-    await page.click('[data-act="mood-open"][data-arg="0|good"]'); ok(/Reports need an account/.test(await page.innerText("#modal")), "reporting the mood asks for an account");
+    ok(/What the guests inside say/.test(await text(page)) && (await page.locator(".votes td.num").allInnerTexts()).join() === "1,2,0,0,2,1,0", "club page counts the answers", (await page.locator(".votes td.num").allInnerTexts()).join());
+    await page.click('[data-act="mood-open"][data-arg="0|good"]'); ok(/Mood ratings need an account/.test(await page.innerText("#modal")), "rating the mood asks for an account");
     await page.keyboard.press("Escape"); await page.evaluate(() => { location.hash = "map"; }); await page.click('.place:has-text("Brücks")'); await page.waitForTimeout(200);
     ok(/Busy/.test(await page.innerText("#map-detail")), "the map list shows the mood, even while the map is loading");
     ok(problems.length === 0, "mood: no errors", problems.join(" | "));

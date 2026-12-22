@@ -25,8 +25,9 @@ Diese Punkte sind rechtlich wichtig und sollten bei jeder Änderung so bleiben:
   (mit Link und Prüfdatum) oder vom Club-Team. Getränkepreise nur, wenn der Club sie einträgt.
 - **Bewertungen** zählen nur mit Standortprüfung im Club. Der Hinweis auf die 100 Credits steht überall,
   wo Bewertungen gezeigt werden.
-- **Stimmungsanzeige:** „Live“ zeigt nur Meldungen von Gästen, deren Standort im Club geprüft wurde, immer mit
-  der Zahl der Meldungen. Alles andere heißt „Estimate“ und wird nur aus der Startzeit geschätzt. Nie Werte erfinden.
+- **Stimmungsanzeige:** besteht nur aus Bewertungen von Gästen, deren Standort im Club geprüft wurde, immer mit
+  der Zahl der Gäste. Keine Schätzung, keine Vorhersage: ohne Bewertungen bleibt sie dunkel. Nur die Adresse mit
+  `?demo` zeigt eine erfundene Beispielnacht (überall als „Example“ markiert), um die App Clubs vorzuführen.
 - **Rewards** haben immer Code und QR. Solange ein Club nicht mitmacht, steht daneben, dass die Tür Nein sagen
   kann. Mitmachen wird in der App eingeschaltet (Club tools > Door), erst nach einer schriftlichen Zusage.
 - **Credits und Spins** dürfen nie mit Geld gekauft werden können.

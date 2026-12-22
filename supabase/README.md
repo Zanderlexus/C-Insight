@@ -90,7 +90,8 @@ Ritter Butzke (Berlin, id 3) and Kowalski (Stuttgart, id 4) were removed; the ap
 - `report_mood(club, level, mood, lat, lng, accuracy)`: level 1 quiet to 4 packed, mood 1 calm to 3 energetic. One
   report per person, club and hour; the position is checked with `at_club()` (the same rule as for ratings) and not stored.
 - `club_moods()`: for each club the average of the last 90 minutes (latest report per person, with the number of
-  reports) and the averages per hour of this night. Everyone may call it.
+  reports and how often each answer was given, `20261222052422_mood_answer_counts.sql`) and the averages per hour
+  of this night. Everyone may call it.
 - A daily job (`purge-mood-reports`) deletes reports after 7 days.
 - `clubs.takes_rewards`: the club agreed to give the perks. Only the club's owner or an admin can change it, with
   `set_club_rewards(club, on)`; in the app under Club tools > Door.
