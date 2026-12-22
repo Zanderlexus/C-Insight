@@ -281,6 +281,44 @@ textarea{resize:vertical}
 .mood-row button .ic{width:28px;height:28px;color:var(--fg)}
 .mood-row button[aria-pressed="true"]{border-color:var(--cyan);background:var(--cyan-soft);color:var(--cyan);transform:translateY(3px);box-shadow:inset 0 2px 8px #0009}
 .mood-row button[aria-pressed="true"] .ic{color:var(--cyan)}
+/* the mood of the night: four lights per hour, lit = guests reported it, outlined = our estimate */
+.bars{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;height:64px}
+.bars i{display:grid;grid-template-rows:repeat(4,1fr);gap:3px;border-radius:5px}
+.bars s{border-radius:3px;background:#ffffff12}
+.bars .on{background:var(--c-soft);box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--c) 72%,transparent)}
+.bars .real .on{background:var(--c);box-shadow:0 0 11px color-mix(in srgb,var(--c) 60%,transparent)}
+.bars .now{background:#ffffff1a;box-shadow:0 0 0 3px #ffffff1a,0 0 0 4px #ffffff66}
+.bars .now .on{animation:glow 1.3s ease-in-out infinite alternate}
+@keyframes glow{from{filter:brightness(1)}to{filter:brightness(1.35)}}
+@keyframes lamp{from{opacity:.55}to{opacity:1}}
+.bars-axis{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;font-size:12px;color:var(--muted);text-align:center}
+.meter{display:grid;gap:9px;min-width:0}
+.meter-top{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.meter-top strong{font:800 24px/1.05 var(--f-display)}
+.meter-sub{color:var(--muted);font-size:13.5px;line-height:1.4}
+.meter-tag{flex:none;display:inline-flex;align-items:center;gap:6px;border-radius:99px;padding:4px 10px;font-size:12.5px;font-weight:600;color:#d5ccd3;border:1px dashed #ffffff4d}
+.meter-tag.live{border:0;color:#14030b;background:var(--c)}
+.meter-tag.live::before{content:"";width:7px;height:7px;border-radius:50%;background:#14030b;animation:lamp .8s ease-in-out infinite alternate}
+.meter.large .bars{height:176px;gap:9px}
+.meter.large .bars-axis{gap:9px;font-size:13px}
+.meter.large .meter-top strong{font-size:clamp(30px,8.6vw,42px)}
+.meter-grid{display:grid;gap:7px}
+.meter.large .meter-grid{grid-template-columns:auto minmax(0,1fr);gap:7px 12px}
+.meter-scale{display:grid;grid-template-rows:repeat(4,1fr);align-items:center;font-size:12.5px;color:var(--muted)}
+#mood-board{position:relative;z-index:1;background-color:#120a13;border-color:var(--pink-line)}
+.mood-board{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr));gap:12px}
+.mood-line{position:relative;display:grid;gap:12px;align-content:space-between;padding:16px;border-radius:16px;border:1px solid var(--c-line);background:radial-gradient(120% 90% at 50% 0,var(--c-soft),transparent 70%),#0b0610}
+.mood-line .who{all:unset;cursor:pointer;font:25px/1.15 var(--f-sign);color:#fff;text-shadow:0 0 6px var(--c),0 0 18px var(--c)}
+.mood-line .who::after{content:"";position:absolute;inset:0;border-radius:16px}
+.mood-line .who:focus-visible::after{outline:3px solid var(--cyan);outline-offset:2px}
+.mood-line .bars{height:78px}
+.mood-line .now-word{display:flex;align-items:center;gap:8px;margin-top:8px;font:800 24px/1.1 var(--f-display)}
+.mood-line .now-word .ic{width:22px;height:22px;color:var(--c)}
+.level-row{grid-template-columns:repeat(4,1fr)}
+.level-row .lamps{display:grid;grid-template-rows:repeat(4,5px);gap:3px;width:30px}
+.level-row .lamps s{border-radius:3px;background:#ffffff1f}
+.level-row .lamps s.on{background:var(--pink)}
+.level-row button[aria-pressed="true"] .lamps s.on{background:var(--cyan)}
 /* event sheet */
 .sheet-art{display:grid;place-items:center;height:190px;margin:-26px -26px 0;background:radial-gradient(70% 90% at 50% 50%,var(--c-soft),transparent 78%),linear-gradient(180deg,var(--c-deep),transparent)}
 .sheet-art .neon{width:138px}
@@ -317,7 +355,7 @@ textarea{resize:vertical}
 .lpin{width:36px;height:36px;margin:4px;border-radius:50%;display:grid;place-items:center;font:700 13px var(--f-body);background:radial-gradient(circle at 50% 28%,var(--c-deep,#3d0826),#0b0610);border:2px solid var(--c,var(--pink));color:var(--c,var(--pink));box-shadow:0 0 0 6px var(--c-soft,#ff149326),0 0 22px var(--c,#ff1493),inset 0 1px 0 #ffffff55;transition:transform .2s}
 .lpin .ic{width:17px;height:17px}
 .lpin.sel{transform:scale(1.25);background:var(--c,var(--pink));color:#0d0509}
-.lpin-label{position:absolute;top:46px;left:50%;transform:translateX(-50%);white-space:nowrap;font:16px var(--f-sign);color:#fff;text-shadow:0 0 3px #000,0 0 6px #000,0 0 10px #000;pointer-events:none}
+.lpin-label{position:absolute;top:46px;left:50%;transform:translateX(-50%);white-space:nowrap;text-align:center;font:16px/1.2 var(--f-sign);color:#fff;text-shadow:0 0 3px #000,0 0 6px #000,0 0 10px #000;pointer-events:none}
 .zoomed-out .lpin-label{display:none}
 .me-dot{width:18px;height:18px;margin:2px;border-radius:50%;background:var(--cyan);border:3px solid #fff;animation:me 1.8s ease-out infinite}
 @keyframes me{0%{box-shadow:0 0 0 0 #35e6ffaa}80%,100%{box-shadow:0 0 0 18px #35e6ff00}}
@@ -939,9 +977,6 @@ const CLUBS = [
 ];
 // ids of clubs that were removed; old favourites, plans and reviews for them are dropped on load
 const GONE_CLUBS = [1, 2, 3, 4];
-// Clubs that signed up for C-Insight rewards. While this list is empty, every perk is a preview and can't be shown at a door.
-// Add a club's id here only after it agreed in writing.
-const PARTNER_CLUBS = [];
 const clubById = id => CLUBS.find(c => c.id === +id);
 // events come from the club's team or from the club's public calendar (then with source link and date of the last check)
 const upcoming = c => (c?.upcoming || []).filter(e => e.start > Date.now() - 6 * 3600e3);
@@ -1020,7 +1055,7 @@ const prizeIcon = t => ({ discount: "p-discount", softdrink: "p-softdrink", shot
 const STORE_KEY = "pulse-app-v1";      // kept so earlier progress carries over
 const defaults = () => ({
   schema: 4, name: "", handle: "", calm: false,
-  favorites: [], favAt: {}, plans: [], mood: {},
+  favorites: [], favAt: {}, plans: [],
   reviewLog: [], reviewActivityDays: [], drinkReviews: {},
   tab: { night: "", items: [] }
 });
@@ -1030,7 +1065,7 @@ function load() {
   return clean({ ...defaults(), ...raw });
 }
 // fields of earlier versions: example friends, chats, tickets and vouchers that never were real
-const OLD_FIELDS = ["paired", "pulse", "color", "hue", "wheelRadius", "ratings", "reviewTexts", "group", "private", "location", "demoMapFriends", "friends", "tickets", "visited", "rewards", "creditLedger", "chats", "mapStyle", "unlimitedDemoCredits", "suggestions"];
+const OLD_FIELDS = ["paired", "pulse", "color", "hue", "wheelRadius", "ratings", "reviewTexts", "group", "private", "location", "demoMapFriends", "friends", "tickets", "visited", "rewards", "creditLedger", "chats", "mapStyle", "unlimitedDemoCredits", "suggestions", "mood"];
 function clean(s) {
   if (!s) return s;
   const list = v => (Array.isArray(v) ? v : []), obj = v => (v && typeof v === "object" && !Array.isArray(v) ? v : {});
@@ -1040,7 +1075,7 @@ function clean(s) {
   s.favorites = list(s.favorites).filter(ok); s.favAt = obj(s.favAt);
   s.reviewLog = list(s.reviewLog).filter(r => r && ok(r.club));
   s.reviewActivityDays = list(s.reviewActivityDays);
-  s.drinkReviews = obj(s.drinkReviews); s.mood = obj(s.mood);
+  s.drinkReviews = obj(s.drinkReviews);
   const old = isoDay(new Date(Date.now() - 90 * 864e5));
   s.plans = list(s.plans).filter(x => x && x.id && ok(x.club) && /^\d{4}-\d{2}-\d{2}$/.test(x.date) && x.date > old);
   if (!s.tab || !Array.isArray(s.tab.items)) s.tab = { night: "", items: [] };
@@ -1188,8 +1223,8 @@ const Cloud = (() => {
     if (!now) { pushT = setTimeout(() => push(true), 1500); return; }
     try {
       const c = await client();
-      // tonight's drinks and moods never leave the phone
-      const { tab: _tab, mood: _mood, ...data } = state;
+      // tonight's drinks never leave the phone
+      const { tab: _tab, ...data } = state;
       const { error } = await c.from("user_state").upsert({ user_id: user.id, data }, { onConflict: "user_id" });
       if (error) throw error;
       status = "ok"; lastSync = Date.now();
@@ -1203,6 +1238,18 @@ const Cloud = (() => {
     if (error) throw error;
     if (data?.status === "ok") loadStats();
     return data;
+  }
+  // how full it is and how it feels: same rule, the server checks the distance and keeps one report per hour
+  async function reportMood(v) {
+    const c = await client();
+    const { data, error } = await c.rpc("report_mood", { p_club: v.club, p_level: v.level, p_mood: v.mood, p_lat: v.pos.lat, p_lng: v.pos.lng, p_accuracy: v.pos.acc });
+    if (error) throw error;
+    return data;
+  }
+  async function moods() {
+    const r = await fetch(SB_URL + "/rest/v1/rpc/club_moods", { method: "POST", headers: { apikey: SB_KEY, Authorization: "Bearer " + SB_KEY, "Content-Type": "application/json" }, body: "{}" });
+    if (!r.ok) throw new Error("moods " + r.status);
+    return r.json();
   }
   async function profile(kind, value) {
     if (!user) return true;
@@ -1265,18 +1312,19 @@ const Cloud = (() => {
     if (!user) return out;
     const c = await client();
     const get = async q => { const { data, error } = await q; if (error) throw error; return data; };
-    const [profile, reviews, answers, credits, rewards, contacts, blocked, chats, reports] = await Promise.all([
+    const [profile, reviews, answers, credits, rewards, contacts, blocked, chats, reports, moodReports] = await Promise.all([
       get(c.from("profiles").select("*").eq("id", user.id)), get(c.from("reviews").select("*").eq("user_id", user.id)),
       get(c.from("plan_rsvps").select("*").eq("user_id", user.id)), get(c.from("credit_ledger").select("*").eq("user_id", user.id)),
       get(c.from("rewards").select("*").eq("user_id", user.id)), get(c.rpc("my_contacts")), get(c.rpc("my_blocks")), get(c.rpc("my_conversations")),
-      get(c.from("reports").select("id, reason, note, status, created_at, handled_at").eq("reporter", user.id))
+      get(c.from("reports").select("id, reason, note, status, created_at, handled_at").eq("reporter", user.id)),
+      get(c.from("mood_reports").select("club_id, hour, level, mood, updated_at").eq("user_id", user.id))
     ]);
     const messages = [];
     for (let i = 0; ; i += 1000) {
       const page = await get(c.from("messages").select("id, conversation_id, kind, body, meta, created_at").eq("sender", user.id).order("id").range(i, i + 999));
       messages.push(...page); if (page.length < 1000) break;
     }
-    return { ...out, account: { id: user.id, email: user.email, created_at: user.created_at, last_sign_in_at: user.last_sign_in_at }, profile, reviews, messages, plan_answers: answers,
+    return { ...out, account: { id: user.id, email: user.email, created_at: user.created_at, last_sign_in_at: user.last_sign_in_at }, profile, reviews, mood_reports: moodReports, messages, plan_answers: answers,
       chats: chats.map(x => ({ id: x.id, kind: x.kind, title: x.title })), contacts, blocked, credits, rewards, reports_you_sent: reports };
   }
 
@@ -1288,7 +1336,7 @@ const Cloud = (() => {
     for (const r of cat.clubs) {
       let c = clubById(r.id);
       if (!c) { c = { id: r.id }; CLUBS.push(c); }
-      Object.assign(c, { name: r.name, city: r.city, genre: r.genre, art: r.art, tone: r.tone, coord: [r.lat, r.lng], entryAge: r.entry_age });
+      Object.assign(c, { name: r.name, city: r.city, genre: r.genre, art: r.art, tone: r.tone, coord: [r.lat, r.lng], entryAge: r.entry_age, rewards: r.takes_rewards === true });
       if (r.info) c.info = r.info; else delete c.info;
       const menu = (cat.drinks || []).filter(d => d.club_id === r.id);
       c.menu = menu.length ? menu.map(d => ({ id: "db-" + d.id, db: true, name: d.name, category: d.category, size: d.size, price: d.price_cents / 100, art: d.art, glow: ART_GLOW[d.art] || "#ff149355", alc: d.alcoholic, fizz: d.fizzy, description: d.description })) : undefined;
@@ -1309,7 +1357,7 @@ const Cloud = (() => {
         rest("drinks?select=id,club_id,name,category,size,price_cents,description,art,alcoholic,fizzy,sort&active=eq.true&order=sort,id").catch(() => [])]);
       const cat = { clubs, events, drinks, at: Date.now() };
       try { localStorage.setItem(CATALOG_KEY, JSON.stringify(cat)); } catch {}
-      const sig = () => JSON.stringify(CLUBS.map(c => [c.name, c.genre, (c.upcoming || []).map(e => [e.title, +e.start, e.price, e.url, e.checked]), (c.menu || []).length, JSON.stringify(c.info || null).length]));
+      const sig = () => JSON.stringify(CLUBS.map(c => [c.name, c.genre, c.rewards, (c.upcoming || []).map(e => [e.title, +e.start, e.price, e.url, e.checked]), (c.menu || []).length, JSON.stringify(c.info || null).length]));
       const before = sig();
       applyCatalog(cat);
       if (before !== sig() && !modal.open && !typing() && !["map", "chats", "manage", "manage-club"].includes(route().page)) render();
@@ -1327,7 +1375,7 @@ const Cloud = (() => {
 
   async function boot() {
     if (!CLOUD_ON) return;
-    loadCatalog(); loadStats();
+    loadCatalog(); loadStats(); Mood.load();
     // load the auth library only for people who have an account on this device or arrive from a sign-in link
     if (has(AUTH_KEY) || /access_token|error_description/.test(location.hash) || /[?&]code=/.test(location.search)) {
       try {
@@ -1343,7 +1391,7 @@ const Cloud = (() => {
   document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible" && user && Date.now() - lastSync > 60e3) pull(); else if (document.visibilityState === "hidden" && user) push(true); });
 
   return {
-    boot, pull, review, deleteReview, exportData, profile, sendCode, verify, passwordSignIn, acceptTerms, signOut, deleteAccount, applyCachedCatalog, _client: client,
+    boot, pull, review, reportMood, moods, deleteReview, exportData, profile, sendCode, verify, passwordSignIn, acceptTerms, signOut, deleteAccount, applyCachedCatalog, _client: client,
     queue: () => { if (user) push(false); },
     signedIn: () => !!user, uid: () => user?.id || "", email: () => email, status: () => status, lastSync: () => lastSync,
     isAdmin: () => admin, canManage: cid => !!user && (admin || myClubs.includes(+cid)),
@@ -1552,7 +1600,7 @@ const Wallet = (() => {
         const i = data.rewards.findIndex(x => x.id === w.id); if (i >= 0) data.rewards[i] = { ...data.rewards[i], ...w }; else data.rewards.push(w);
         if (w.status === "redeemed") {
           buzz([40, 60, 40]); toast(`Voucher redeemed${w.redeemed_club != null ? " at " + (clubById(w.redeemed_club)?.name || "the club") : ""}. Enjoy your night!`, "i-check");
-          const dlg = $("#voucher-dlg"); if (dlg && dlg.dataset.code === w.code) voucherDialog(w.id);
+          const dlg = $("#voucher-dlg"); if (modal.open && dlg && dlg.dataset.code === w.code) voucherDialog(w.id);
         }
         if (["rewards", "credits"].includes(route().page) && !modal.open) render();
       }).subscribe();
@@ -1578,9 +1626,12 @@ const Wallet = (() => {
 })();
 const findReward = id => Wallet.find(id);
 const walletItems = () => Wallet.items();
-// a perk only counts at a club that agreed to take part; until then everything in the wallet is a preview
-const rewardsLive = () => PARTNER_CLUBS.length > 0;
-const canRedeem = r => rewardsLive() && (r.club == null || PARTNER_CLUBS.includes(r.club));
+// every perk has a code that a club team can scan. Which clubs take part is switched on in Club tools > Door (clubs.takes_rewards);
+// as long as the right club isn't switched on, the app says so next to the code
+const partners = () => CLUBS.filter(c => c.rewards);
+const partnerNames = () => new Intl.ListFormat("en", { type: "disjunction" }).format(partners().map(c => esc(c.name)));
+const takesPart = r => (r.club == null ? partners().length > 0 : !!clubById(r.club)?.rewards);
+const doorNote = r => (takesPart(r) ? (r.club == null ? `Works at ${partnerNames()}.` : "") : `${r.club == null ? "No club has" : esc(clubById(r.club)?.name || "The club") + " hasn’t"} confirmed yet that it takes part, so the door can say no.`);
 /* ---------- view state (not persisted) ---------- */
 const ui = {
   filter: "All", search: "", sort: "picks",
@@ -1613,7 +1664,7 @@ function prizeTerms(r) {
     default: return "Club terms apply.";
   }
 }
-const rewardWhere = r => (r.type === "spin" ? (r.club == null ? "Your welcome spin" : "From your night at " + esc(clubById(r.club)?.name || "the club")) : !canRedeem(r) ? "Preview · not valid at any door" : r.club == null ? "Any participating club" : esc(clubById(r.club)?.name || "Club") + " · next event");
+const rewardWhere = r => (r.type === "spin" ? (r.club == null ? "Your welcome spin" : "From your night at " + esc(clubById(r.club)?.name || "the club")) : r.club == null ? "Any club that takes part" : esc(clubById(r.club)?.name || "Club") + " · next event");
 const expired = r => (r.expires ? Date.now() > r.expires : Date.now() - r.issued > VOUCHER_DAYS * 864e5);
 
 /* ---------- streak + tonight ---------- */
@@ -1747,6 +1798,80 @@ window.addEventListener("hashchange", () => {
 /* =========================================================
    Pages
    ========================================================= */
+/* ---------- the mood of the night ----------
+   Lit lamps come only from guests whose location was checked at the club. Hours without a report show a rough
+   curve worked out from the start time. That part is always marked as an estimate. */
+const LEVELS = ["Quiet", "Filling up", "Busy", "Packed"];
+const MOODS = [["calm", "m-calm", "Calm"], ["good", "m-good", "Good"], ["energetic", "m-energetic", "Energetic"]];
+const CURVE = { late: [1, 2, 3, 4, 4, 3, 2], early: [2, 3, 4, 4, 3, 2, 1] }; // late = starts at 21:00 or later
+const HOUR = 3600e3, hourOf = t => Math.floor(t / HOUR) * HOUR, hh = t => String(new Date(t).getHours()).padStart(2, "0");
+const Mood = (() => {
+  let live = {}, busy = false;
+  async function load() {
+    if (!CLOUD_ON || busy) return;
+    busy = true;
+    try { live = Object.fromEntries((await Cloud.moods()).map(r => [r.club, r])); } catch {}
+    busy = false; paint();
+  }
+  // redraws only the meters, so nothing else on the page jumps
+  function paint() {
+    $$("[data-meter]").forEach(el => { const c = clubById(el.dataset.meter); if (c) el.outerHTML = meter(c, el.classList.contains("large")); });
+    $$("[data-moodpin]").forEach(el => { const c = clubById(el.dataset.moodpin); if (c) el.innerHTML = pinText(c); });
+    $$("[data-moodlist]").forEach(el => { const c = clubById(el.dataset.moodlist); if (c) el.innerHTML = listText(c); });
+    const b = $("#mood-board"); if (b && !b.contains(document.activeElement)) b.outerHTML = moodBoard();
+  }
+  setInterval(() => { if (document.visibilityState === "visible" && $("[data-meter],[data-moodpin],#mood-board")) load(); }, 60000);
+  document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") load(); });
+  return { load, paint, of: id => live[id] };
+})();
+function nightOf(c) {
+  const list = upcoming(c), e = list.filter(x => x.start <= Date.now()).at(-1) || list[0];
+  if (e) return { start: +e.start, timed: e.timed };
+  if (!c.weekly) return null;
+  const d = new Date(); d.setDate(d.getDate() + (c.weekly.dow - d.getDay() + 7) % 7); d.setHours(22, 0, 0, 0);
+  return { start: +d, timed: false, usual: true };
+}
+function moodOf(c) {
+  const now = Date.now(), n = nightOf(c), rep = Mood.of(c.id), fresh = rep?.now && now - Date.parse(rep.now.at) < 95 * 60e3 ? rep.now : null;
+  const hours = (rep?.hours || []).map(x => ({ t: hourOf(Date.parse(x.hour)), v: Math.round(x.level) })).filter(x => now - x.t < 11 * HOUR);
+  const running = !!n && n.start <= now, first = n ? hourOf(n.start) : 0;
+  const curve = n ? CURVE[new Date(n.start).getHours() >= 21 || new Date(n.start).getHours() < 5 ? "late" : "early"] : [];
+  let base = hours.length ? Math.min(hours[0].t, running ? first : hours[0].t) : n ? first : hourOf(now);
+  if (fresh || running) base = Math.max(base, hourOf(now) - 6 * HOUR);
+  const bars = Array.from({ length: 7 }, (_, i) => { const t = base + i * HOUR, real = hours.find(x => x.t === t); return { t, real: !!real, v: real ? real.v : n ? curve[Math.round((t - first) / HOUR)] || 0 : 0, now: (fresh || running) && t === hourOf(now) }; });
+  const peak = n ? hh(first + curve.indexOf(4) * HOUR) + ":00" : "";
+  if (fresh) return { live: true, rank: 10 + +fresh.level, bars, word: LEVELS[Math.min(3, Math.max(0, Math.round(fresh.level) - 1))], mood: MOODS[Math.min(2, Math.max(0, Math.round(fresh.mood) - 1))], sub: `${plural(fresh.reports, "guest")} reported it, last at ${fmtTime(new Date(fresh.at))}` };
+  if (running) {
+    const k = Math.min(6, Math.floor((now - first) / HOUR)), top = curve.indexOf(4);
+    return { rank: 5, bars, word: curve[k] === 4 ? "Peak time" : k > top ? "Winding down" : k ? "Filling up" : "Warming up", sub: "No reports yet. Are you there? Be the first." };
+  }
+  if (n) {
+    const d = new Date(n.start), s = soon(d), at = n.timed ? " from " + fmtTime(d) : "";
+    return { rank: 3 - Math.min(2, (n.start - now) / (30 * 864e5)), bars, word: (n.usual ? "Usually " + c.weekly.days : s || fmtDay(d)) + at, sub: `Peak around ${peak}${n.timed ? "" : ", if it starts at " + fmtTime(d)}` };
+  }
+  return { rank: 0, bars, word: "No party listed", sub: "Are you there? Tell the others how it is." };
+}
+const moodTag = m => (m.live ? '<span class="meter-tag live">Live</span>' : m.bars.some(b => b.v) ? '<span class="meter-tag">Estimate</span>' : "");
+function moodBars(m) {
+  const say = m.live ? `Now ${m.word.toLowerCase()}, mood ${m.mood[2].toLowerCase()}, reported by guests.` : m.bars.some(b => b.v) ? `Estimate: ${m.word}. ${m.sub}.` : "No values yet.";
+  return `<div class="bars" role="img" aria-label="${esc(say)}">${m.bars.map(b => `<i class="${b.real ? "real" : ""} ${b.now ? "now" : ""}">${[4, 3, 2, 1].map(n => `<s class="${n <= b.v ? "on" : ""}"></s>`).join("")}</i>`).join("")}</div>`;
+}
+const moodAxis = m => `<div class="bars-axis num" aria-hidden="true">${m.bars.map(b => `<span>${hh(b.t)}</span>`).join("")}</div>`;
+const moodWord = m => (m.live ? `${m.word} · ${m.mood[2]}` : m.word);
+function meter(c, large = false) {
+  const m = moodOf(c);
+  return `<div class="meter ${tone(c)} ${large ? "large" : ""}" data-meter="${c.id}"><div class="meter-top"><strong>${moodWord(m)}</strong>${moodTag(m)}</div><p class="meter-sub">${m.sub}</p>
+    <div class="meter-grid">${large ? `<div class="meter-scale" aria-hidden="true">${[...LEVELS].reverse().map(l => `<span>${l}</span>`).join("")}</div>` : ""}${moodBars(m)}${large ? "<span></span>" : ""}${moodAxis(m)}</div></div>`;
+}
+const pinText = c => { const m = moodOf(c); return esc(c.name) + (m.live ? `<br>${m.word}` : ""); };
+const listText = c => { const m = moodOf(c); return m.live ? `<b>${moodWord(m)}</b>` : esc(c.genre); };
+const MOOD_NOTE = "Lit lamps: reported live by guests whose location was checked at the club. Outlined lamps: our own rough estimate from the start time, not information from the club.";
+function moodBoard() {
+  const list = CLUBS.map(c => ({ c, m: moodOf(c) })).sort((a, b) => b.m.rank - a.m.rank);
+  return `<section class="panel stack" id="mood-board" aria-labelledby="mood-title"><div class="section-head"><h2 id="mood-title">How’s the mood?</h2><button class="btn small" data-act="mood-open" data-arg="" aria-label="Report the mood">${ic("i-send")}Report</button></div>
+    <div class="mood-board">${list.map(({ c, m }) => `<div class="mood-line ${tone(c)}"><div style="min-width:0"><div class="meter-top"><button class="who" data-act="go" data-arg="club-${c.id}">${esc(c.name)}</button>${moodTag(m)}</div><p class="now-word">${m.live ? ic(m.mood[1]) : ""}<span>${moodWord(m)}</span></p><p class="meter-sub">${m.sub}</p></div><div>${moodBars(m)}${moodAxis(m)}</div></div>`).join("")}</div>
+    <p class="note">${MOOD_NOTE}</p></section>`;
+}
 const RATE_NOTE = "Only signed-in guests whose location was checked at the club can rate it. Everyone who rates gets 100 credits, good or bad.";
 const ratingText = c => (c.real?.count ? `${c.real.avg.toFixed(1)} · ${plural(c.real.count, "rating")}` : "No ratings yet");
 const eventWhen = e => fmtDay(e.start) + (e.timed ? " · " + fmtTime(e.start) : "");
@@ -1770,7 +1895,8 @@ const MOTIFS = [[/silvester|neujahr|new year/i, "fire"], [/karneval|fasching|car
   [/^live:|band\b|konzert|concert|collins/i, "guitar"], [/\blive\b|show|tribute/i, "mic"], [/world|welt|russian|international/i, "globe"], [/tanz|dance|ladies/i, "heel"], [/neon|clash|fomo|techno|rave/i, "bolt"], [/beats|vinyl|freitag|rnb|r&b|hip|rap/i, "vinyl"]];
 const hash = t => [...String(t)].reduce((n, ch) => (n * 31 + ch.charCodeAt(0)) >>> 0, 7);
 const motifFor = title => MOTIFS.find(([re]) => re.test(title || ""))?.[1] || ["bars", "vinyl", "bolt", "disco"][hash(title) % 4];
-const soon = d => { const n = Math.round((new Date(isoDay(d) + "T12:00") - new Date(isoDay() + "T12:00")) / 864e5); return n <= 0 ? "Tonight" : n === 1 ? "Tomorrow" : ""; };
+const nightDay = t => new Date(isoDay(new Date(t - 8 * 3600e3)) + "T12:00"); // after midnight it is still the same night
+const soon = d => { const n = Math.round((nightDay(+d) - nightDay(Date.now())) / 864e5); return n <= 0 ? "Tonight" : n === 1 ? "Tomorrow" : ""; };
 function poster(c, e) {
   const tag = soon(e.start) ? `<span class="soon" style="margin-left:auto">${soon(e.start)}</span>` : eventFacts(e).length ? `<span class="fact num">${eventFacts(e).join(" · ")}</span>` : "";
   return `<li class="poster ${tone(c)} v${hash(e.title) % 3}"><div class="poster-date num"><b>${e.start.getDate()}</b><span>${e.start.toLocaleDateString("en-GB", { weekday: "short" })}<br>${e.start.toLocaleDateString("en-GB", { month: "short" })}</span>${tag}</div>
@@ -1813,6 +1939,7 @@ function clubCard(c) {
   const planned = activePlans().some(x => x.club === c.id);
   return `<article class="club-card ${tone(c)}"><div class="wall">${sign(c, "h3")}${favBtn(c)}</div>
     <div class="card-body"><p class="genre">${esc(c.genre)}</p>
+      ${meter(c)}
       <div class="event-line">${ic("i-calendar")}<span>${programme(c)}</span></div>
       <div class="event-line">${ic("i-star")}<span class="num">${ratingText(c)}</span></div>
       ${ui.me ? `<div class="event-line">${ic("i-map")}<span class="dist">${distTo(c.coord)} away</span></div>` : ""}
@@ -1826,6 +1953,7 @@ function clubList() {
   const byName = (a, b) => a.name.localeCompare(b.name, "de");
   if (ui.sort === "rating") list.sort((a, b) => (b.real?.avg ?? 0) - (a.real?.avg ?? 0) || byName(a, b));
   if (ui.sort === "name") list.sort(byName);
+  if (ui.sort === "mood") list.sort((a, b) => moodOf(b).rank - moodOf(a).rank || byName(a, b));
   if (ui.sort === "date") list.sort((a, b) => (upcoming(a)[0]?.start ?? Infinity) - (upcoming(b)[0]?.start ?? Infinity) || byName(a, b));
   if (ui.sort === "near" && ui.me) list.sort((a, b) => kmBetween(ui.me.pt, a.coord) - kmBetween(ui.me.pt, b.coord));
   if (ui.sort === "picks") list.sort((a, b) => (state.favorites.includes(b.id) - state.favorites.includes(a.id)) || byName(a, b));
@@ -1862,8 +1990,9 @@ function nextUp() {
 }
 function discover() {
   const cityList = [...new Set(CLUBS.map(c => c.city))], cities = ["All", ...(cityList.length > 1 ? cityList : []), "Favourites"], g = greeting();
-  const sorts = [["picks", "Your picks"], ["date", "Next event"], ["name", "Name"], ["rating", "Top rated"], ...(ui.me ? [["near", "Closest"]] : [])];
+  const sorts = [["picks", "Your picks"], ["mood", "Liveliest"], ["date", "Next event"], ["name", "Name"], ["rating", "Top rated"], ...(ui.me ? [["near", "Closest"]] : [])];
   return `${head(g[0], g[1], g[2], "logo")}
+  ${moodBoard()}
   ${posterWall()}
   ${nextUp()}
   <section class="stack" style="gap:18px">
@@ -1894,21 +2023,22 @@ function whatsOn(c) {
     ${planBtn}${link}<p class="note">C-Insight doesn’t sell tickets. Buy them from the club.</p></section>`;
 }
 function clubPage(c) {
-  const i = c.info, myMood = state.mood[c.id], mine = Cloud.signedIn() ? state.reviewLog.filter(r => r.club === c.id).length : 0;
+  const i = c.info, mine = Cloud.signedIn() ? state.reviewLog.filter(r => r.club === c.id).length : 0;
   const facts = i ? [["Address", i.address], ["Music & floors", i.music], ["Opening hours", i.hours], ["Admission", i.entry], ["Contact", i.contact]].filter(f => f[1]) : [];
   return `<button class="back" data-act="go" data-arg="discover">${ic("i-back")} All clubs</button>
   <section class="wall club-hero ${tone(c)}">${sign(c, "h1")}
     <div class="hero-tools"><button class="icon-btn" data-act="share-club" data-arg="${c.id}" aria-label="Share ${esc(c.name)}">${ic("i-share")}</button>${favBtn(c)}</div>
     <div class="floor" data-name="${esc(c.name)}"><span class="num">${esc(c.genre)}<br>★ ${ratingText(c)}${mine ? ` · ${plural(mine, "rating")} by you` : ""}</span></div></section>
+  <section class="panel stack"><h2>The feel of the night</h2>${meter(c, true)}
+    <h3 style="margin-top:6px">You’re there? How does it feel?</h3>
+    <div class="mood-row" role="group" aria-label="Report the mood at ${esc(c.name)}">${MOODS.map(([m, g, l]) => `<button data-act="mood-open" data-arg="${c.id}|${m}">${ic(g)}${l}</button>`).join("")}</div>
+    <p class="note">${MOOD_NOTE}</p></section>
   <p class="rate-note">${RATE_NOTE}</p>
   <div class="two">
     ${whatsOn(c)}
     <section class="panel stack"><h2>Here tonight?</h2>
       <button class="btn full" data-act="review" data-arg="${c.id}">${ic("i-star")}Rate tonight · 100 credits</button>
       <button class="btn ghost full" data-act="club-drinks" data-arg="${c.id}">${ic("i-drinks")}${hasMenu(c) ? "Drink menu" : "Drinks and your tab"}</button>
-      <h3 style="margin-top:6px">How’s your night feeling?</h3>
-      <div class="mood-row" role="group" aria-label="Your mood">${[["calm", "m-calm", "Calm"], ["good", "m-good", "Good"], ["energetic", "m-energetic", "Energetic"]].map(([m, g, l]) => `<button data-act="mood" data-arg="${m}" data-club="${c.id}" aria-pressed="${myMood === m}">${ic(g)}${l}</button>`).join("")}</div>
-      <p class="note">Your mood stays on this phone.</p>
       ${Cloud.canManage(c.id) ? `<button class="btn ghost full" data-act="go" data-arg="manage-${c.id}">${ic("i-edit")}Manage this club</button>` : ""}
     </section>
   </div>
@@ -2048,13 +2178,14 @@ function realChats() {
   </div>
   <p class="note">Messages go to the people in the chat and are stored in the EU (Ireland). Only friends can message you. Night plans and “home safe” go to the chat you pick. Someone bothering you? Open the chat and tap Report or Block.</p>`;
 }
-const previewNote = () => (rewardsLive() ? "" : `<div class="callout gold"><strong>${ic("i-spark")} Preview: not valid at any club yet</strong><span class="sub">No club has joined C-Insight rewards so far. You can collect credits and spin the wheel for fun, but no perk can be used at a door, and there’s no claim to one.</span></div>`);
+const partnerNote = () => (partners().length ? `<div class="callout"><strong>${ic("i-check")} Perks work at ${partnerNames()}</strong><span class="sub">Show your QR code at the door before you pay.</span></div>`
+  : `<div class="callout gold"><strong>${ic("i-tickets")} Ask at the door first</strong><span class="sub">Your codes are ready to scan, but no club has confirmed yet that it takes part. Until then a door can say no, and there’s no claim to a perk.</span>${Cloud.isAdmin() ? `<div><button class="btn ghost small" data-act="go" data-arg="manage">${ic("i-edit")}Switch a club on</button></div>` : ""}</div>`);
 const ladder = () => `<div class="section-head"><h2>The prize ladder</h2><span class="sub">Six equal segments per wheel. Safe spins always land on a perk; risk spins aim higher and lose half the time.</span></div>
   <div class="tiers">${[0, ...MILESTONES].map(m => `<article class="panel tier ${m === 20 ? "final" : ""}"><p class="eyebrow">${m === 0 ? "Welcome" : plural(m, "rating")}</p><h3>${tierName(m)}</h3><div class="tier-icons" aria-hidden="true">${[...new Set(TIERS[m].pool.map(x => x.type))].map(t => `<span>${ic(prizeIcon(t))}</span>`).join("")}</div><p class="sub">${[...new Set(TIERS[m].pool.map(x => x.label))].join(" · ")}</p><p class="note" style="color:var(--gold)">Risk it (1 in 2): ${[...new Set(RISK[m].filter(x => x.type !== "nothing").map(x => x.label))].join(" · ")}</p></article>`).join("")}</div>
-  <p class="note">Spins and credits are free and can’t be bought, sold or paid out. ${rewardsLive() ? "Perks work at clubs that take part; ask the door team." : "All perks are a preview."} Alcoholic perks are 18+ and always come with an alcohol-free option.</p>`;
+  <p class="note">Spins and credits are free and can’t be bought, sold or paid out. Perks only work at clubs that take part. Alcoholic perks are 18+ and always come with an alcohol-free option.</p>`;
 function rewards() {
   const hd = head("Your nights pay off", "Rate the night.<br>Spin the wheel.", "A welcome spin, five milestones and a finale at 20 ratings.", "gift");
-  if (!Cloud.signedIn()) return `${hd}${previewNote()}
+  if (!Cloud.signedIn()) return `${hd}${partnerNote()}
   ${needAccount("Collect with an account", "Ratings, credits and spins are kept in your account, so nobody can fake them.", [["i-locate", "Rate a club while you’re there; the app checks your location once"], ["i-coin", "100 credits per club night, whatever you rate"], ["p-spin", "A welcome spin and five more milestones"]])}
   ${ladder()}`;
   if (!Wallet.on()) return `${hd}<section class="panel"><p class="sub" role="status">Loading your wallet…</p></section>`;
@@ -2062,7 +2193,7 @@ function rewards() {
   const pct = next ? Math.round(((n - prev) / (next - prev)) * 100) : 100;
   const spins = walletItems().filter(r => r.type === "spin");
   const wallet = [...walletItems()].sort((a, b) => (b.type === "spin") - (a.type === "spin") || (a.used - b.used) || b.issued - a.issued);
-  return `${hd}${previewNote()}
+  return `${hd}${partnerNote()}
   <section class="panel credit-banner"><div class="stack" style="gap:6px"><p class="eyebrow">Your credits</p><div class="big-num num">${creditLabel()}<span>credits</span></div><p class="sub">${CREDIT_PER_REVIEW} per rated club night, up to 4 a week, whether you liked it or not.</p></div><button class="btn" data-act="go" data-arg="credits">${ic("i-rewards")}Open mystery packs</button></section>
   <section class="panel stack">
     <div class="row"><div><p class="eyebrow">Your journey</p><h2 class="num">${plural(n, "club night")} rated</h2></div><span class="pill ${next ? "" : "pink"}">${next ? `${next - n} to “${tierName(next)}”` : "Finale unlocked"}</span></div>
@@ -2075,12 +2206,11 @@ function rewards() {
   <div class="section-head"><h2>Your wallet</h2><span class="pill ${spins.length ? "cyan" : ""}">${plural(spins.length, "spin")} ready</span></div>
   <div class="wallet">${wallet.map(r => {
     if (r.type === "lost") return `<article class="panel voucher lost used"><div class="row"><div class="prize-ic">${ic("i-close")}</div><p class="eyebrow" style="text-align:right">Risk spin · ${r.milestone === 0 ? "welcome" : r.milestone + "-rating milestone"}</p></div><h3>No luck this time</h3><p class="sub">You risked it and the wheel said no. Next milestone, next chance.</p></article>`;
-    const isSpin = r.type === "spin", live = canRedeem(r), gone = !isSpin && !r.used && expired(r);
+    const isSpin = r.type === "spin", gone = !isSpin && !r.used && expired(r);
     const src = r.source === "credit-pack" ? "Mystery pack · " + esc(r.packName) : r.milestone === 0 ? "Welcome spin" : r.milestone + "-rating milestone";
     return `<article class="panel voucher ${isSpin ? "spin" : ""} ${r.used || gone ? "used" : ""}"><div class="row"><div class="prize-ic">${ic(prizeIcon(r.type))}</div><p class="eyebrow ${isSpin ? "cyan" : ""}" style="text-align:right">${src}</p></div><h3>${isSpin ? tierName(r.milestone) : prizeTitle(r)}</h3><p class="sub">${rewardWhere(r)}${r.risk ? " · won with a risk spin" : ""}</p>
       ${isSpin ? `<button class="btn cyan full" data-act="wheel" data-arg="${r.id}">${ic("p-spin")}Spin my wheel</button>`
-        : !live && !r.used ? `<p class="note">Collected ${new Date(r.issued).toLocaleDateString("en-GB", { day: "numeric", month: "short" })}. No club takes part yet, so this can’t be used at a door.</p>`
-        : `<p class="code">${esc(r.code)}</p><p class="note">${prizeTerms(r)} ${r.used ? "" : "Valid until " + new Date(r.expires).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" }) + "."}</p>${r.used ? `<p class="redeemed-at">${ic("i-check")} Redeemed${r.redeemedClub != null ? " at " + esc(clubById(r.redeemedClub)?.name || "a club") : ""} · ${new Date(r.redeemedAt).toLocaleDateString("en-GB", { day: "numeric", month: "short" })}</p>` : ""}<button class="btn ${r.used || gone ? "ghost" : "cyan"} full" data-act="voucher-qr" data-arg="${r.id}" ${r.used || gone ? "disabled" : ""}>${r.used ? "Redeemed" : gone ? "Expired" : ic("i-tickets") + "Show at the door"}</button>`}</article>`;
+        : `<p class="code">${esc(r.code)}</p><p class="note">${prizeTerms(r)} ${r.used || gone ? "" : "Valid until " + new Date(r.expires).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" }) + ". " + doorNote(r)}</p>${r.used ? `<p class="redeemed-at">${ic("i-check")} Redeemed${r.redeemedClub != null ? " at " + esc(clubById(r.redeemedClub)?.name || "a club") : ""} · ${new Date(r.redeemedAt).toLocaleDateString("en-GB", { day: "numeric", month: "short" })}</p>` : ""}<button class="btn ${r.used || gone ? "ghost" : "cyan"} full" data-act="voucher-qr" data-arg="${r.id}" ${r.used || gone ? "disabled" : ""}>${r.used ? "Redeemed" : gone ? "Expired" : ic("i-tickets") + "Show at the door"}</button>`}</article>`;
   }).join("") || '<div class="empty"><p class="sub">Perks you unlock appear here.</p></div>'}</div>
   ${ladder()}`;
 }
@@ -2088,7 +2218,7 @@ function credits() {
   const bal = creditBalance(), on = Wallet.on();
   return `<button class="back" data-act="go" data-arg="rewards">${ic("i-back")} Rewards</button>
   ${head("Earn it. Save it. Reveal it.", "Credits in.<br>Surprises out.", "Trade earned credits for a mystery pack. Bigger packs hide bigger surprises.", "gift")}
-  ${previewNote()}
+  ${partnerNote()}
   <section class="panel credit-banner"><div class="stack" style="gap:6px"><p class="eyebrow">Available</p><div class="big-num num">${creditLabel()}<span>credits</span></div><p class="sub">Credits can’t be bought or cashed out and have no money value.</p></div>${Cloud.signedIn() ? `<button class="btn ghost" data-act="go" data-arg="rewards">Earn more with a rating</button>` : CLOUD_ON ? `<button class="btn cyan" data-act="signin">${ic("i-profile")}Sign in to collect</button>` : ""}</section>
   <div class="packs">${PACKS.map(x => { const short = Math.max(0, x.cost - bal);
     return `<article class="panel pack"><div class="pack-art pack-${x.id}">${obj(x.id)}</div><p class="eyebrow">${x.tag}</p><h2>${x.name}</h2><p class="sub">${x.description}</p>
@@ -2147,7 +2277,7 @@ function profile() {
   <section class="panel row start" aria-label="Legal"><span class="sub">Legal</span><button class="btn ghost small" data-act="go" data-arg="imprint">Impressum</button><button class="btn ghost small" data-act="go" data-arg="privacy">Datenschutz</button><button class="btn ghost small" data-act="go" data-arg="terms">Nutzungsbedingungen</button></section>`;
 }
 /* ---------- legal pages (German law: Impressum, Datenschutz, Nutzungsbedingungen) ---------- */
-const TERMS_VERSION = "2026-12-22";
+const TERMS_VERSION = "2026-12-22.2";
 // fill these in before launch; anything still in [brackets] is shown highlighted as missing
 const LEGAL = { name: "[Vor- und Nachname]", street: "[Straße und Hausnummer]", city: "[PLZ und Ort]", email: "[E-Mail-Adresse]" };
 const lv = v => /^\[/.test(v) ? `<mark class="todo">${esc(v)}</mark>` : esc(v);
@@ -2169,6 +2299,7 @@ function imprintText() {
   <h2>Rechtswidrige Inhalte melden</h2><p>Personen und Nachrichten in Chats kannst du direkt in der App melden. Alles andere, zum Beispiel falsche Angaben zu einem Club, kann jede Person auch ohne Konto per E-Mail an ${lv(LEGAL.email)} melden (Art. 16 DSA). Bitte beschreibe, worum es geht und wo in der App es steht, und nenne deinen Namen und deine E-Mail-Adresse. Wir prüfen die Meldung und teilen dir unsere Entscheidung mit.</p>
   <h2>Verbraucherstreitbeilegung</h2><p>Wir sind nicht verpflichtet und nicht bereit, an Streitbeilegungsverfahren vor einer Verbraucherschlichtungsstelle teilzunehmen.</p>
   <h2>Bewertungen</h2><p>Bewertungen in C-Insight stammen nur von angemeldeten Personen, deren Standort beim Bewerten im Club geprüft wurde. Nur solche geprüften Bewertungen fließen in den angezeigten Durchschnitt ein. Wer bewertet, bekommt dafür 100 Credits, höchstens viermal pro Woche und unabhängig davon, ob die Bewertung gut oder schlecht ausfällt. Clubs können Bewertungen weder kaufen noch löschen lassen, nur weil sie ihnen nicht gefallen.</p>
+  <h2>Stimmungsanzeige</h2><p>Mit „Live“ gekennzeichnete Werte (wie voll es ist, wie die Stimmung ist) sind Durchschnitte aus Meldungen angemeldeter Personen, deren Standort beim Melden im Club geprüft wurde. Die Zahl der Meldungen steht dabei. Mit „Estimate“ gekennzeichnete Werte sind unsere eigene grobe Schätzung aus der Startzeit des Events. Sie sind keine Messung und keine Angabe des Clubs.</p>
   <h2>Hinweis zu den Clubs</h2><p>C-Insight ist ein unabhängiges Angebot. Wir sind mit den gezeigten Clubs nicht verbunden und keine offiziellen Partner. Namen und Marken gehören ihren Inhabern und dienen nur dazu, die Clubs zu benennen. Angaben zu Adressen, Öffnungszeiten und Einlass stammen von den öffentlichen Websites der Clubs und erfolgen ohne Gewähr. Termine stammen aus den öffentlichen Kalendern der Clubs (mit Link und Datum der letzten Prüfung) oder vom Team des Clubs selbst. Getränkepreise zeigen wir nur, wenn das Team des Clubs sie eingetragen hat. Tickets verkaufen wir nicht.</p>
   <h2>Bildrechte und Lizenzen</h2><p>Logo, App-Icons, 3D-Objekte, Neon-Zeichnungen zu Clubs und Events sowie Getränke-Illustrationen sind für C-Insight selbst erstellt. Es sind keine Logos oder Plakate der Clubs. Es werden keine Fotos Dritter verwendet. Genutzte Software und Daten:</p>
   <ul><li>Schriften Big Shoulders Display, Tilt Neon, DM Sans, Space Grotesk und JetBrains Mono: SIL Open Font License 1.1</li><li>MapLibre GL JS: BSD-3-Clause</li><li>supabase-js: MIT-Lizenz</li><li>qrcode-generator: MIT-Lizenz</li><li>jsQR: Apache License 2.0</li><li>Kartendaten: © OpenStreetMap-Mitwirkende, ODbL 1.0; Kartenstil und Kacheln: OpenFreeMap, Schema © OpenMapTiles (CC-BY 4.0); Schrift Noto Sans: SIL Open Font License 1.1</li></ul>
@@ -2178,23 +2309,24 @@ function privacyText() {
   return `<p>Hier steht, welche Daten C-Insight verarbeitet, warum und wie lange. C-Insight nutzt keine Werbung, kein Tracking und keine Analyse-Dienste und setzt keine Cookies.</p>
   <h2>1. Verantwortlicher</h2>${legalAddress()}
   <h2>2. Aufruf der App</h2><p>Die App wird über GitHub Pages bereitgestellt (GitHub, Inc., 88 Colin P. Kelly Jr. St., San Francisco, CA 94107, USA). Beim Aufruf verarbeitet GitHub technisch notwendige Daten wie IP-Adresse, Zeitpunkt und Browser-Kennung, um die App auszuliefern und vor Missbrauch zu schützen. GitHub ist nach dem EU-US Data Privacy Framework zertifiziert.</p>
-  <p>Beim Start lädt die App außerdem die Liste der Clubs, Events und Bewertungsdurchschnitte aus unserer Datenbank bei Supabase (siehe Punkt 4). Dabei wird deine IP-Adresse an Supabase übertragen und kurzzeitig protokolliert, auch wenn du kein Konto hast. Schriften, Programmbibliotheken und Karte kommen von derselben Adresse wie die App, nicht von Google oder anderen Anbietern. Rechtsgrundlage ist Art. 6 Abs. 1 lit. f DSGVO (berechtigtes Interesse an einer sicheren und funktionierenden App).</p>
+  <p>Beim Start lädt die App außerdem die Liste der Clubs, Events, Bewertungsdurchschnitte und Stimmungswerte aus unserer Datenbank bei Supabase (siehe Punkt 4). Dabei wird deine IP-Adresse an Supabase übertragen und kurzzeitig protokolliert, auch wenn du kein Konto hast. Schriften, Programmbibliotheken und Karte kommen von derselben Adresse wie die App, nicht von Google oder anderen Anbietern. Rechtsgrundlage ist Art. 6 Abs. 1 lit. f DSGVO (berechtigtes Interesse an einer sicheren und funktionierenden App).</p>
   <h2>3. Cookies und Speicherung auf deinem Gerät</h2><p>C-Insight setzt keine Cookies. Die App nutzt den Speicher deines Browsers (Local Storage) und einen Offline-Zwischenspeicher, aber nur für Dinge, die für die App nötig sind:</p>
-  <ul><li>deine App-Daten (Name, Einstellungen, Favoriten, Pläne, Bewertungen, Drink-Tab, Stimmung)</li><li>deine Bestätigung, dass du 18 oder älter bist</li><li>wenn du angemeldet bist: deine Anmeldung (Sitzungs-Token von Supabase)</li><li>die Club- und Eventliste, die Karte und die App-Dateien, damit die App auch offline startet</li></ul>
-  <p>Ohne Konto verlassen deine App-Daten dein Gerät nicht. Drink-Tab und Stimmung bleiben auch mit Konto nur auf deinem Gerät. Du kannst alles über „Reset this device“ im Profil oder in den Browser-Einstellungen löschen. Rechtsgrundlage ist § 25 Abs. 2 Nr. 2 TDDDG (unbedingt erforderlich für den von dir gewünschten Dienst). Deshalb gibt es keinen Cookie-Banner.</p>
+  <ul><li>deine App-Daten (Name, Einstellungen, Favoriten, Pläne, Bewertungen, Drink-Tab)</li><li>deine Bestätigung, dass du 18 oder älter bist</li><li>wenn du angemeldet bist: deine Anmeldung (Sitzungs-Token von Supabase)</li><li>die Club- und Eventliste, die Karte und die App-Dateien, damit die App auch offline startet</li></ul>
+  <p>Ohne Konto verlassen deine App-Daten dein Gerät nicht. Der Drink-Tab bleibt auch mit Konto nur auf deinem Gerät. Du kannst alles über „Reset this device“ im Profil oder in den Browser-Einstellungen löschen. Rechtsgrundlage ist § 25 Abs. 2 Nr. 2 TDDDG (unbedingt erforderlich für den von dir gewünschten Dienst). Deshalb gibt es keinen Cookie-Banner.</p>
   <h2>4. Konto</h2><p>Wenn du dich anmeldest, speichern wir deine E-Mail-Adresse, deinen Benutzernamen, deinen Anzeigenamen, den Zeitpunkt deiner Bestätigung, dass du mindestens 18 Jahre alt bist, und die Version der akzeptierten Nutzungsbedingungen. Außerdem synchronisieren wir deine Favoriten, Pläne, Bewertungen und Einstellungen, damit du sie auf allen Geräten hast. Rechtsgrundlage ist Art. 6 Abs. 1 lit. b DSGVO (Vertrag über die Nutzung der App). Ohne E-Mail-Adresse können wir kein Konto anlegen; die App selbst kannst du auch ohne Konto nutzen.</p>
   <p>Dabei helfen uns zwei Dienstleister, mit denen Verträge zur Auftragsverarbeitung nach Art. 28 DSGVO bestehen:</p>
   <ul><li><b>Datenbank und Anmeldung:</b> Supabase Pte. Ltd., 65 Chulia Street #38-02/03, OCBC Centre, Singapur 049513. Die Daten liegen auf Servern in der EU (Irland). Supabase protokolliert Zugriffe mit IP-Adresse und Zeitpunkt, um den Dienst zu sichern. Soweit dabei Daten außerhalb der EU verarbeitet werden, gelten die Standardvertragsklauseln der EU-Kommission.</li><li><b>Versand der Anmelde-Codes per E-Mail:</b> Resend (Plus Five Five, Inc., 2261 Market Street #5039, San Francisco, CA 94114, USA). Resend erhält deine E-Mail-Adresse und den Inhalt der Mail mit dem Code. Resend ist nach dem EU-US Data Privacy Framework zertifiziert; zusätzlich gelten die Standardvertragsklauseln.</li></ul>
   <h2>5. Chats und Crew</h2><p>Freundschaftsanfragen, Freundeslisten, Gruppen, Nachrichten und Antworten auf Nachtpläne speichern wir, damit sie bei den Personen im Chat ankommen. Nur Mitglieder eines Chats können ihn lesen; Nachrichten sind auf dem Übertragungsweg verschlüsselt, aber nicht Ende-zu-Ende. Verlassen alle einen Chat, wird er gelöscht. Löschst du dein Konto, löschen wir auch alle Nachrichten, die du geschrieben hast. Rechtsgrundlage ist Art. 6 Abs. 1 lit. b DSGVO.</p>
-  <h2>6. Bewertungen und Standort</h2><p>Bewerten kannst du einen Club nur, wenn du gerade dort bist. Dafür fragt die App nur in diesem Moment nach deinem Standort (GPS). Die Koordinaten werden einmal an unseren Server geschickt, um die Entfernung zum Club zu prüfen, und danach nicht gespeichert. Rechtsgrundlage ist deine Einwilligung (Art. 6 Abs. 1 lit. a DSGVO), die du mit der Standortfreigabe erteilst und in deinem Browser jederzeit für die Zukunft entziehen kannst.</p>
+  <h2>6. Bewertungen, Stimmung und Standort</h2><p>Einen Club bewerten oder seine Stimmung melden kannst du nur, wenn du gerade dort bist. Dafür fragt die App nur in diesem Moment nach deinem Standort (GPS). Die Koordinaten werden einmal an unseren Server geschickt, um die Entfernung zum Club zu prüfen, und danach nicht gespeichert. Rechtsgrundlage ist deine Einwilligung (Art. 6 Abs. 1 lit. a DSGVO), die du mit der Standortfreigabe erteilst und in deinem Browser jederzeit für die Zukunft entziehen kannst.</p>
   <p>Gespeichert werden mit deinem Konto die Sterne, dein Text, die Nacht und der Zeitpunkt der Prüfung (Art. 6 Abs. 1 lit. b DSGVO). Andere Gäste sehen nur den Durchschnitt aller Bewertungen. Das Team des bewerteten Clubs sieht außerdem Sterne, Text und Nacht, aber nicht deinen Namen. Schreib deshalb nichts in den Text, was dich oder andere erkennbar macht. Du kannst jede Bewertung im Profil löschen.</p>
+  <p>Meldest du die Stimmung, speichern wir mit deinem Konto den Club, die Uhrzeit, wie voll es ist und wie die Stimmung ist (Art. 6 Abs. 1 lit. b DSGVO). Andere sehen nur Durchschnitte, die Zahl der Meldungen und die Uhrzeit der letzten Meldung, aber nicht, von wem sie kommen. Diese Meldungen löschen wir automatisch nach 7 Tagen.</p>
   <h2>7. Karte und Links</h2><p>Beim Anzeigen der Karte werden keine Daten an einen Kartenanbieter übertragen. Kartendaten © OpenStreetMap-Mitwirkende, aufbereitet von OpenFreeMap und OpenMapTiles. Tippst du auf „Locate me“, nutzt die Karte deinen Standort nur auf deinem Gerät. „Directions“ und „Find a taxi“ öffnen Google Maps, andere Links die Websites der Clubs; erst dann gelten die Datenschutzbestimmungen dieser Anbieter.</p>
   <h2>8. Kamera</h2><p>Zum Scannen von QR-Codes (Profile, Gutscheine an der Tür) nutzt die App deine Kamera nur, solange der Scanner offen ist und du sie freigegeben hast. Die Bilder werden ausschließlich auf deinem Gerät ausgewertet und nicht gespeichert oder hochgeladen.</p>
   <h2>9. Melden und Blockieren</h2><p>Wenn du eine Person meldest, speichern wir den Grund, deine optionale Notiz und als Beleg bis zu 20 der letzten Nachrichten dieser Person aus dem betreffenden Chat. Nur das C-Insight-Team sieht Meldungen. 12 Monate nach Abschluss der Prüfung werden sie automatisch gelöscht. Blockierungen speichern wir, bis du sie aufhebst. Rechtsgrundlage ist Art. 6 Abs. 1 lit. c DSGVO in Verbindung mit Art. 16 DSA sowie Art. 6 Abs. 1 lit. f DSGVO (Schutz unserer Nutzer).</p>
-  <h2>10. Credits und Rewards</h2><p>Credits, Spins und Gutscheine verwalten wir auf unserem Server, damit sie nicht manipuliert werden können (Art. 6 Abs. 1 lit. b DSGVO). Wird später einmal ein Gutschein an der Tür eines teilnehmenden Clubs eingelöst, sieht das Club-Team den Gutschein und dessen Status, aber nicht dein Profil.</p>
+  <h2>10. Credits und Rewards</h2><p>Credits, Spins und Gutscheine verwalten wir auf unserem Server, damit sie nicht manipuliert werden können (Art. 6 Abs. 1 lit. b DSGVO). Wird ein Gutschein an der Tür eines Clubs eingelöst, sieht das Club-Team den Gutschein und dessen Status, aber nicht dein Profil.</p>
   <h2>11. Statistik ohne Tracking</h2><p>Wir verfolgen nicht, was du in der App tust. Um die App zu verbessern, zählen wir nur zusammengefasst aus unserer Datenbank, zum Beispiel wie viele Konten es gibt oder wie viele Bewertungen pro Club, ohne Rückschluss auf einzelne Personen. Rechtsgrundlage ist Art. 6 Abs. 1 lit. f DSGVO.</p>
   <h2>12. Datensparsamkeit</h2><p>Wir fragen nur nach dem, was die App braucht: eine E-Mail-Adresse zum Anmelden, einen Benutzernamen und einen Anzeigenamen, den du frei wählst. Wir fragen nicht nach Geburtsdatum, Telefonnummer, Foto oder Anschrift. Es gibt keine automatisierten Entscheidungen und kein Profiling.</p>
-  <h2>13. Speicherdauer</h2><p>Wir speichern Kontodaten, solange dein Konto besteht. Löschst du dein Konto, löschen wir alle Kontodaten sofort aus unserer Datenbank. Ausgenommen sind Meldungen (siehe Punkt 9) und die Zahl eingelöster Gutscheine ohne Bezug zu dir. In technischen Protokollen und Sicherungskopien unserer Dienstleister können Daten noch kurze Zeit vorhanden sein.</p>
+  <h2>13. Speicherdauer</h2><p>Wir speichern Kontodaten, solange dein Konto besteht. Stimmungsmeldungen löschen wir schon nach 7 Tagen. Löschst du dein Konto, löschen wir alle Kontodaten sofort aus unserer Datenbank. Ausgenommen sind Meldungen (siehe Punkt 9) und die Zahl eingelöster Gutscheine ohne Bezug zu dir. In technischen Protokollen und Sicherungskopien unserer Dienstleister können Daten noch kurze Zeit vorhanden sein.</p>
   <h2>14. Deine Rechte</h2><p>Du hast das Recht auf Auskunft (Art. 15 DSGVO), Berichtigung (Art. 16), Löschung (Art. 17), Einschränkung der Verarbeitung (Art. 18) und Datenübertragbarkeit (Art. 20). Eine Einwilligung kannst du jederzeit für die Zukunft widerrufen. Vieles geht direkt im Profil: Daten herunterladen („Download my data“), Name ändern, Bewertungen löschen, Konto löschen. Für alles andere schreib uns an ${lv(LEGAL.email)}.</p>
   <p><b>Widerspruchsrecht (Art. 21 DSGVO): Soweit wir Daten auf Grundlage eines berechtigten Interesses verarbeiten (Art. 6 Abs. 1 lit. f DSGVO), kannst du dem jederzeit aus Gründen widersprechen, die sich aus deiner besonderen Situation ergeben.</b></p>
   <p>Außerdem kannst du dich bei einer Datenschutz-Aufsichtsbehörde beschweren, zum Beispiel an deinem Wohnort oder beim Landesbeauftragten für den Datenschutz Niedersachsen.</p>`;
@@ -2202,11 +2334,11 @@ function privacyText() {
 function termsText() {
   return `<p>Diese Nutzungsbedingungen gelten für die App C-Insight, angeboten von ${lv(LEGAL.name)} (Kontakt siehe Impressum).</p>
   <h2>1. Mindestalter</h2><p>C-Insight richtet sich ausschließlich an Personen ab 18 Jahren. Die App enthält Informationen über Clubs und alkoholische Getränke. Mit der Nutzung bestätigst du, dass du mindestens 18 Jahre alt bist.</p>
-  <h2>2. Konto</h2><p>Für Chats, Crew, Bewertungen und Rewards brauchst du ein Konto. Gib deine Anmelde-Codes nicht weiter. Pro Person ist ein Konto erlaubt. Name und Benutzername dürfen Fantasienamen sein, aber niemanden täuschen oder verletzen. Du kannst dein Konto jederzeit im Profil löschen.</p>
-  <h2>3. Regeln für ein gutes Miteinander</h2><p>Nicht erlaubt sind insbesondere: Belästigung, Drohungen, Hassrede, Diskriminierung, sexuelle Inhalte ohne Zustimmung, Spam, Betrug, falsche Bewertungen und alles, was gegen geltendes Recht verstößt. Bewerte nur Clubs, in denen du wirklich bist, und nur nach deiner eigenen Erfahrung. Gekaufte, getauschte oder gefälschte Bewertungen sind verboten, ebenso Bewertungen des eigenen Clubs oder Arbeitgebers.</p>
+  <h2>2. Konto</h2><p>Für Chats, Crew, Bewertungen, Stimmungsmeldungen und Rewards brauchst du ein Konto. Gib deine Anmelde-Codes nicht weiter. Pro Person ist ein Konto erlaubt. Name und Benutzername dürfen Fantasienamen sein, aber niemanden täuschen oder verletzen. Du kannst dein Konto jederzeit im Profil löschen.</p>
+  <h2>3. Regeln für ein gutes Miteinander</h2><p>Nicht erlaubt sind insbesondere: Belästigung, Drohungen, Hassrede, Diskriminierung, sexuelle Inhalte ohne Zustimmung, Spam, Betrug, falsche Bewertungen und alles, was gegen geltendes Recht verstößt. Bewerte nur Clubs, in denen du wirklich bist, und nur nach deiner eigenen Erfahrung. Gekaufte, getauschte oder gefälschte Bewertungen sind verboten, ebenso Bewertungen des eigenen Clubs oder Arbeitgebers. Für Stimmungsmeldungen gilt dasselbe: Melde nur, was du gerade selbst erlebst.</p>
   <h2>4. Melden und Sperren</h2><p>Du kannst Personen in Chats melden und blockieren. Menschen, keine Automaten, prüfen Meldungen zeitnah. Wir können Inhalte entfernen und Konten vorübergehend oder dauerhaft sperren, wenn gegen diese Regeln oder gegen Gesetze verstoßen wird. Betroffene informieren wir über die Maßnahme und die Gründe. Sie können dagegen per E-Mail Widerspruch einlegen; wir prüfen dann noch einmal.</p>
   <h2>5. Credits, Spins und Rewards</h2><p>Credits, Spins und Rewards sind kostenlos. Sie können nicht mit Geld gekauft, verkauft, übertragen oder ausgezahlt werden und haben keinen Geldwert. Für jede geprüfte Bewertung gibt es gleich viele Credits, egal wie sie ausfällt. Im Risiko-Modus des Glücksrads kannst du den kostenlosen Spin verlieren; Geld wird nie eingesetzt.</p>
-  <p>Zurzeit nimmt kein Club an den Rewards teil. Alle Rewards in der App sind deshalb eine Vorschau: Sie können nirgends eingelöst werden, und es besteht kein Anspruch auf die gezeigten Vorteile, auch nicht später. Sobald ein Club teilnimmt, steht das ausdrücklich in der App; dann gelten die dort genannten Bedingungen. Wir können Credits und Rewards entziehen, wenn sie durch Missbrauch oder technische Fehler entstanden sind.</p>
+  <p>Jeder Reward hat einen Code. Einlösen kannst du ihn bei einem Club, der bei den Rewards mitmacht, indem du den Code dort zeigst und das Club-Team ihn scannt. Jeder Code gilt einmal und bis zum angezeigten Datum. Welche Clubs mitmachen, steht in der App unter „Rewards“. ${partners().length ? `Zurzeit machen mit: ${partners().map(c => esc(c.name)).join(", ")}.` : "Zurzeit hat noch kein Club bestätigt, dass er mitmacht."} Ein Club, der dort nicht als teilnehmend steht, muss keinen Reward annehmen; solange das so ist, besteht kein Anspruch auf die gezeigten Vorteile. Wir können Credits und Rewards entziehen, wenn sie durch Missbrauch oder technische Fehler entstanden sind.</p>
   <h2>6. Pläne und Tickets</h2><p>C-Insight ist kostenlos. In der App kannst du nichts kaufen, und es werden keine Zahlungen abgewickelt. Ein Plan ist eine Notiz für dich und deine Freunde, keine Eintrittskarte, keine Reservierung und kein Platz auf einer Gästeliste. Tickets kaufst du direkt beim Club oder dessen Ticketanbieter; dann gelten deren Bedingungen. Sollten wir später kostenpflichtige Funktionen anbieten, informieren wir dich vorher über Preise und dein Widerrufsrecht.</p>
   <h2>7. Clubs und Events</h2><p>C-Insight ist unabhängig und kein offizieller Partner der gezeigten Clubs. Angaben zu Clubs, Öffnungszeiten, Einlass, Events und Preisen erfolgen ohne Gewähr. Verbindlich sind nur die Angaben der Clubs selbst. Die Entscheidung über den Einlass trifft immer der Club.</p>
   <h2>8. Verantwortungsvoller Umgang mit Alkohol</h2><p>Der Drink-Tab dient nur der Übersicht. Er sagt nichts darüber aus, wie viel Alkohol du im Blut hast oder ob du fahren darfst. Trink verantwortungsvoll, trink Wasser zwischendurch und fahr nach Alkoholkonsum kein Fahrzeug. Im Notfall: 112.</p>
@@ -2420,12 +2552,13 @@ function mapDetail(e) {
   const c = e.club, dist = ui.me ? ` · <span class="dist">${distTo(e.pt)} away</span>` : "";
   return `<div class="stack" style="gap:4px;min-width:0"><p class="eyebrow">Club location</p><h2>${esc(e.name)}</h2>
     <p class="sub">${esc(c.info?.address || e.city)}${dist}<br>${programme(c)}</p></div>
+    ${meter(c)}
     <div class="actions"><button class="btn" data-act="go" data-arg="club-${c.id}">Explore club</button><button class="btn ghost" data-act="plan" data-arg="${c.id}">${ic("i-calendar")}Plan</button><a class="btn ghost" target="_blank" rel="noopener noreferrer" href="${esc(directions(c))}">${ic("i-route")}Directions</a></div>`;
 }
 function mapSidebar() {
   const list = mapEntries();
   return `<section class="panel" id="map-side" aria-label="Clubs on the map"><p class="eyebrow">${ui.me ? "Closest first" : "On your radar"}</p><div class="row"><h2>${esc(ui.mapCity)}</h2><span class="pill num">${plural(list.length, "club")}</span></div>
-    <div class="place-list">${list.map(e => `<button class="place" data-act="map-focus" data-arg="${e.key}" aria-pressed="${ui.mapSel === e.key}"><span class="dot club ${tone(e.club)}">${ic("i-club")}</span><span style="min-width:0"><strong>${esc(e.name)}</strong><small>${ui.me ? `<span class="dist">${distTo(e.pt)}</span> · ` : ""}${esc(e.club.genre)}</small></span></button>`).join("")
+    <div class="place-list">${list.map(e => `<button class="place" data-act="map-focus" data-arg="${e.key}" aria-pressed="${ui.mapSel === e.key}"><span class="dot club ${tone(e.club)}">${ic("i-club")}</span><span style="min-width:0"><strong>${esc(e.name)}</strong><small>${ui.me ? `<span class="dist">${distTo(e.pt)}</span> · ` : ""}<span data-moodlist="${e.club.id}">${listText(e.club)}</span></small></span></button>`).join("")
       || `<div class="empty"><p class="sub">Nothing here yet.</p></div>`}</div></section>`;
 }
 /* ---------- real street map (MapLibre + OpenFreeMap, no API key) ---------- */
@@ -2474,7 +2607,7 @@ const Real = (() => {
   function pinEl(e) {
     const el = document.createElement("div");
     el.className = "lf-pin";
-    el.innerHTML = `<div class="lpin ${tone(e.club)} ${ui.mapSel === e.key ? "sel" : ""}">${ic("i-club")}</div><span class="lpin-label">${esc(e.name)}</span>`;
+    el.innerHTML = `<div class="lpin ${tone(e.club)} ${ui.mapSel === e.key ? "sel" : ""}">${ic("i-club")}</div><span class="lpin-label" data-moodpin="${e.club.id}">${pinText(e.club)}</span>`;
     el.setAttribute("role", "button"); el.tabIndex = 0; el.setAttribute("aria-label", e.name);
     el.addEventListener("click", ev => { ev.stopPropagation(); select(e.key); });
     el.addEventListener("keydown", ev => { if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); select(e.key); } });
@@ -2717,7 +2850,9 @@ function mInfo() {
 }
 function mDoor() {
   const x = M.door || { last30: 0, total: 0, recent: [] };
-  return `<section class="panel stack"><p class="eyebrow cyan">Check a voucher</p><h2>Scan the guest’s QR code</h2>
+  const c = clubById(M.club), n = esc(c.name);
+  return `<section class="panel"><div class="setting" style="border:0;padding:0"><div><strong>${n} takes part in rewards</strong><small>${c.rewards ? "On: guests see that their perks work here." : "Off: guests see that the door can say no."}</small></div><button class="switch" role="switch" aria-checked="${!!c.rewards}" aria-label="${n} takes part in rewards" data-act="m-rewards"></button></div></section>
+  <section class="panel stack"><p class="eyebrow cyan">Check a voucher</p><h2>Scan the guest’s QR code</h2>
     <div class="row start"><button class="btn cyan" data-act="door-scan">${ic("i-tickets")}Scan QR code</button></div>
     <div id="door-cam"></div>
     <form class="row start" id="door-form" style="flex-wrap:wrap"><label class="field" style="flex:1;min-width:200px">Or type the code<input name="code" class="door-code" required maxlength="12" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="CI-XXXXXXXX"></label><button class="btn" style="align-self:end">Check</button></form>
@@ -2729,6 +2864,7 @@ function doorStats(x) {
   <section class="panel stack"><h2>Latest at your door</h2>${x.recent.length ? x.recent.map(r => `<div class="m-row slim"><div class="acc-ic" style="width:36px;height:36px;border-radius:10px">${ic("i-check")}</div><div><strong>${esc(r.label || "Voucher")}</strong><small>${new Date(r.redeemed_at).toLocaleString("en-GB", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })}</small></div></div>`).join("") : `<p class="sub">No vouchers redeemed yet.</p>`}
     <p class="note">Guests show a QR code from their C-Insight wallet. Each code works once. You never see who the guest is.</p></section>`;
 }
+const setRewards = on => Manage.run(c => c.rpc("set_club_rewards", { p_club: M.club, p_on: on }), on ? "Switched on. Guests see it right away." : "Switched off.", async () => { await Cloud.reloadCatalog(); Manage.paint(M.club, "door"); });
 const Door = (() => {
   let stream = null, raf = 0;
   function stop() { cancelAnimationFrame(raf); raf = 0; if (stream) { stream.getTracks().forEach(t => t.stop()); stream = null; } const b = $("#door-cam"); if (b) b.innerHTML = ""; }
@@ -2837,33 +2973,32 @@ const Manage = (() => {
    ========================================================= */
 // a review needs the guest to be inside the club: 40 m around it, plus up to 40 m for GPS inaccuracy indoors (same rule on the server)
 const HERE_M = 40, HERE_SLACK = 40, HERE_MAX_ACC = 150;
+// asks the phone once where it is and compares that with the club; the server checks again
+const whereAmI = club => new Promise(done => {
+  if (!navigator.geolocation) return done({ state: "error" });
+  navigator.geolocation.getCurrentPosition(pos => {
+    const pt = [pos.coords.latitude, pos.coords.longitude], acc = Math.round(pos.coords.accuracy || 0);
+    const m = kmBetween(pt, clubById(club).coord) * 1000, allowed = HERE_M + Math.min(Math.max(acc, 0), HERE_SLACK);
+    const near = CLUBS.filter(x => x.id !== club && kmBetween(pt, x.coord) * 1000 <= HERE_M + Math.min(acc, HERE_SLACK)).sort((a, b) => kmBetween(pt, a.coord) - kmBetween(pt, b.coord))[0];
+    done(acc > HERE_MAX_ACC ? { state: "inaccurate" } : m <= allowed ? { state: "ok", pos: { lat: pt[0], lng: pt[1], acc } } : { state: "far", dist: m, near: near?.id });
+  }, err => done({ state: err.code === 1 ? "denied" : "error" }), { enableHighAccuracy: true, timeout: 15000, maximumAge: 0 });
+});
+const fromServer = res => (res?.status === "too_far" ? { state: "far", dist: res.distance } : res?.status === "inaccurate" ? { state: "inaccurate" } : { state: "error" });
+const whyNotHere = (l, c, what) => (l.state === "far" ? `You’re ${distLabel(l.dist / 1000)} away from ${esc(c.name)}. You can only ${what} while you’re there.`
+  : l.state === "denied" ? "Location is off for this site. On iPhone: Settings › Privacy & Security › Location Services › Safari Websites › While Using. Then try again."
+  : l.state === "inaccurate" ? "Your location is too rough right now. Turn on Wi-Fi (it helps your phone find its spot indoors), then try again."
+  : "Couldn’t get your location. Try again in a moment.");
 function checkHere() {
   const r = ui.review, club = r.club;
-  if (!navigator.geolocation) { r.loc = { state: "error" }; return reviewDialog(); }
   r.loc = { state: "checking" }; reviewDialog();
-  navigator.geolocation.getCurrentPosition(pos => {
-    if (ui.review !== r || r.club !== club) return;
-    const pt = [pos.coords.latitude, pos.coords.longitude], acc = Math.round(pos.coords.accuracy || 0);
-    const c = clubById(club), m = kmBetween(pt, c.coord) * 1000, allowed = HERE_M + Math.min(Math.max(acc, 0), HERE_SLACK);
-    const near = CLUBS.filter(x => x.id !== club && kmBetween(pt, x.coord) * 1000 <= HERE_M + Math.min(acc, HERE_SLACK)).sort((a, b) => kmBetween(pt, a.coord) - kmBetween(pt, b.coord))[0];
-    r.loc = acc > HERE_MAX_ACC ? { state: "inaccurate" } : m <= allowed ? { state: "ok", pos: { lat: pt[0], lng: pt[1], acc } } : { state: "far", dist: m, near: near?.id };
-    if ($("#review-form")) reviewDialog();
-  }, err => {
-    if (ui.review !== r) return;
-    r.loc = { state: err.code === 1 ? "denied" : "error" };
-    if ($("#review-form")) reviewDialog();
-  }, { enableHighAccuracy: true, timeout: 15000, maximumAge: 0 });
+  whereAmI(club).then(loc => { if (ui.review !== r || r.club !== club) return; r.loc = loc; if ($("#review-form")) reviewDialog(); });
 }
 function hereBox(c) {
   const l = ui.review.loc || {};
   if (l.state === "ok") return `<p class="callout" style="border-color:#5fe0a066;background:#5fe0a012"><strong style="color:var(--ok)">${ic("i-check")} You’re at ${esc(c.name)}</strong><span class="sub">Location checked. It isn’t saved.</span></p>`;
   if (l.state === "checking") return `<p class="callout"><strong role="status">${ic("i-locate")} Checking that you’re at ${esc(c.name)}…</strong><span class="sub">Allow location when your phone asks. It’s only used for this check and isn’t saved.</span></p>`;
-  const why = l.state === "far" ? `You’re ${distLabel(l.dist / 1000)} away from ${esc(c.name)}. You can only rate a club night while you’re there.`
-    : l.state === "denied" ? "Location is off for this site. On iPhone: Settings › Privacy & Security › Location Services › Safari Websites › While Using. Then try again."
-    : l.state === "inaccurate" ? "Your location is too rough right now. Turn on Wi-Fi (it helps your phone find its spot indoors), then try again."
-    : "Couldn’t get your location. Try again in a moment.";
   const other = l.near != null && clubById(l.near);
-  return `<div class="callout pink"><strong>${ic("i-locate")} Only at the club</strong><span class="sub">${why}</span><div class="row start"><button type="button" class="btn ghost small" data-act="review-here">Try again</button>${other ? `<button type="button" class="btn small" data-act="review" data-arg="${other.id}">You’re at ${esc(other.name)} · rate it</button>` : ""}</div></div>`;
+  return `<div class="callout pink"><strong>${ic("i-locate")} Only at the club</strong><span class="sub">${whyNotHere(l, c, "rate a club night")}</span><div class="row start"><button type="button" class="btn ghost small" data-act="review-here">Try again</button>${other ? `<button type="button" class="btn small" data-act="review" data-arg="${other.id}">You’re at ${esc(other.name)} · rate it</button>` : ""}</div></div>`;
 }
 function reviewDialog() {
   const r = ui.review, c = clubById(r.club), key = c.id + ":" + r.night;
@@ -2879,10 +3014,45 @@ function reviewDialog() {
       <span class="sub">${existing ? "Edits update your rating. Your credits stay the same." : "+" + CREDIT_PER_REVIEW + " credits, whatever you rate (up to 4 a week). Be honest."}</span></div>
     <div class="dlg-actions"><button type="button" class="btn ghost" data-act="close">Cancel</button><button class="btn" ${r.stars && r.loc?.state === "ok" ? "" : "disabled"} id="review-submit">${existing ? "Update rating" : ms ? "Submit & unlock spin" : "Submit rating"}</button></div></form>`);
 }
+const accountDialog = (kicker, title, why, page) => openDialog(`<div class="stack"><p class="eyebrow">${kicker}</p><h2 id="dlg-title">${title}</h2><p class="sub">${why}</p>
+    <div class="dlg-actions"><button class="btn ghost" data-act="close">Not now</button>${CLOUD_ON ? `<button class="btn cyan" data-act="signin">${ic("i-profile")}Sign in</button>` : `<a class="btn cyan" href="${APP_LIVE}#${page}" target="_blank" rel="noopener noreferrer">Open the app ${ic("i-ext")}</a>`}</div></div>`);
+/* ---- report the mood ---- */
+function openMood(arg) {
+  const [id, mood] = String(arg || "").split("|");
+  const near = ui.me && [...CLUBS].sort((a, b) => kmBetween(ui.me.pt, a.coord) - kmBetween(ui.me.pt, b.coord))[0], c = clubById(id || (near ? near.id : [...CLUBS].sort((a, b) => moodOf(b).rank - moodOf(a).rank)[0]?.id));
+  if (!c) return;
+  if (!Cloud.signedIn()) return accountDialog("Live from the floor", "Reports need an account", "So the mood comes from real guests: you sign in, and the app checks once that you’re at the club.", "club-" + c.id);
+  ui.vote = { club: c.id, level: 0, mood: MOODS.findIndex(m => m[0] === mood) + 1, loc: null };
+  moodDialog();
+}
+function moodDialog() {
+  const v = ui.vote, c = clubById(v.club), l = v.loc, busy = l?.state === "checking", other = l?.near != null && clubById(l.near);
+  openDialog(`<form class="stack" id="mood-form"><p class="eyebrow">Live from the floor</p><h2 id="dlg-title">How is it at ${esc(c.name)}?</h2>
+    <div class="chips" role="group" aria-label="Club">${CLUBS.map(x => `<button type="button" class="chip" data-act="mood-club" data-arg="${x.id}" aria-pressed="${x.id === v.club}">${esc(x.name)}</button>`).join("")}</div>
+    <h3>How full is it?</h3>
+    <div class="mood-row level-row" role="group" aria-label="How full is it?">${LEVELS.map((t, i) => `<button type="button" data-act="mood-level" data-arg="${i + 1}" aria-pressed="${v.level === i + 1}"><span class="lamps" aria-hidden="true">${[4, 3, 2, 1].map(n => `<s class="${n <= i + 1 ? "on" : ""}"></s>`).join("")}</span>${t}</button>`).join("")}</div>
+    <h3>What’s the mood?</h3>
+    <div class="mood-row" role="group" aria-label="What’s the mood?">${MOODS.map(([, g, t], i) => `<button type="button" data-act="mood-feel" data-arg="${i + 1}" aria-pressed="${v.mood === i + 1}">${ic(g)}${t}</button>`).join("")}</div>
+    ${l && !busy ? `<div class="callout pink" role="alert"><strong>${ic("i-locate")} ${l.state === "offline" ? "Not sent" : "Only at the club"}</strong><span class="sub">${l.state === "offline" ? "No connection. Try again in a moment." : whyNotHere(l, c, "report the mood")}</span>${other ? `<div class="row start"><button type="button" class="btn small" data-act="mood-club" data-arg="${other.id}">I’m at ${esc(other.name)}</button></div>` : ""}</div>` : ""}
+    <p class="note">When you send, the app checks once that you’re at the club. Your location isn’t saved. Everyone sees the average, never your name. You can send a new report any time.</p>
+    <div class="dlg-actions"><button type="button" class="btn ghost" data-act="close">Cancel</button><button class="btn" ${v.level && v.mood && !busy ? "" : "disabled"}>${busy ? "Checking…" : ic("i-send") + "Send live"}</button></div></form>`);
+}
+function pickMood(patch, act, arg) { Object.assign(ui.vote, patch); const y = modal.scrollTop; moodDialog(); modal.scrollTop = y; $(`#mood-form [data-act="${act}"][data-arg="${arg}"]`)?.focus({ preventScroll: true }); buzz(10); }
+async function sendMood() {
+  const v = ui.vote, club = v?.club; if (!v || !v.level || !v.mood || v.loc?.state === "checking") return;
+  const mine = () => ui.vote === v && v.club === club && $("#mood-form");
+  v.loc = { state: "checking" }; moodDialog();
+  const loc = await whereAmI(club); if (!mine()) return;
+  if (loc.state !== "ok") { v.loc = loc; return moodDialog(); }
+  let res;
+  try { res = await Cloud.reportMood({ club, level: v.level, mood: v.mood, pos: loc.pos }); } catch { if (mine()) { v.loc = { state: "offline" }; moodDialog(); } return; }
+  if (res?.status !== "ok") { if (mine()) { v.loc = fromServer(res); moodDialog(); } return; }
+  if (mine()) closeDialog();
+  buzz([30, 40, 30]); toast("You’re live. Thanks for telling the others!", MOODS[v.mood - 1][1]); Mood.load();
+}
 function startReview(clubId) {
   const id = +clubId, night = tonightKey(), c = clubById(id); if (!c) return;
-  if (!Cloud.signedIn()) return openDialog(`<div class="stack"><p class="eyebrow">Rate a club night</p><h2 id="dlg-title">Ratings need an account</h2><p class="sub">So every rating comes from a real guest: you sign in, and the app checks once that you’re at ${esc(c.name)}.</p>
-    <div class="dlg-actions"><button class="btn ghost" data-act="close">Not now</button>${CLOUD_ON ? `<button class="btn cyan" data-act="signin">${ic("i-profile")}Sign in</button>` : `<a class="btn cyan" href="${APP_LIVE}#club-${id}" target="_blank" rel="noopener noreferrer">Open the app ${ic("i-ext")}</a>`}</div></div>`);
+  if (!Cloud.signedIn()) return accountDialog("Rate a club night", "Ratings need an account", `So every rating comes from a real guest: you sign in, and the app checks once that you’re at ${esc(c.name)}.`, "club-" + id);
   const ex = state.reviewLog.find(x => x.key === id + ":" + night);
   ui.review = { club: id, night, stars: ex?.rating || 0, text: ex?.text || "", loc: { state: "checking" } };
   checkHere();
@@ -2896,7 +3066,7 @@ async function submitReview() {
   try { res = await Cloud.review({ club: r.club, rating: r.stars, text: r.text, pos: r.loc.pos }); }
   catch { if (b) { b.disabled = false; b.textContent = "Try again"; } return toast("Couldn’t save your rating. Check your connection.", "i-close"); }
   if (res?.status !== "ok") {
-    r.loc = res?.status === "too_far" ? { state: "far", dist: res.distance } : res?.status === "inaccurate" ? { state: "inaccurate" } : { state: "error" };
+    r.loc = fromServer(res);
     return reviewDialog();
   }
   if (res.night) r.night = res.night;
@@ -2926,7 +3096,7 @@ function wheelDialog(id, banner = "", mode = "safe") {
     <p class="sub" id="spin-status" role="status" style="text-align:center">${risk ? "1 in 2 wins big. 1 in 2 wins nothing." : "One free spin. Every segment holds a perk."}</p>
     ${risk ? `<p class="callout" style="border-color:#ffc45c55;background:#ffc45c12"><strong>Risk it: bigger perks, real chance to lose</strong><span class="sub">Win one of: ${wins.map(esc).join(" · ")}. If it lands on “No luck”, this spin is gone.</span></p>` : ""}
     <button class="btn full ${risk ? "gold" : ""}" data-act="spin" data-arg="${r.id}" ${risk ? 'style="background:var(--gold);color:#1a1205;border-color:var(--gold)"' : ""}>${ic("p-spin")}${risk ? "Risk the spin" : "Spin the wheel"}</button>
-    <p class="note">Each segment has a 1-in-6 chance. Spins are free and can’t be bought. The result is drawn on our server.${rewardsLive() ? "" : " <b>Preview: no club takes part yet, so perks can’t be used at a door.</b>"}</p>
+    <p class="note">Each segment has a 1-in-6 chance. Spins are free and can’t be bought. The result is drawn on our server. <b>${partners().length ? `Perks work at ${partnerNames()}.` : "No club has confirmed yet that it takes part, so a door can say no."}</b></p>
     <button class="link" data-act="close" style="justify-self:center">Save my spin for later</button></div>`);
 }
 async function spin(id) {
@@ -2955,10 +3125,10 @@ function resultDialog(r, banner = "", glow = "#ff149366") {
     <p class="sub">The wheel landed on “No luck”, so this spin is gone. Your next milestone brings a new one.</p>
     <p class="note">${nextMilestone() ? `${nextMilestone() - reviewCount()} more ${nextMilestone() - reviewCount() === 1 ? "rating" : "ratings"} to your next spin.` : "You’ve reached every milestone. Credits still open mystery packs."}</p>
     <div class="dlg-actions" style="width:100%"><button class="btn" data-act="close">OK</button></div></div>`);
-  openDialog(`<div class="stack" style="text-align:center;justify-items:center">${banner ? `<p class="callout pink" style="width:100%"><strong>${esc(banner)}</strong></p>` : ""}<p class="eyebrow" ${r.risk ? 'style="color:var(--gold)"' : ""}>${r.used ? "Your perk" : !canRedeem(r) ? "Preview perk" : r.risk ? "Risk paid off" : "You won"}</p>
-    <div class="reveal" style="--glow:${glow}" aria-hidden="true">${ic(prizeIcon(r.type))}</div><h2 id="dlg-title">${prizeTitle(r)}</h2><p class="sub">${rewardWhere(r)}</p>${canRedeem(r) ? `<p class="code" style="width:100%">${esc(r.code)}</p>` : ""}
-    <p class="note">${canRedeem(r) ? prizeTerms(r) + " Saved in your account. Show the QR code at the door; the club scans it." : "That’s what this segment could stand for. No club takes part yet, so you can’t use it at a door."}</p>
-    <div class="dlg-actions" style="width:100%"><button class="btn ghost" data-act="close">Done</button>${canRedeem(r) ? `<button class="btn cyan" data-act="voucher-qr" data-arg="${r.id}">${ic("i-tickets")}Show QR code</button>` : `<button class="btn" data-act="go-close" data-arg="rewards">Open my wallet</button>`}</div></div>`);
+  openDialog(`<div class="stack" style="text-align:center;justify-items:center">${banner ? `<p class="callout pink" style="width:100%"><strong>${esc(banner)}</strong></p>` : ""}<p class="eyebrow" ${r.risk ? 'style="color:var(--gold)"' : ""}>${r.used ? "Your perk" : r.risk ? "Risk paid off" : "You won"}</p>
+    <div class="reveal" style="--glow:${glow}" aria-hidden="true">${ic(prizeIcon(r.type))}</div><h2 id="dlg-title">${prizeTitle(r)}</h2><p class="sub">${rewardWhere(r)}</p><p class="code" style="width:100%">${esc(r.code)}</p>
+    <p class="note">${prizeTerms(r)} Saved in your account. Show the QR code at the door; the club scans it. ${r.used ? "" : doorNote(r)}</p>
+    <div class="dlg-actions" style="width:100%"><button class="btn ghost" data-act="close">Done</button><button class="btn cyan" data-act="voucher-qr" data-arg="${r.id}">${ic("i-tickets")}Show QR code</button></div></div>`);
 }
 function packDialog(id) {
   const p = PACKS.find(x => x.id === id); if (!p) return;
@@ -2968,7 +3138,7 @@ function packDialog(id) {
     <div class="pack-art pack-${p.id}">${obj(p.id)}</div>
     <p class="num">${p.cost} credits · you have ${creditLabel()}</p>
     <ul class="odds">${Object.entries(counts).map(([l, o]) => `<li><span>${ic(prizeIcon(o.type))}${esc(l)}</span><span class="num">${o.n} in 6</span></li>`).join("")}</ul>
-    <p class="note">One random perk, drawn on our server. Credits have no money value. ${rewardsLive() ? "Alcoholic perks are 18+ with an alcohol-free alternative." : "Preview: no club takes part yet, so perks can’t be used at a door."}</p>
+    <p class="note">One random perk, drawn on our server. Credits have no money value. Alcoholic perks are 18+ with an alcohol-free alternative. ${partners().length ? `Perks work at ${partnerNames()}.` : "No club has confirmed yet that it takes part, so a door can say no."}</p>
     <div class="dlg-actions"><button class="btn ghost" data-act="close">Keep my credits</button><button class="btn" data-act="buy-pack" data-arg="${p.id}" ${short ? "disabled" : ""}>${short ? short + " more credits needed" : "Spend " + p.cost + " & reveal"}</button></div></div>`);
 }
 function buyPack(id) {
@@ -2983,13 +3153,14 @@ function buyPack(id) {
     .catch(e => { ui.spinning = false; closeDialog(); Wallet.load(); toast(/not enough/.test(e?.message || "") ? "Not enough credits for this pack." : "Couldn’t open the pack. Your credits are safe; try again.", "i-close"); });
 }
 async function voucherDialog(id) {
-  const r = findReward(id); if (!r || r.type === "spin" || !(r.used || canRedeem(r))) return;
+  const r = findReward(id); if (!r || !r.code || r.type === "spin") return;
   const done = r.used, gone = !done && expired(r);
   openDialog(`<div class="stack" style="text-align:center" id="voucher-dlg" data-code="${esc(r.code)}"><p class="eyebrow ${done ? "" : "cyan"}">${done ? "Redeemed" : gone ? "Expired" : "Show this at the door"}</p><h2 id="dlg-title">${prizeTitle(r)}</h2><p class="sub">${rewardWhere(r)}</p>
     ${done ? `<div class="reveal" style="--glow:#5fe0a066;color:var(--ok)" aria-hidden="true">${ic("i-check")}</div><p class="redeemed-at">Redeemed${r.redeemedClub != null ? " at " + esc(clubById(r.redeemedClub)?.name || "a club") : ""} · ${new Date(r.redeemedAt).toLocaleString("en-GB", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })}</p>`
       : `<div class="qr-big" id="qr-box" role="img" aria-label="QR code for voucher ${esc(r.code)}"><p class="sub" style="color:#333">Loading…</p></div>`}
     <p class="code">${esc(r.code)}</p>
     <p class="note">${prizeTerms(r)} ${done ? "" : gone ? "This voucher has expired." : "Turn your screen brightness up. The door team scans the code or types it in. Valid until " + new Date(r.expires).toLocaleDateString("en-GB", { day: "numeric", month: "long" }) + "."}</p>
+    ${done || gone ? "" : takesPart(r) ? `<p class="note">${doorNote(r)}</p>` : `<p class="callout gold" style="text-align:left"><strong>Ask at the door first</strong><span class="sub">${doorNote(r)}</span></p>`}
     <button class="btn full" data-act="close">Done</button></div>`);
   if (done || gone) return;
   try {
@@ -3167,7 +3338,10 @@ const A = {
   skip: () => { const v = $("#view"); v.tabIndex = -1; v.focus(); },
   fav: a => { const id = +a; state.favAt[id] = state.favorites.includes(id) ? -Date.now() : Date.now(); state.favorites = state.favorites.includes(id) ? state.favorites.filter(x => x !== id) : [...state.favorites, id]; save(); render(); buzz(15); toast(state.favorites.includes(id) ? "Saved. Your heart has taste." : "Removed from favourites.", "i-heart"); },
   toggle: a => { state[a] = !state[a]; applyCalm(); save(); render(); toast("Setting saved."); },
-  mood: (a, el) => { state.mood[el.dataset.club] = a; save(); render(); buzz(15); toast("Saved on this phone.", { calm: "m-calm", good: "m-good", energetic: "m-energetic" }[a]); },
+  "mood-open": a => openMood(a),
+  "mood-club": a => pickMood({ club: +a, loc: null }, "mood-club", a),
+  "mood-level": a => pickMood({ level: +a }, "mood-level", a),
+  "mood-feel": a => pickMood({ mood: +a }, "mood-feel", a),
   plan: a => { const [club, at, ...t] = String(a || "").split("|"); const c = club === "" ? null : clubById(club); planDialog({ club: c?.id, event: at ? upcoming(c).find(e => +e.start === +at && e.title === t.join("|")) : null }); },
   event: a => eventSheet(a),
   wall: a => { const w = $("#posters"); w?.scrollBy({ left: a * Math.max(292, w.clientWidth * .7), behavior: reduceMotion() ? "auto" : "smooth" }); },
@@ -3183,6 +3357,13 @@ const A = {
   "del-review": a => { const [cid, night] = a.split("|"); confirmDialog("Delete this rating?", `Your rating of ${esc(clubById(cid)?.name || "this club")} is removed for good and no longer counts in the average. Your credits stay.`, "confirm-del-review", esc(a), "Delete rating"); },
   "confirm-del-review": a => { const [cid, night] = a.split("|"); Cloud.deleteReview(+cid, night).then(() => { closeDialog(); render(); toast("Rating deleted.", "i-trash"); }).catch(() => toast("Couldn’t delete it. Check your connection and try again.", "i-close")); },
   export: () => { toast("Collecting your data…", "i-spark"); Cloud.exportData().then(d => saveFile("c-insight-my-data-" + isoDay() + ".json", "application/json", JSON.stringify(d, null, 2))).then(() => toast("Your data is ready.", "i-check")).catch(() => toast("Couldn’t collect everything. Check your connection and try again.", "i-close")); },
+  "m-rewards": () => {
+    const c = clubById(M.club), n = esc(c.name);
+    if (c.rewards) return setRewards(false);
+    openDialog(`<div class="stack"><p class="eyebrow gold">Rewards</p><h2 id="dlg-title">Did ${n} say yes?</h2><p class="sub">Guests will then see that their perks work at ${n}, and the club has to give them. Only switch this on if the club agreed, best in writing.</p>
+      <div class="dlg-actions"><button class="btn ghost" data-act="close">Not yet</button><button class="btn" data-act="m-confirm-rewards">${ic("i-check")}Yes, switch it on</button></div></div>`);
+  },
+  "m-confirm-rewards": () => { closeDialog(); setRewards(true); },
   "report-done": a => { const [id, status] = a.split("|"); Manage.run(c => c.rpc("handle_report", { p_id: +id, p_status: status }), "Report closed.", Manage.reports); },
   review: a => startReview(a),
   "review-picked": () => startReview($("#review-club").value),
@@ -3323,6 +3504,7 @@ document.addEventListener("submit", e => {
   const f = e.target; e.preventDefault();
   const val = n => f.elements.namedItem(n)?.value ?? "";
   if (f.id === "review-form") submitReview();
+  if (f.id === "mood-form") sendMood();
   if (f.id === "report-form") {
     const who = val("who"), reason = f.querySelector("[name=reason]:checked")?.value, conv = f.dataset.conv || null, block = f.elements.namedItem("block")?.checked;
     if (!who || !reason) return toast("Pick who and what happened.", "i-close");

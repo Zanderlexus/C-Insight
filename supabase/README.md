@@ -9,6 +9,7 @@ so the schema is reviewable and reproducible.
 | `clubs`, `events` | everyone | the club's team (events, details) and admins |
 | `profiles` | the owner | the owner (name, username) |
 | `reviews` | the owner; everyone else only sees totals via `club_review_stats()` | only via `submit_review`, at the club (the owner can delete) |
+| `mood_reports` | the owner; everyone else only sees averages via `club_moods()` | only via `report_mood`, at the club |
 | `user_state` | the owner | the owner (synced app state) |
 | `drinks` | everyone (active drinks); the club team also sees hidden ones | the club team |
 | `club_staff` | each person sees their own memberships | admins, via `grant_club_access` / `revoke_club_access` |
@@ -83,6 +84,16 @@ Ritter Butzke (Berlin, id 3) and Kowalski (Stuttgart, id 4) were removed; the ap
   Leave out events for under-18s.
 - `open_reports()` / `handle_report()`: the admin's report list in the app.
 - A daily job (`cron.job` purge-closed-reports) deletes reports 12 months after they were closed.
+
+## Live mood and reward switch (`20261222044804_live_mood_and_reward_switch.sql`)
+
+- `report_mood(club, level, mood, lat, lng, accuracy)`: level 1 quiet to 4 packed, mood 1 calm to 3 energetic. One
+  report per person, club and hour; the position is checked with `at_club()` (the same rule as for ratings) and not stored.
+- `club_moods()`: for each club the average of the last 90 minutes (latest report per person, with the number of
+  reports) and the averages per hour of this night. Everyone may call it.
+- A daily job (`purge-mood-reports`) deletes reports after 7 days.
+- `clubs.takes_rewards`: the club agreed to give the perks. Only the club's owner or an admin can change it, with
+  `set_club_rewards(club, on)`; in the app under Club tools > Door.
 
 ## Before launch
 
