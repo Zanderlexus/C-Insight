@@ -133,8 +133,8 @@ const text = page => page.evaluate(() => { const css = new CSSStyleSheet(); css.
     await page.locator(".mood-line .who").first().click(); await page.waitForTimeout(250);
     ok(/The feel of the night/.test(await text(page)) && await page.locator(".meter.large .now").count() === 1, "club page has the big meter");
     await page.click('[data-act="mood-open"][data-arg="0|good"]'); ok(/Reports need an account/.test(await page.innerText("#modal")), "reporting the mood asks for an account");
-    await page.keyboard.press("Escape"); await page.evaluate(() => { location.hash = "map"; }); await page.waitForTimeout(1500); await page.click('.place:has-text("Brücks")'); await page.waitForTimeout(200);
-    ok(/Busy/.test(await page.innerText("#map-detail")), "the map shows the mood");
+    await page.keyboard.press("Escape"); await page.evaluate(() => { location.hash = "map"; }); await page.click('.place:has-text("Brücks")'); await page.waitForTimeout(200);
+    ok(/Busy/.test(await page.innerText("#map-detail")), "the map list shows the mood, even while the map is loading");
     ok(problems.length === 0, "mood: no errors", problems.join(" | "));
     await ctx.close();
   })());

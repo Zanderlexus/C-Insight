@@ -2724,7 +2724,13 @@ const Map2 = (() => {
       $("#map-detail").innerHTML = '<p class="sub">Tap a pin or pick a place from the list.</p>';
       active.refresh(animate);
     },
-    select(k) { active?.select(k); },
+    select(k) { // the list also works while the street map is still loading; the map catches up afterwards
+      const e = mapEntries().find(x => x.key === k); if (!e) return;
+      ui.mapSel = k;
+      $$(".place").forEach(p => p.setAttribute("aria-pressed", p.dataset.arg === k));
+      $("#map-detail").innerHTML = mapDetail(e);
+      active?.select(k);
+    },
     sidebar: () => mapSidebar(),
     zoomIn() { active?.zoomIn(); }, zoomOut() { active?.zoomOut(); }, recenter() { active?.recenter(); },
     fallback(quiet) { if (active !== Real) return; Real.destroy(); ui.mapFallback = true; const h = $("#map-canvas"); if (!h) return; useSchem(); if (!quiet) toast("Street map can’t load right now. Showing the offline map.", "i-map"); }
